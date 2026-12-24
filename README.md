@@ -14,6 +14,8 @@ Offline reference packs for local AI models, free for everyone. Each pack is one
 | [Networking](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/networking.md) | 1.8 MB | TCP/IP, routing and BGP, DNS and DNSSEC, TLS, HTTP, Ethernet and Wi-Fi from the open CNP3 textbook; the Wireshark user guide; CoreDNS server docs |
 | [APIs](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/api.md) | 1 MB | OpenAPI (Swagger) specification, gRPC concepts and guides, the GraphQL specification |
 | [Games](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/games.md) | 1.7 MB | Game Boy hardware (Pan Docs), the MAME debugger for game reverse engineering, writing libretro/RetroArch emulator cores |
+| [Game modding and automation](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/game-modding.md) | 2.1 MB | How game tools work: the Game Hacking Academy course (memory, debugging, code caves, DLL injection, bots), function hooking (Detours, MinHook, SafetyHook, PolyHook), script and mod loaders (UE4SS, Harmony, Reloaded-II, MelonLoader, REFramework), Lua 5.1 and LuaJIT, and automation by screen and input (PyAutoGUI, Airtest, Poco, MaaFramework) |
+| [World of Warcraft API](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/wow-api.md) | 1.9 MB | Addon API reference: functions with parameters and return values, widgets, events and their values, console variables and enumerations |
 
 ## How to use them
 

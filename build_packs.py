@@ -308,6 +308,67 @@ def files(repo, *globs, convert=None, skip=r'(?i)(^|/)(readme|contributing|summa
         if re.search(r'(?m)^status: deprecated', text[:3000]): continue
         yield read(text, path.stem.replace('-', ' ').replace('_', ' '))._replace(changed=changed(repo, name, text))
 
+def readme(repo, name='README.md'):
+    return files(repo, name, skip='$^')
+
+
+def setext(text, fallback):
+    text = re.sub(r'(?m)^(\S.*)\n=+[ \t]*$', r'# \1', text.replace('\\_', '_'))
+    return markdown(re.sub(r'(?m)^(\S.*)\n-{3,}[ \t]*$', r'## \1', text), fallback)
+
+
+def harmony():
+    base = ROOT / 'pardeike/harmony/Documentation'
+    def include(found):
+        path, _, region = found[1].partition('?name=')
+        code = (base / 'articles' / path).resolve().read_text(errors='replace')
+        if region:
+            part = re.search(r'// <' + re.escape(region) + r'>\n(.*?)\n[ \t]*// </' + re.escape(region) + '>', code, re.S)
+            code = part[1] if part else ''
+        lines = [l for l in code.split('\n') if not re.match(r'\s*// </?\w+>\s*$', l)]
+        indent = min((len(l) - len(l.lstrip()) for l in lines if l.strip()), default=0)
+        return '```csharp\n' + '\n'.join(l[indent:] for l in lines) + '\n```'
+    for path in sorted((base / 'articles').glob('*.md')):
+        if path.stem == 'toc': continue
+        text = re.sub(r'\[!code-csharp\[[^\]]*\]\(([^)]*)\)\]', include, path.read_text(errors='replace'))
+        name = str(path.relative_to(ROOT / 'pardeike/harmony'))
+        page = markdown(text, path.stem)
+        if path.stem != 'patching' and 'patching' in path.stem: page = page._replace(title=path.stem.replace('-', ' ').capitalize())
+        yield page._replace(changed=changed('pardeike/harmony', name, text))
+
+
+def luajit():
+    base = ROOT / 'luajit/luajit'
+    for path in sorted(base.glob('doc/*.html')):
+        if path.stem in ('contact', 'install'): continue
+        text = path.read_text(errors='replace')
+        text = re.sub(r'<div id="(?:nav|site|foot)">.*?</div>', '', text, flags=re.S)
+        yield web(text, path.stem)._replace(changed=changed('luajit/luajit', str(path.relative_to(base)), text))
+
+
+def wow_api():
+    base = ROOT / 'ketho/vscode-wow-api/Annotations/Core'
+    groups = (('', 'Blizzard_APIDocumentationGenerated/*.lua'), ('', 'Data/Wiki.lua'), ('', 'Data/CVar.lua'), ('', 'Data/Enum.lua'),
+              ('Widget ', 'Widget/**/*.lua'), ('Lua ', 'Lua/*.lua'), ('', 'ScriptObject/*.lua'))
+    for prefix, pattern in groups:
+        for path in sorted(base.glob(pattern)):
+            text = path.read_text(errors='replace')
+            space = re.search(r'(?m)^(C_\w+) = \{\}', text)
+            title = prefix + (space[1] if space else {'Wiki': 'Global functions', 'CVar': 'Console variables', 'Enum': 'Enumerations'}.get(path.stem, re.sub(r'(Shared)?Documentation$', '', path.stem)))
+            out = []
+            for block in re.split(r'\n\s*\n', text):
+                lines = [l for l in block.split('\n') if l.strip() and '---@meta' not in l and not l.startswith('---[Documentation]') and l.strip() != '---']
+                if not lines: continue
+                joined = '\n'.join(lines)
+                named = (re.search(r'(?m)^(?:local )?function ([\w.:]+)\(', joined) or re.search(r'(?m)^---@(?:class|enum|alias) ([\w.]+)', joined))
+                if not named and all(re.fullmatch(r'[\w.]+ = \{\}', l) for l in lines): continue
+                out.append((f'## {named[1]}\n\n' if named else '') + '```lua\n' + joined + '\n```')
+            if out: yield Page(title, '\n\n'.join(out), changed('ketho/vscode-wow-api', str(path.relative_to(ROOT / 'ketho/vscode-wow-api')), text))
+    events = {}
+    for name, payload in re.findall(r'(?m)^---\|"(\w+)"(?: # `([^`]*)`)?', (base / 'Data/Event.lua').read_text()):
+        events.setdefault(name.split('_')[0], []).append(f'- {name}' + (f': {payload}' if payload else ''))
+    yield Page('Events', 'Frame events and the values each one passes to its handler.\n\n' + '\n\n'.join(f'## {k} events\n\n' + '\n'.join(v) for k, v in sorted(events.items())), changed('ketho/vscode-wow-api', 'Annotations/Core/Data/Event.lua', ''))
+
 
 def attack():
     clean = lambda s: re.sub(r'\(Citation: [^)]*\)', '', re.sub(r'</?code>', '`', s or '')).strip()
@@ -364,7 +425,7 @@ PACKS = {
         ('Computing 101 (assembly course)', 'pwncollege/computing-101', 'pwn.college', 'BSD 2-Clause, text below', computing),
         ('Firmware workshop', 'emproof-com/workshop_firmware_reverse_engineering', 'emproof', 'GPL 2.0, text below', firmware),
         ('Time travel debugging (FLARE)', 'mandiant/flare-learning-hub', 'Mandiant', APACHE, lambda: files('mandiant/flare-learning-hub', 'ttd/README.md', 'macc/README.md', skip='$^')),
-        ('Malware analysis notes (OALABS)', 'oalabs/research', 'OALABS', APACHE, lambda: notebooks('oalabs/research', '_notebooks/*.ipynb', 'spectre-ops|claude-hacking')),
+        ('Malware analysis notes (OALABS)', 'oalabs/research', 'OALABS', APACHE, lambda: notebooks('oalabs/research', '_notebooks/*.ipynb', 'spectre-ops|2026-06-16-compromised')),
         ('Testing handbook', 'trailofbits/testing-handbook', 'Trail of Bits', BY, lambda: files('trailofbits/testing-handbook', 'content/docs/fuzzing/**/*.md', 'content/docs/static-analysis/**/*.md', 'content/docs/languages/**/*.md', skip=r'(?i)resources|template')),
         # Tools and references
         (*MASTG, lambda: files('owasp/mastg', 'Document/0x04*.md', 'Document/0x05*.md', 'Document/0x06*.md', 'techniques/**/*.md', 'knowledge/**/*.md', 'tools/**/*.md', 'best-practices/*.md')),
@@ -435,6 +496,31 @@ PACKS = {
         ('MAME (arcade emulator)', 'mamedev/mame', 'MAMEdev', 'GPL 2.0, text below', lambda: files('mamedev/mame', 'docs/source/debugger/*.rst', 'docs/source/tools/*.rst', 'docs/source/techspecs/*.rst', skip=r'(?i)/index')),
         ('libretro and RetroArch', 'libretro/docs', 'libretro', 'MIT, text below', lambda: files('libretro/docs', 'docs/development/*.md', 'docs/development/cores/*.md', 'docs/guides/*.md', skip=r'(?i)bounties|licenses|coding-standards')),
     ]),
+    'game-modding': ('Game hacking, modding, scripting and automation', [
+        ('Game Hacking Academy', 'gamehackingacademy/gamehackingacademy.github.io', 'attilathedud', APACHE, lambda: files('gamehackingacademy/gamehackingacademy.github.io', '_pages/*/*.md')),
+        ('UE4SS (Lua scripting for Unreal Engine games)', 'ue4ss-re/re-ue4ss', 'Narknon and the UE4SS contributors', 'MIT, text below', lambda: files('ue4ss-re/re-ue4ss', 'docs/**/*.md', skip=r'(?i)(^|/)(summary|contributing|devlogs|readme)')),
+        ('Harmony (patching .NET and Unity methods at runtime)', 'pardeike/harmony', 'Andreas Pardeike', 'MIT, text below', harmony),
+        ('Reloaded-II (mod loader)', 'reloaded-project/reloaded-ii', 'Sewer56', 'GPL 3.0, text below', lambda: files('reloaded-project/reloaded-ii', 'docs/**/*.md', skip=r'(?i)(^|/)(contributing|localizing|building|linuxsetup|nugetsources|index)')),
+        ('Reloaded.Hooks (function hooking for .NET)', 'reloaded-project/reloaded.hooks', 'Sewer56', 'LGPL 3.0, text below', lambda: files('reloaded-project/reloaded.hooks', 'docs/*.md', skip=r'(?i)(^|/)(index|benchmarks)')),
+        ('Microsoft Detours (function interception)', 'microsoft/detours.wiki', 'Microsoft Corporation', 'MIT, text below', lambda: files('microsoft/detours.wiki', '*.md', convert=setext, skip=r'^_')),
+        ('MinHook (API hooking library)', 'tsudakageyu/minhook', 'Tsuda Kageyu', 'BSD 2-Clause, text below', lambda: readme('tsudakageyu/minhook')),
+        ('SafetyHook (hooking library)', 'cursey/safetyhook', 'cursey', 'Boost Software License 1.0, text below', lambda: readme('cursey/safetyhook')),
+        ('PolyHook 2 (hooking library)', 'stevemk14ebr/polyhook_2_0', 'Stephen Eckels', 'MIT, text below', lambda: readme('stevemk14ebr/polyhook_2_0')),
+        ('ReClass.NET (memory structure viewer)', 'reclassnet/reclass.net', 'the ReClass.NET authors', 'MIT, text below', lambda: readme('reclassnet/reclass.net')),
+        ('scanmem and GameConqueror (memory scanner)', 'scanmem/scanmem', 'the scanmem authors', 'GPL 3.0, text below', lambda: readme('scanmem/scanmem')),
+        ('Il2CppDumper (Unity IL2CPP)', 'perfare/il2cppdumper', 'Perfare', 'MIT, text below', lambda: readme('perfare/il2cppdumper')),
+        ('MelonLoader (Unity mod loader)', 'lavagang/melonloader', 'Lava Gang', APACHE, lambda: readme('lavagang/melonloader')),
+        ('REFramework (scripting for RE Engine games)', 'praydog/reframework', 'praydog', 'MIT, text below', lambda: readme('praydog/reframework')),
+        ('Lua 5.1', 'luadist/lua', 'Lua.org, PUC-Rio', 'MIT, text below', lambda: files('luadist/lua', 'doc/manual.html', skip='$^')),
+        ('LuaJIT', 'luajit/luajit', 'Mike Pall', 'MIT, text below', luajit),
+        ('PyAutoGUI (mouse, keyboard and screen automation)', 'asweigart/pyautogui', 'Al Sweigart', 'BSD 3-Clause, text below', lambda: files('asweigart/pyautogui', 'docs/*.rst', skip=r'(?i)(^|/)(index|roadmap|tests)\.')),
+        ('Airtest (image-based automation for games and apps)', 'airtestproject/airtest', 'NetEase', APACHE, lambda: files('airtestproject/airtest', 'README.md', 'docs/README_MORE.rst', 'docs/wiki/**/*.md', skip=r'_zh\.')),
+        ('Poco (UI automation for game engines)', 'airtestproject/poco', 'NetEase', APACHE, lambda: files('airtestproject/poco', 'README.rst', 'doc/**/*.rst', skip=r'(?i)(netease-internal|/index\.)')),
+        ('MaaFramework (automation by image recognition)', 'maaxyz/maaframework', 'MaaXYZ', 'LGPL 3.0, text below', lambda: files('maaxyz/maaframework', 'docs/en_us/**/*.md', skip='$^')),
+    ]),
+    'wow-api': ('World of Warcraft addon API', [
+        ('WoW API', 'ketho/vscode-wow-api', 'Ketho', 'MIT, text below', wow_api),
+    ]),
     'programming': ('Programming languages, databases and version control', [
         ('Python', 'python/cpython', 'Python Software Foundation', 'PSF License, text below', lambda: files('python/cpython', 'Doc/tutorial/*.rst', 'Doc/library/*.rst', 'Doc/reference/*.rst', 'Doc/howto/*.rst')),
         ('Rust book', 'rust-lang/book', 'The Rust Project Developers', 'MIT, text below', rust_book),
@@ -452,6 +538,11 @@ PACKS = {
     ]),
 }
 TERMS = {
+    'ue4ss-re/re-ue4ss': 'LICENSE', 'pardeike/harmony': 'LICENSE', 'reloaded-project/reloaded-ii': 'LICENSE.md',
+    'reloaded-project/reloaded.hooks': 'LICENSE.md', 'microsoft/detours.wiki': '../detours/LICENSE.md', 'tsudakageyu/minhook': 'LICENSE.txt',
+    'cursey/safetyhook': 'LICENSE', 'stevemk14ebr/polyhook_2_0': 'LICENSE', 'reclassnet/reclass.net': 'LICENSE', 'scanmem/scanmem': 'COPYING',
+    'perfare/il2cppdumper': 'LICENSE', 'praydog/reframework': 'LICENSE', 'luadist/lua': 'COPYRIGHT', 'luajit/luajit': 'COPYRIGHT',
+    'asweigart/pyautogui': 'LICENSE.txt', 'maaxyz/maaframework': 'LICENSE.md', 'ketho/vscode-wow-api': 'LICENSE',
     'wireshark/wireshark': 'COPYING', 'mamedev/mame': 'COPYING', 'libretro/docs': 'LICENSE',
     'golang/go': 'LICENSE', 'go-delve/delve': 'LICENSE', 'refirmlabs/binwalk': 'LICENSE', 'plougher/squashfs-tools': 'COPYING',
     'mandiant/goresym': 'LICENSE',
@@ -470,14 +561,19 @@ TERMS = {
 OUT.mkdir(parents=True, exist_ok=True)
 for name, (subject, sources) in PACKS.items():
     if sys.argv[3:] and name not in sys.argv[3:]: continue
-    about, terms, pages = [], [], []
+    about, terms, pages, seen = [], [], [], {}
     for source, repo, holder, license, read in sources:
         commit = subprocess.run(['git', '-C', ROOT / repo, 'log', '-1', '--format=%h, %cs'], capture_output=True, text=True, check=True).stdout.strip()
         found = [p for p in read() if len(p.text.split()) >= 15]
-        about.append(f'- {source}: copyright {holder}. {license}. From https://github.com/{repo} ({commit}), {len(found)} pages.')
+        address = repo[:-5] + '/wiki' if repo.endswith('.wiki') else repo
+        about.append(f'- {source}: copyright {holder}. {license}. From https://github.com/{address} ({commit}), {len(found)} pages.')
         years = sorted(p.changed[:4] for p in found if p.changed)
         if years: about[-1] += f' Half of them changed in {years[len(years) // 2]} or later.'
-        if repo in TERMS: terms.append(f'### {source}\n\n```text\n{(ROOT / repo / TERMS[repo]).read_text().strip()}\n```')
+        if repo in TERMS:
+            words = (ROOT / repo / TERMS[repo]).read_text().strip()
+            same = seen.get(' '.join(words.split()))
+            terms.append(f'### {source}\n\n' + (f'The same text as for {same} above.' if same else f'```text\n{words}\n```'))
+            seen.setdefault(' '.join(words.split()), source)
         def title(p):
             old = p.changed and datetime.date.today().year - int(p.changed[:4]) > OLD
             return p.title + (f' (last changed {p.changed[:4]})' if old else '')
