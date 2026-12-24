@@ -15,7 +15,7 @@ Offline reference packs for local AI models, free for everyone. Each pack is one
 | [APIs](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/api.md) | 1 MB | OpenAPI (Swagger) specification, gRPC concepts and guides, the GraphQL specification |
 | [Games](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/games.md) | 1.7 MB | Game Boy hardware (Pan Docs), the MAME debugger for game reverse engineering, writing libretro/RetroArch emulator cores |
 | [Game modding and automation](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/game-modding.md) | 2.1 MB | How game tools work: the Game Hacking Academy course (memory, debugging, code caves, DLL injection, bots), function hooking (Detours, MinHook, SafetyHook, PolyHook), script and mod loaders (UE4SS, Harmony, Reloaded-II, MelonLoader, REFramework), Lua 5.1 and LuaJIT, and automation by screen and input (PyAutoGUI, Airtest, Poco, MaaFramework) |
-| [World of Warcraft API](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/wow-api.md) | 1.9 MB | Addon API reference: functions with parameters and return values, widgets, events and their values, console variables and enumerations |
+| [World of Warcraft API](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/wow-api.md) | 3.3 MB | Addon programming from the Warcraft Wiki: secure execution and tainting, protected functions, secret values, secure templates, macros, the TOC format and how-to guides. API reference: functions with parameters and return values, widgets, events and their values, console variables and enumerations |
 
 ## How to use them
 
@@ -34,4 +34,4 @@ In the reverse engineering pack, pages that did not change for more than three y
 
 Headings were moved, and pictures and page settings were removed. None of the sources endorses this collection. Use what you learn only on systems that you own or have permission to test.
 
-To build the packs yourself, install PyYAML and `pdftotext`, then run `build_packs.py` with a folder of source clones and an output folder. Clone the sources with their history (`git clone --filter=blob:none`) to get the years.
+To build the packs yourself, install PyYAML and `pdftotext`, then run `build_packs.py` with a folder of source clones and an output folder. Run `fetch_wiki.py` with the same folder first to download the Warcraft Wiki pages. Clone the sources with their history (`git clone --filter=blob:none`) to get the years.

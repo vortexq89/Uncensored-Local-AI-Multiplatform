@@ -2,13 +2,14 @@
 """Builds knowledge packs: one Markdown file for each subject.
 
 SOURCES holds a git clone of every source, at owner/name in lower case.
+fetch_wiki.py downloads the one source that is not a git repository.
 Every page keeps the name of its source, and each pack starts with the
 licenses. The text is only changed to fit in one file: headings move down a
 level, and pictures, page settings and comments are left out.
 
 Usage: build_packs.py SOURCES OUTPUT [PACK...]
 """
-import collections, datetime, functools, html.parser, itertools, json, pathlib, re, subprocess, sys
+import collections, datetime, functools, html.parser, itertools, json, pathlib, re, subprocess, sys, urllib.parse
 
 import yaml
 
@@ -114,6 +115,38 @@ class _Html(html.parser.HTMLParser):
     def handle_data(self, data):
         if self.skip <= 0:
             self.out.append(data if self.pre else re.sub(r'\s+', ' ', data))
+
+
+class _Wiki(_Html):
+    VOID = set('br img hr input meta link wbr source area col'.split())
+    SKIP = set('navbox reference references reflist mw-references-wrap linenos noprint mw-editsection toc ambox catlinks mw-empty-elt mw-cite-backlink magnify'.split())
+    hide = 0
+
+    def handle_starttag(self, tag, attrs):
+        if self.hide:
+            self.hide += tag not in self.VOID
+        elif tag not in self.VOID and (self.SKIP & set((dict(attrs).get('class') or '').split()) or tag == 'div' and re.search(r'float:\s*right', dict(attrs).get('style') or '')):
+            self.hide = 1
+        elif re.fullmatch('h[2-6]', tag): self.out.append('\n\n' + '#' * (int(tag[1]) - 1) + ' ')
+        elif tag == 'dt': self.out.append('\n')
+        elif tag == 'dd': self.out.append('\n  ')
+        else: super().handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if self.hide: self.hide -= tag not in self.VOID
+        else: super().handle_endtag(tag)
+
+    def handle_data(self, data):
+        if not self.hide: super().handle_data(data)
+
+
+def wiki():
+    base = ROOT / 'warcraft.wiki.gg'
+    for title, page in sorted(json.loads((base / 'pages.json').read_text())['pages'].items()):
+        parser = _Wiki(); parser.feed((base / 'pages' / page['file']).read_text())
+        text = re.sub(r'\n[ \t]*\n\s*\n', '\n\n', ''.join(parser.out))
+        address = 'https://warcraft.wiki.gg/wiki/' + urllib.parse.quote(title.replace(' ', '_'))
+        yield markdown(f'# {title}\n\nSource: {address}\n\n{text}', title)._replace(changed=page.get('changed', ''))
 
 
 def web(text, fallback):
@@ -518,7 +551,8 @@ PACKS = {
         ('Poco (UI automation for game engines)', 'airtestproject/poco', 'NetEase', APACHE, lambda: files('airtestproject/poco', 'README.rst', 'doc/**/*.rst', skip=r'(?i)(netease-internal|/index\.)')),
         ('MaaFramework (automation by image recognition)', 'maaxyz/maaframework', 'MaaXYZ', 'LGPL 3.0, text below', lambda: files('maaxyz/maaframework', 'docs/en_us/**/*.md', skip='$^')),
     ]),
-    'wow-api': ('World of Warcraft addon API', [
+    'wow-api': ('World of Warcraft addon API and interface programming', [
+        ('Warcraft Wiki', 'warcraft.wiki.gg', 'the Warcraft Wiki contributors', BY_SA, wiki),
         ('WoW API', 'ketho/vscode-wow-api', 'Ketho', 'MIT, text below', wow_api),
     ]),
     'programming': ('Programming languages, databases and version control', [
@@ -563,10 +597,13 @@ for name, (subject, sources) in PACKS.items():
     if sys.argv[3:] and name not in sys.argv[3:]: continue
     about, terms, pages, seen = [], [], [], {}
     for source, repo, holder, license, read in sources:
-        commit = subprocess.run(['git', '-C', ROOT / repo, 'log', '-1', '--format=%h, %cs'], capture_output=True, text=True, check=True).stdout.strip()
+        if (ROOT / repo / '.git').exists():
+            commit = subprocess.run(['git', '-C', ROOT / repo, 'log', '-1', '--format=%h, %cs'], capture_output=True, text=True, check=True).stdout.strip()
+            address = 'https://github.com/' + (repo[:-5] + '/wiki' if repo.endswith('.wiki') else repo)
+        else:
+            commit, address = 'downloaded ' + json.loads((ROOT / repo / 'pages.json').read_text())['fetched'], 'https://' + repo
         found = [p for p in read() if len(p.text.split()) >= 15]
-        address = repo[:-5] + '/wiki' if repo.endswith('.wiki') else repo
-        about.append(f'- {source}: copyright {holder}. {license}. From https://github.com/{address} ({commit}), {len(found)} pages.')
+        about.append(f'- {source}: copyright {holder}. {license}. From {address} ({commit}), {len(found)} pages.')
         years = sorted(p.changed[:4] for p in found if p.changed)
         if years: about[-1] += f' Half of them changed in {years[len(years) // 2]} or later.'
         if repo in TERMS:
