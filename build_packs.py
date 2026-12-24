@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Builds knowledge packs: one Markdown file for each subject.
 
-Usage: build_packs.py SOURCES OUTPUT
-
 SOURCES holds a git clone of every source, at owner/name in lower case.
 Every page keeps the name of its source, and each pack starts with the
 licenses. The text is only changed to fit in one file: headings move down a
 level, and pictures, page settings and comments are left out.
+
+Usage: build_packs.py SOURCES OUTPUT [PACK...]
 """
 import collections, html.parser, itertools, json, pathlib, re, subprocess, sys
+
+import yaml
 
 ROOT, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 Page = collections.namedtuple('Page', 'title text')
@@ -21,6 +23,9 @@ def markdown(text, fallback):
         found = re.search(r'^(?:title|name):\s*(.+)$', front[1], re.M)
         title = found and found[1].strip().strip('"\'')
         text = text[front.end():]
+    other = re.search(r'\A\s*<!--\{\s*"Title":\s*"([^"]+)"', text) or re.search(r'\A\s*\[//\]: # \(title: (.+)\)', text)
+    if other: title = title or other[1]
+    text = re.sub(r'(?m)^\[//\]: # .*$|^\s*<\?code-excerpt.*\?>$', '', text)
     text = re.sub(r'<!--.*?-->', '', text.replace('\r\n', '\n'), flags=re.S)
     text = re.sub(r'!\[[^\]]*\]\([^)]*\)|<img[^>]*>|:::image.*?:::', '', text)
     text = re.sub(r'</?(?:br|div|span|p|a|center|sup|sub)\b[^>]*>', ' ', text)
@@ -31,7 +36,7 @@ def markdown(text, fallback):
             code = bool(line.strip()[3:].strip('`')) or not code
         heading = None if code else re.match(r'(#{1,6})\s+(.*?)[\s#]*$', line)
         if heading:
-            words = re.sub(r'[*`]', '', heading[2])
+            words = re.sub(r'\s*\{\s*[#:][^}]*\}$', '', re.sub(r'[*`]', '', heading[2]))
             if title is None or (words == title and not any(lines)):
                 title = title or words
                 continue
@@ -46,7 +51,7 @@ def rst(text, fallback):
     while i < len(lines):
         line = lines[i]
         over = mark(line) and i + 2 < len(lines) and mark(lines[i + 2]) and lines[i + 1].strip()
-        under = (not over and line.strip() and not line.startswith((' ', '.. '))
+        under = (not over and re.search(r'\w', line) and not line.startswith((' ', '.. '))
                  and not mark(line) and i + 1 < len(lines) and mark(lines[i + 1])
                  and len(lines[i + 1].rstrip()) >= len(line.rstrip()) - 1)
         if over or under:
@@ -58,7 +63,7 @@ def rst(text, fallback):
             i += 3 if over else 2
             continue
         if not re.match(r'\.\. (SPDX|_|toctree|include|kernel-doc|image|figure|contents|meta)|\s+:(maxdepth|caption|numbered|glob|hidden):', line):
-            out.append(re.sub(r':(?:c:)?\w+:`~?([^`<]+?)(?:\s*<[^>]*>)?`', r'\1', line))
+            out.append(re.sub(r':(?:c:)?\w+:`[~!]?([^`<]+?)(?:\s*<[^>]*>)?`', r'\1', line))
         i += 1
     return markdown('\n'.join(out), fallback)
 
@@ -91,6 +96,88 @@ def web(text, fallback):
     return markdown(re.sub(r'\n{3,}', '\n\n', ''.join(parser.out)), fallback)
 
 
+class _DocBook(html.parser.HTMLParser):
+    BLOCKS = 'para simpara listitem row varlistentry refnamediv term screen programlisting synopsis'.split()
+
+    def __init__(self):
+        super().__init__()
+        self.out, self.depth, self.skip, self.pre = [], 0, 0, 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('indexterm', 'refmeta'): self.skip += 1
+        elif self.skip: return
+        elif re.fullmatch(r'sect\d|refsect\d|chapter|refentry', tag): self.depth += 1
+        elif tag in ('heading', 'refentrytitle'): self.out.append('\n\n' + '#' * min(self.depth or 1, 6) + ' ')
+        elif tag in ('screen', 'programlisting', 'synopsis'): self.pre += 1; self.out.append('\n```\n')
+        elif tag == 'refname': self.out.append('\n\n# ' if not any('# ' in o for o in self.out) else '\n')
+        elif tag == 'refpurpose': self.out.append('\n\n')
+        elif tag == 'entry': self.out.append(' | ')
+        elif tag in self.BLOCKS: self.out.append('\n\n')
+        elif tag in ('literal', 'command', 'function', 'varname', 'type') and not self.pre: self.out.append('`')
+
+    def handle_endtag(self, tag):
+        if tag in ('indexterm', 'refmeta'): self.skip -= 1
+        elif self.skip: return
+        elif re.fullmatch(r'sect\d|refsect\d|chapter|refentry', tag): self.depth -= 1
+        elif tag in ('screen', 'programlisting', 'synopsis'): self.pre -= 1; self.out.append('\n```\n')
+        elif tag in ('heading', 'refname', 'refpurpose'): self.out.append('\n\n')
+        elif tag in ('literal', 'command', 'function', 'varname', 'type') and not self.pre: self.out.append('`')
+
+    def handle_data(self, data):
+        if not self.skip: self.out.append(data if self.pre else re.sub(r'\s+', ' ', data))
+
+
+def docbook(text, fallback):
+    text = re.sub(r'<!\[CDATA\[(.*?)\]\]>', lambda m: m[1].replace('&', '&amp;').replace('<', '&lt;'), text, flags=re.S)
+    # The parser would leave tags inside of a <title> as they are.
+    text = re.sub(r'<(/?)title>', r'<\1heading>', text)
+    parser = _DocBook(); parser.feed(re.sub(r'<(\w+)([^<>]*)/>', r'<\1\2></\1>', text))
+    return markdown(re.sub(r'\n[ \t]*\n\s*\n', '\n\n', ''.join(parser.out)), fallback)
+
+
+def mdn(text, fallback):
+    """MDN uses macros such as {{jsxref("Array")}} for links."""
+    def macro(found):
+        words = re.findall(r'"([^"]*)"', found[2])
+        return f'`{words[0]}`' if words and re.search(r'(?i)xref|glossary|element|htmlattr', found[1]) else ''
+    return markdown(re.sub(r'\{\{\s*([\w-]+)\s*(.*?)\}\}', macro, text), fallback)
+
+
+def rust_book():
+    """Puts the code listings into the pages, without the hidden parts."""
+    base = ROOT / 'rust-lang/book'
+    def listing(found):
+        name, _, anchor = found[1].partition(':')
+        path = base / 'src' / name
+        if not path.is_file(): return ''
+        code = path.read_text()
+        if anchor and re.fullmatch(r'\w*[A-Za-z]\w*', anchor):
+            part = re.search(rf'ANCHOR: {anchor}\n(.*?)\n[^\n]*ANCHOR_END: {anchor}\b', code, re.S)
+            code = part[1] if part else code
+        return '\n'.join(l for l in code.split('\n') if 'ANCHOR' not in l).strip()
+    convert = lambda text, fallback: markdown(re.sub(r'\{\{#(?:rustdoc_)?include ([^}]+)\}\}', listing, text), fallback)
+    return files('rust-lang/book', 'src/*.md', convert=convert)
+
+
+def macos_rules():
+    base = ROOT / 'usnistgov/macos_security/src/mscp/data/rules'
+    for path in sorted(base.rglob('*.y*ml')):
+        text = path.read_text()
+        # Apple's own descriptions are not under the open license.
+        if 'vendor description' in text.lower(): continue
+        rule = yaml.safe_load(text)
+        macos = (rule.get('platforms') or {}).get('macOS')
+        if not macos: continue
+        fence = lambda s: '```\n' + str(s).strip() + '\n```'
+        out = [str(rule.get('discussion', ''))]
+        check = (macos.get('enforcement_info') or {}).get('check') or {}
+        fix = (macos.get('enforcement_info') or {}).get('fix') or {}
+        if check.get('shell'): out.append('## Check\n\n' + fence(check['shell']))
+        if fix.get('shell'): out.append('## Fix\n\n' + fence(fix['shell']))
+        if rule.get('mobileconfig_info'): out.append('## Configuration profile\n\n' + fence(yaml.safe_dump(rule['mobileconfig_info'])))
+        yield Page(str(rule['title']), '\n\n'.join(out))
+
+
 def pdf(repo, name, title):
     text = subprocess.run(['pdftotext', '-layout', ROOT / repo / name, '-'], capture_output=True, text=True, check=True).stdout
     # Page numbers and the title repeated on every slide only dilute the text.
@@ -98,14 +185,14 @@ def pdf(repo, name, title):
     yield Page(title, text)
 
 
-def files(repo, *globs, skip=r'(?i)(^|/)(readme|contributing|summary|license|changelog|toc|index|cover|metadata|code_of_conduct|security|releases|style_guide)\.'):
+def files(repo, *globs, convert=None, skip=r'(?i)(^|/)(readme|contributing|summary|license|changelog|toc|index|cover|metadata|code_of_conduct|security|releases|style_guide)\.'):
     base = ROOT / repo
     for path in sorted({p for g in globs for p in base.glob(g)}):
         name = str(path.relative_to(base))
         if not path.is_file() or re.search(skip, name): continue
         text = path.read_text(errors='replace')
-        convert = {'.md': markdown, '.rst': rst, '.html': web}[path.suffix]
-        yield convert(text, path.stem.replace('-', ' ').replace('_', ' '))
+        read = convert or {'.md': markdown, '.rst': rst, '.adoc': rst, '.html': web, '.sgml': docbook}[path.suffix]
+        yield read(text, path.stem.replace('-', ' ').replace('_', ' '))
 
 
 def attack():
@@ -177,8 +264,32 @@ PACKS = {
         ('Win32', 'microsoftdocs/win32', 'Microsoft', BY, lambda: files('microsoftdocs/win32', 'desktop-src/**/*.md')),
         ('Sysinternals', 'microsoftdocs/sysinternals', 'Microsoft', BY, lambda: files('microsoftdocs/sysinternals', 'sysinternals/**/*.md', skip=r'(?i)(^|/)(index|toc|license|community|announce)')),
     ]),
+    'macos': ('macOS internals and security', [
+        ('XNU kernel', 'apple-oss-distributions/xnu', 'Apple Inc.', 'Apple Public Source License 2.0, text below', lambda: files('apple-oss-distributions/xnu', 'doc/**/*.md')),
+        ('macOS Security Compliance Project', 'usnistgov/macos_security', 'NIST and contributors', BY, macos_rules),
+        ('Santa', 'northpolesec/santa', 'North Pole Security and Google', APACHE, lambda: files('northpolesec/santa', 'docs/docs/**/*.md')),
+        ('macOS Security and Privacy Guide', 'drduh/macos-security-and-privacy-guide', 'drduh', 'MIT, text below', lambda: files('drduh/macos-security-and-privacy-guide', 'README.md', skip='$^')),
+    ]),
+    'programming': ('Programming languages, databases and version control', [
+        ('Python', 'python/cpython', 'Python Software Foundation', 'PSF License, text below', lambda: files('python/cpython', 'Doc/tutorial/*.rst', 'Doc/library/*.rst', 'Doc/reference/*.rst', 'Doc/howto/*.rst')),
+        ('Rust book', 'rust-lang/book', 'The Rust Project Developers', 'MIT, text below', rust_book),
+        ('Rust reference', 'rust-lang/reference', 'The Rust Project Developers', 'MIT, text below', lambda: files('rust-lang/reference', 'src/**/*.md')),
+        ('Go', 'golang/website', 'The Go Authors', 'BSD 3-Clause, text below', lambda: files('golang/website', '_content/doc/**/*.md', '_content/doc/**/*.html', '_content/ref/*.md', skip=r'(?i)/(index|toc|conduct|copyright|contrib|gccgo|devel/|docs\.md|default|cmd|editors|go1\.\d)')),
+        ('Kotlin', 'jetbrains/kotlin-web-site', 'JetBrains and contributors', APACHE, lambda: files('jetbrains/kotlin-web-site', 'docs/topics/**/*.md', skip=r'(?i)/(whatsnew|releases|slack-code|.*code-of-conduct|contribute)')),
+        ('Dart', 'dart-lang/site-www', 'The Dart project authors', BY + ', code BSD 3-Clause, text below', lambda: files('dart-lang/site-www', 'src/content/**/*.md')),
+        ('TypeScript', 'microsoft/typescript-website', 'Microsoft', BY, lambda: files('microsoft/typescript-website', 'packages/documentation/copy/en/**/*.md')),
+        ('PowerShell', 'microsoftdocs/powershell-docs', 'Microsoft', BY, lambda: files('microsoftdocs/powershell-docs', 'reference/docs-conceptual/learn/**/*.md', 'reference/7.6/**/*.md')),
+        ('PostgreSQL', 'postgres/postgres', 'PostgreSQL Global Development Group', 'PostgreSQL License, text below', lambda: files('postgres/postgres', 'doc/src/sgml/**/*.sgml', skip=r'(?i)/(appendix-obsolete|release|legal|biblio|filelist|postgres|bookindex|acronyms|glossary|contacts|errcodes)[^/]*$')),
+        ('Git', 'git/git', 'The Git authors', 'GPL 2.0, text below', lambda: files('git/git', 'Documentation/git*.adoc', 'Documentation/config/*.adoc', 'Documentation/howto/*.adoc', 'Documentation/technical/*.adoc')),
+    ]),
+    'web': ('Web development: HTML, CSS and JavaScript', [
+        ('MDN Web Docs', 'mdn/content', 'Mozilla Contributors', 'CC BY-SA 2.5, https://creativecommons.org/licenses/by-sa/2.5/', lambda: files('mdn/content', 'files/en-us/**/*.md', convert=mdn, skip='$^')),
+    ]),
 }
 TERMS = {
+    'apple-oss-distributions/xnu': 'APPLE_LICENSE', 'drduh/macos-security-and-privacy-guide': 'LICENSE',
+    'python/cpython': 'LICENSE', 'rust-lang/book': 'LICENSE-MIT', 'rust-lang/reference': 'LICENSE-MIT',
+    'golang/website': 'LICENSE', 'dart-lang/site-www': 'LICENSE', 'postgres/postgres': 'COPYRIGHT', 'git/git': 'COPYING',
     'angr/angr': 'LICENSE', 'frida/frida-website': 'COPYING', 'mbcproject/mbc-markdown': 'tou.md',
     'mitre-attack/attack-stix-data': 'LICENSE.txt', 'torvalds/linux': 'LICENSES/preferred/GPL-2.0',
     'nationalsecurityagency/ghidra': 'NOTICE',
@@ -186,6 +297,7 @@ TERMS = {
 
 OUT.mkdir(parents=True, exist_ok=True)
 for name, (subject, sources) in PACKS.items():
+    if sys.argv[3:] and name not in sys.argv[3:]: continue
     about, terms, pages = [], [], []
     for source, repo, holder, license, read in sources:
         commit = subprocess.run(['git', '-C', ROOT / repo, 'log', '-1', '--format=%h, %cs'], capture_output=True, text=True, check=True).stdout.strip()
