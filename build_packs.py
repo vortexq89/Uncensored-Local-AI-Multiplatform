@@ -46,6 +46,30 @@ def markdown(text, fallback):
     return Page(title or fallback, '\n'.join(lines))
 
 
+def adoc(text, fallback):
+    title = None
+    front = re.match(r'^(=) (.+)', text)
+    if front: title = front[2].strip()
+    out, code = [], False
+    for line in text.split('\n'):
+        if re.fullmatch(r'\s*(----+|====+|____+|\*\*\*\*+|\+\+\+\++|////+|\|===+|\.\.\.\.+)\s*', line):
+            if re.match(r'\s*(----|\.\.\.\.|\+\+\+\+)', line): code = not code
+            continue
+        if not code:
+            h = re.match(r'(={1,6}) (?=\S)', line)
+            if h:
+                line = '#' * len(h[1]) + ' ' + line[len(h[1]) + 1:].strip()
+            elif re.match(r'^(\[.*\]|:[\w-]+!?:|ifn?def::|endif::|ifeval::|include::|//)', line.strip()):
+                continue
+            line = re.sub(r'<<[^,>]*,([^>]*)>>', r'\1', line)
+            line = re.sub(r'<<([^>]*)>>', r'\1', line)
+            line = re.sub(r'(?:xref|link|https?):[^\[]*\[([^\]]*)\]', r'\1', line)
+            line = re.sub(r'(?:kbd|btn|menu):\[([^\]]*)\]', r'\1', line)
+            line = re.sub(r'`\+([^`]*)\+`', r'`\1`', line)
+        out.append(line)
+    return markdown('\n'.join(out), title or fallback)
+
+
 def rst(text, fallback):
     lines, out, levels, i = text.split('\n'), [], [], 0
     mark = lambda s: bool(re.fullmatch(r'([=\-~^"\'#*+`.:_])\1{2,}', s.rstrip()))
@@ -280,7 +304,7 @@ def files(repo, *globs, convert=None, skip=r'(?i)(^|/)(readme|contributing|summa
         name = str(path.relative_to(base))
         if not path.is_file() or re.search(skip, name): continue
         text = path.read_text(errors='replace')
-        read = convert or {'.md': markdown, '.rst': rst, '.adoc': rst, '.html': web, '.sgml': docbook}[path.suffix]
+        read = convert or {'.md': markdown, '.rst': rst, '.adoc': adoc, '.html': web, '.sgml': docbook}[path.suffix]
         if re.search(r'(?m)^status: deprecated', text[:3000]): continue
         yield read(text, path.stem.replace('-', ' ').replace('_', ' '))._replace(changed=changed(repo, name, text))
 
@@ -390,10 +414,26 @@ PACKS = {
         ('Sysinternals', 'microsoftdocs/sysinternals', 'Microsoft', BY, lambda: files('microsoftdocs/sysinternals', 'sysinternals/**/*.md', skip=r'(?i)(^|/)(index|toc|license|community|announce)')),
     ]),
     'macos': ('macOS internals and security', [
+        ('Asahi Linux (Apple Silicon)', 'asahilinux/docs', 'The Asahi Linux contributors', 'CC BY 3.0, https://creativecommons.org/licenses/by/3.0/', lambda: files('asahilinux/docs', 'docs/hw/**/*.md', 'docs/fw/**/*.md', 'docs/platform/**/*.md', skip=r'(?i)(^|/)(index|readme|feature-support)')),
         ('XNU kernel', 'apple-oss-distributions/xnu', 'Apple Inc.', 'Apple Public Source License 2.0, text below', lambda: files('apple-oss-distributions/xnu', 'doc/**/*.md')),
         ('macOS Security Compliance Project', 'usnistgov/macos_security', 'NIST and contributors', BY, macos_rules),
         ('Santa', 'northpolesec/santa', 'North Pole Security and Google', APACHE, lambda: files('northpolesec/santa', 'docs/docs/**/*.md')),
         ('macOS Security and Privacy Guide', 'drduh/macos-security-and-privacy-guide', 'drduh', 'MIT, text below', lambda: files('drduh/macos-security-and-privacy-guide', 'README.md', skip='$^')),
+    ]),
+    'networking': ('Computer networking and protocols', [
+        ('Computer Networking: Principles, Protocols and Practice', 'cnp3/ebook', 'Olivier Bonaventure', 'CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/', lambda: files('cnp3/ebook', 'principles/*.rst', 'protocols/*.rst')),
+        ('Wireshark User Guide', 'wireshark/wireshark', 'Wireshark contributors', 'GPL 2.0, text below', lambda: files('wireshark/wireshark', 'doc/wsug_src/wsug_*.adoc')),
+        ('CoreDNS (DNS server)', 'coredns/coredns', 'The CoreDNS Authors', APACHE, lambda: files('coredns/coredns', 'plugin/*/README.md', skip='$^')),
+    ]),
+    'api': ('APIs: REST, OpenAPI, gRPC and GraphQL', [
+        ('OpenAPI Specification', 'oai/openapi-specification', 'The Linux Foundation', APACHE, lambda: files('oai/openapi-specification', 'versions/3.0.4.md', 'versions/3.1.2.md', 'versions/3.2.1.md', skip='$^')),
+        ('gRPC', 'grpc/grpc.io', 'The gRPC Authors', BY, lambda: files('grpc/grpc.io', 'content/en/docs/what-is-grpc/*.md', 'content/en/docs/guides/*.md', skip=r'(?i)_index')),
+        ('GraphQL specification', 'graphql/graphql-spec', 'the GraphQL contributors', 'Open Web Foundation Agreement 1.0, https://www.openwebfoundation.org/the-agreements', lambda: files('graphql/graphql-spec', 'spec/*.md', skip=r'(?i)appendix|grammar|notation')),
+    ]),
+    'games': ('Game reverse engineering, emulation and console hardware', [
+        ('Pan Docs (Game Boy hardware)', 'gbdev/pandocs', 'gbdev contributors', 'CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/', lambda: files('gbdev/pandocs', 'src/*.md', skip=r'(?i)(^|/)(404|About|Authors|History|SUMMARY|index)')),
+        ('MAME (arcade emulator)', 'mamedev/mame', 'MAMEdev', 'GPL 2.0, text below', lambda: files('mamedev/mame', 'docs/source/debugger/*.rst', 'docs/source/tools/*.rst', 'docs/source/techspecs/*.rst', skip=r'(?i)/index')),
+        ('libretro and RetroArch', 'libretro/docs', 'libretro', 'MIT, text below', lambda: files('libretro/docs', 'docs/development/*.md', 'docs/development/cores/*.md', 'docs/guides/*.md', skip=r'(?i)bounties|licenses|coding-standards')),
     ]),
     'programming': ('Programming languages, databases and version control', [
         ('Python', 'python/cpython', 'Python Software Foundation', 'PSF License, text below', lambda: files('python/cpython', 'Doc/tutorial/*.rst', 'Doc/library/*.rst', 'Doc/reference/*.rst', 'Doc/howto/*.rst')),
@@ -412,6 +452,7 @@ PACKS = {
     ]),
 }
 TERMS = {
+    'wireshark/wireshark': 'COPYING', 'mamedev/mame': 'COPYING', 'libretro/docs': 'LICENSE',
     'golang/go': 'LICENSE', 'go-delve/delve': 'LICENSE', 'refirmlabs/binwalk': 'LICENSE', 'plougher/squashfs-tools': 'COPYING',
     'mandiant/goresym': 'LICENSE',
     'pwncollege/computing-101': 'LICENSE', 'vector35/binaryninja-api': 'LICENSE.txt', 'hugsy/gef': 'LICENSE',
@@ -440,7 +481,11 @@ for name, (subject, sources) in PACKS.items():
         def title(p):
             old = p.changed and datetime.date.today().year - int(p.changed[:4]) > OLD
             return p.title + (f' (last changed {p.changed[:4]})' if old else '')
-        pages += [f'# {source}: {title(p)}\n\n{re.sub(chr(10) + "{3,}", chr(10) * 2, p.text).strip()}' for p in found]
+        def body(p):
+            t = re.sub(chr(10) + "{3,}", chr(10) * 2, p.text).strip()
+            if len(re.findall(r'(?m)^\s*```', t)) % 2: t += '\n```'
+            return t
+        pages += [f'# {source}: {title(p)}\n\n{body(p)}' for p in found]
         print(name, source, len(found), sum(len(p.text) for p in found))
     intro = (f'# About this pack: {subject}\n\nA collection of openly licensed references. Each page is under the license of its source. '
              'Headings were moved, and pictures and page settings were removed. No source endorses this collection.'

@@ -2,6 +2,7 @@
 
 A collection of openly licensed references. Each page is under the license of its source. Headings were moved, and pictures and page settings were removed. No source endorses this collection.
 
+- Asahi Linux (Apple Silicon): copyright The Asahi Linux contributors. CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. From https://github.com/asahilinux/docs (91f1406, 2026-11-24), 42 pages.
 - XNU kernel: copyright Apple Inc.. Apple Public Source License 2.0, text below. From https://github.com/apple-oss-distributions/xnu (f6217f8, 2025-10-16), 30 pages.
 - macOS Security Compliance Project: copyright NIST and contributors. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. From https://github.com/usnistgov/macos_security (d7841bf, 2026-12-23), 356 pages.
 - Santa: copyright North Pole Security and Google. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. From https://github.com/northpolesec/santa (b2ad022, 2026-12-21), 23 pages.
@@ -406,6 +407,8130 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+# Asahi Linux (Apple Silicon): Apple Device Tree (ADT)
+
+When Apple firmware boots a kernel, it passes a device tree in a binary format. This format is very similar to, but different from, the Open Firmware standard expected by Linux.
+
+Like Linux devicetrees, the Apple device tree (ADT) encodes a number of untyped byte arrays (properties) in a hierarchy of nodes. These describe the available hardware, or provide other information that Apple thinks the firmware might need to tell the kernel about. This includes identifying and secret information like serial numbers and WiFi keys.
+
+The main difference between ADTs and Linux DTs is byte order; since properties are untyped, we can't automatically correct for that.
+
+### Obtaining your ADT
+
+Given hardware, you can access your ADT in a number of ways.
+
+#### Option 1: via m1n1 debug console.
+The easiest way is probably using m1n1 via adt.py
+
+```
+cd m1n1/proxyclient ; python -m m1n1.adt --retrieve dt.bin
+```
+
+This will write a file called "dt.bin" containing the raw (binary) ADT and print the decoded ADT.
+
+#### Option 2: via macOS im4p files (Note: these are missing details filled in by iBoot during boot)
+#### img4lib
+Get a copy of xerub's img4lib
+
+```
+git clone https://github.com/xerub/img4lib
+cd img4lib
+make -C lzfse
+make
+make install
+```
+
+#### img4tool
+Get a copy of tihmstar's img4tool (you will also need his libgeneral as well as autoconf, automake, libtool, pkg-config, openssl and libplist-2.0).
+
+```
+git clone https://github.com/tihmstar/libgeneral.git
+git clone https://github.com/tihmstar/img4tool.git
+```
+then for each
+```
+./autogen.sh
+make
+make install
+```
+#### Obtaining device tree files
+copy the im4p file from the below directory. See Devices for Machine 'j' model details.
+
+`/System/Volumes/Preboot/[UUID]/restore/Firmware/all_flash/DeviceTree.{model}.im4p`
+
+If the dir doesn't exist try disabling csrutil in recovery mode, going to settings and enabling terminal to access all files, or start from `Volumes/Macintosh HD/` because it may be symlinked. If it's still not accessible, try good ol `sudo find . -type f -name '*.im4p'`.
+
+then use img4tool to extract the im4p file into a .bin file e.g.
+```
+img4tool -e DeviceTree.j274ap.im4p -o j274.bin
+```
+To do the same with img4lib, do
+```
+img4 -i DeviceTree.j274ap.im4p -o j274.bin
+```
+
+#### Option 3: From macOS
+
+You can get a textual representation of the ADT directly from macOS by running:
+```
+ioreg -p IODeviceTree -l | cat
+```
+While this does not require decoding, it outputs much less information than using m1n1 (see below).
+
+### Decoding an ADT
+
+after m1n1 installation (see [repo page](https://github.com/AsahiLinux/m1n1))
+
+`cd m1n1/proxyclient`
+
+get construct python library (not a construct.py file, it's a library)
+
+`pip install construct`
+
+copy obtained j{*}.bin file into proxyclient dir && extract by:
+
+`python -m m1n1.adt j{*}.bin`
+
+You can also get a memory map with the -a option:
+
+`python -m m1n1.adt -a j{*}.bin`
+
+Other ways?
+
+# Asahi Linux (Apple Silicon): Apple Silicon Boot Flow
+
+Apple Silicon devices seem to follow a boot flow very similar to modern iOS devices.
+
+## Stage 0 (SecureROM)
+
+This stage is located in the boot ROM. Among others, it verifies, loads and executes normal stage 1 from NOR. If this fails, it falls back to DFU and waits for an iBSS loader to be sent, before continuing with the DFU flow at stage 1.
+
+## Normal flow
+
+### Stage 1 (LLB/iBoot1)
+
+This stage is the primary early loader, located in the on-board NOR. This boot stage very roughly goes as follows:
+
+* Read the `boot-volume` variable from NVRAM: its format is `<gpt-partition-type-uuid>:<gpt-partition-uuid>:<volume-group-uuid>`. Other related variables seem to be `update-volume` and `upgrade-boot-volume`, possibly selected by metadata inside the `boot-info-payload` variable;
+* Get the local policy hash:
+  - First try the local proposed hash (SEP command 11);
+  - If that is not available, get the local blessed hash (SEP command 14)
+* Read the local boot policy, located on the iSCPreboot partition at `/<volume-group-uuid>/LocalPolicy/<policy-hash>.img4`. This boot policy has the following specific metadata keys (4CCs):
+  - `vuid`: UUID: Volume group UUID - same as above
+  - `kuid`: UUID: KEK group UUID
+  - `lpnh`: SHA384: Local policy nonce hash
+  - `rpnh`: SHA384: Remote policy nonce hash
+  - `ronh`: SHA384: Recovery OS policy nonce hash
+  - `nsih`: SHA384: Next-stage IMG4 hash
+  - `coih`: SHA384: fuOS (custom kernelcache) IMG4 hash
+  - `auxp`: SHA384: Auxiliary user-authorized kernel extensions hash
+  - `auxi`: SHA384: Auxiliary kernel cache IMG4 hash
+  - `auxr`: SHA384: Auxiliary kernel extension recept hash
+  - `prot`: SHA384: Paired Recovery manifest hash
+  - `hrlp`: bool: Recovery OS local policy is Secure Enclave–signed
+  - `lobo`: bool: Local boot policy
+  - `love`: bool: Local OS version
+  - `smb0`: bool: Reduced security enabled
+  - `smb1`: bool: Permissive security enabled
+  - `smb2`: bool: Third-party kernel extensions enabled
+  - `smb3`: bool: Manual mobile device management (MDM) enrollment
+  - `smb4`: bool?: MDM device enrollment program disabled
+  - `sip0`: u16: SIP customized
+  - `sip1`: bool: Signed system volume (`csrutil authenticated-root`) disabled
+  - `sip2`: bool: CTRR ([Configurable Text Read-only Region](https://keith.github.io/xcode-man-pages/bputil.1.html)) disabled
+  - `sip3`: bool: `boot-args` filtering disabled
+
+  And optionally the following linked manifests, each located at `/<volume-group-uuid>/LocalPolicy/<policy-hash>.<id>.im4m`
+  - `auxk`: AuxKC (third party kext) manifest
+  - `fuos`: fuOS (custom kernelcache) manifest
+
+* If loading the next stage:
+
+  - The boot directory is located at the target partition Preboot subvolume, at path `/<volume-uuid>/boot/<local-policy.metadata.nsih>`;
+  - Decrypt, verify and execute `<boot-dir>/usr/standalone/firmware/iBoot.img4` with the device tree and other firmware files in the same directory. No evidence towards other metadata descriptors yet.
+
+* If loading a custom stage (fuOS):
+
+  - ...
+
+If it fails at any point during this, it will either error out or fall back to DFU, waiting for an iBEC loader to be sent, before continuing with the DFU flow at stage 2.
+
+### Stage 2 (iBoot2)
+
+This stage is the OS-level loader, located inside the OS partition and shipped as part of macOS. It loads the rest of the system.
+
+## DFU flow
+
+### Stage 1 (iBSS)
+
+This stage is sent to the device by the "reviving" host. It bootstraps, verifies and runs the second stage, iBEC.
+
+### Stage 2 (iBEC)
+
+## Modes
+
+Once booted, the AP can be in one of several boot modes, as confirmed by the SEP:
+
+|  ID | Name                                      |
+|----:|-------------------------------------------|
+|   0 | macOS                                     |
+|   1 | 1TR ("one true" recoveryOS)               |
+|   2 | recoveryOS ("ordinary" recoveryOS)        |
+|   3 | kcOS                                      |
+|   4 | restoreOS                                 |
+| 255 | unknown                                   |
+
+The SEP only allows execution of certain commands (such as editing the boot policy) in 1TR, or it will fail with error 11, "AP boot mode".
+
+# Asahi Linux (Apple Silicon): MachO Boot Protocol
+
+### Boot protocol
+
+#### Memory
+
+Memory starts at 0x8_0000_0000.
+
+The memory when iBoot calls us looks like this:
+
+```
++==========================+ <-- bottom of RAM (0x8_0000_0000)
+| Coprocessor carveouts,   |
+| iBoot stuff, etc.        |
++==========================+ <-- boot_args->phys_base, VM = boot_args->virt_base
+| kASLR slide gap (<32MiB) |
++==========================+
+| Device Tree (ADT)        | /chosen/memory-map.DeviceTree
++--------------------------+
+| Trust Cache              | /chosen/memory-map.TrustCache
++==========================+ <-- Mach-O lowest vmaddr mapped to here (+ slide!)
+| Mach-O base (header)     | /chosen/memory-map.Kernel-mach_header
++--                      --+
+| Mach-O segments...       | /chosen/memory-map.Kernel-(segment ID)...
++--                      --+
+| m1n1: Payload region     | /chosen/memory-map.Kernel-PYLD (64MB currently)
++==========================+
+| SEP Firmware             | /chosen/memory-map.SEPFW
++--------------------------+ <-- boot_args
+| BootArgs                 | /chosen/memory-map.BootArgs
++==========================+ <-- boot_args->top_of_kdata
+|                          |
+|      (Free memory)       |
+| (incl. iBoot trampoline) |
+|                          |
++==========================+ <-- boot_args->top_of_kdata + boot_args->mem_size
+| Video memory, SEP        |
+| carveout, and more       |
++==========================+ <-- 0x8_0000_0000 + boot_args.mem_size_actual
+```
+
+#### About pointers
+
+There are four kinds of addresses you might come across:
+
+* Physical addresses
+* m1n1 unrelocated offsets (relative to 0)
+* Mach-O virtual addresses
+* kASLR-slid virtual addresses
+
+Physical addresses are the only thing you should care about.
+
+m1n1 unrelocated offsets are only used by the m1n1 startup code prior to running relocations, and
+the related linker script info. The C environment is properly position-adjusted after those, so you
+should never see them there. However, if you're debugging m1n1 and printing pointers, and want to
+map those back to the raw ELF file, you will have to subtract the m1n1 load offset to get the
+unrelocated offset.
+
+Virtual addresses have no significance; this is just used because Mach-O has no concept of physical
+addresses, and the whole set-up assumes Darwin will map itself in a certain way. For our purposes,
+a vaddr is just `paddr + ba.virt_base - ba.phys_base`. m1n1 does not use top-half virtual addresses,
+and Linux does its own thing that has nothing to do with Darwin.
+
+In addition, there are two virtual address maps: whatever's in the Mach-O, and the pointers iBoot
+actually passes us. The latter is offset by the kASLR slide, which also affects vaddrs. This makes
+everything more confusing.
+
+Thus, for any Darwin kASLR-slid virtual pointer received from iBoot, we compute
+`vaddr - ba.virt_base + ba.phys_base` and that's all we care about; conversely, only the linker
+script (and the Mach-O header generation within) cares about Mach-O unslid virtual addresses.
+If you're writing m1n1 code you will never see those. Really, don't try to think about it too much,
+you'll just confuse yourself.
+
+#### Entry
+
+iBoot enters us at the entrypoint defined in the (ridiculous) Mach-O data structure as an unslid
+vaddr. Entry is with the MMU off. `x0` points to the [boot_args structure](https://github.com/AsahiLinux/m1n1/blob/main/src/xnuboot.h).
+
+In addition, iBoot sets and locks the RVBAR of the boot CPU to be the top of the page that the
+entrypoint lives in. This cannot be changed after boot, and thus this address will always have
+a special significance and have to be treated as resident bootloader code. Right now the practical
+significance is unclear, but presumably after a resume from deep sleep, the boot CPU will start
+executing code here. Note that this does not lock the actual CPU vectors (that can be changed
+freely in `VBAR_EL2`) nor does it affect the RVBAR of secondary CPUs (which can be freely set prior
+to issuing the start command).
+
+### m1n1 memory layout
+
+When running m1n1 initially, the relevant memory looks like this:
+
+```
++==========================+
+| Device Tree (ADT)        | /chosen/memory-map.DeviceTree
++--------------------------+
+| Trust Cache              | /chosen/memory-map.TrustCache
++==========================+ <-- _base
+| Mach-O header            | /chosen/memory-map.Kernel-_HDR
++--                      --+ <-- _text_start, _vectors_start
+| m1n1 .text               | /chosen/memory-map.Kernel-TEXT
++--                      --+
+| m1n1 .rodata             | /chosen/memory-map.Kernel-RODA
++--                      --+ <-- _data_start
+| m1n1 .data & .bss        | /chosen/memory-map.Kernel-DATA
++--                      --+ <-- _payload_start
+| m1n1 Payload region      | /chosen/memory-map.Kernel-PYLD (64MB currently)
++==========================+ <-- _payload_end
+| SEP Firmware             | /chosen/memory-map.SEPFW
++--------------------------+ <-- boot_args
+| BootArgs                 | /chosen/memory-map.BootArgs
++==========================+ <-- boot_args->top_of_kdata, heap_base
+| m1n1 heapblock           | (>=128MB)
++--                      --+ <-- ProxyUtils.heap_base (m1n1 heapblock in use end + 128MB)
+| Python heap              | (1 GiB)
++--                      --+
+|      (Unused memory)     |
++==========================+ <-- boot_args->top_of_kdata + boot_args->mem_size
+```
+
+m1n1's heapblock area (used as a backend for malloc, and for loading payloads) starts at `boot_args.top_of_kdata` and has no bound at this time. When using proxyclient, ProxyUtils will set up a Python heap base 128MiB above whatever the current heapblock top is, which means m1n1 can use up to 128MiB of additional memory before it runs into Python-side structures. Note that fresh executions of the Python side will re-initialize their heap starting at whatever the current m1n1 end is, so e.g. m1n1-side memory leaks on each Python execution are not an immediate problem until you run out of total RAM.
+
+When chainloading another Mach-O payload, the next stage overwrites m1n1 in-place. The chainload.py Mach-O loading code skips the padding end of the m1n1 payload section (except 4 zero bytes as a marker), so SEP firmware and BootArgs follow directly in what would've otherwise been the m1n1 payload area, saving RAM. Relocating the SEP firmware is optional; if it is not enabled, it remains where it is, and top_of_kdata is kept untouched. Unless m1n1 grows by more than the size of its payload region, this should be safe.
+
+# Asahi Linux (Apple Silicon): NVRAM
+
+## Types
+
+* `string`: A standard string.
+* `binary`: A URL-encoded string containing binary data.
+* `boolean`: A string with value of either `true` or `false`.
+* `int`: A decimal integer.
+* `bin-int(n)`: A `binary`-encoded integer, little-endian, `n` bytes.
+* `hex-int`: A hexadecimal integer.
+* `volume`: A string of format `<gpt-partition-type-uuid>:<gpt-partition-uuid>:<volume-group-uuid>`. The GPT partition UUID seems to be a bit weird, with its first three components byteswapped.
+
+## Values
+
+### Boot
+
+* `auto-boot`: `boolean`: Whether to automatically boot. Setting this to `false` on at least the Mac M1 mini causes a boot failure;
+* `boot-args`: `string`: Boot arguments to pass to the kernel. Possibly filtered by the boot policy.
+* `boot-command`: `string`: Example: `fsboot`.
+* `boot-info-payload`: `binary`: Some kind of opaque, high-entropy payload.
+* `boot-note`: `binary`: Unknown. Example: `%00%00%00%00%00%00%00%bb%0ez%e5%00%00%00%00%a0q%d4%07%08%00%00%00`.
+* `boot-volume`: `volume`: Default boot volume.
+* `failboot-breadcrumbs`: `string`: Space-separated codes generated by various parts of the boot progress. Example: `3000c(706d7066) 3000d 30010 f0200 f0007(706d7066) 3000c(0) 3000d 40038(958000) 40039(1530000) 4003a(0) 3000f(64747265) 3000c(64747265) 40029 3000d 30010 3000f(69626474) 3000c(69626474) 40029 3000d 30010 3000f(69737973) 3000c(69737973) 3000d 30010 3000f(63737973) 3000c(63737973) 3000d 30010 3000f(62737463) 3000c(62737463) 3000d 30010 3000f(74727374) 3000c(74727374) 3000d 30010 3000f(66756f73) 40060004 30011 30007 <COMMIT> 401d000c <COMMIT> <BOOT> 1c002b(2006300) 3000f(0) 3000c(0) 3000d 30010 3000f(69626f74) 3000c(69626f74) 40040204 40040023 4003000e 30011 30007 401d000f(ffffffff) <COMMIT> `.
+* `nonce-seeds`: `binary`
+* `panicmedic-timestamps`: `hex-int`: Nanosecond-precision UNIX timestamp, presumably when the last panic occurred.
+* `policy-nonce-digests`: `binary`
+* `upgrade-boot-volume`: `volume`
+
+### Updates
+
+* `IDInstallerDataV1`: `binary:lzvn:bin-plist`: Compressed binary plist containing information about the most recent installer action. Seems to be absent starting somewhere between macOS 10.12 and 11.0.
+* `IDInstallerDataV2`: `binary:lzvn:bin-plist`: Compressed binary plist containing an array of information items in the same format as `IDInstallerDataV1`.
+* `ota-updateType`: `string`: Type of over-the-air updates to apply. Example: `incremental`.
+* `update-volume`: `volume`
+
+### Hardware
+
+* `bluetoothActiveControllerInfo`: `binary`
+* `bluetoothInternalControllerInfo`: `binary`
+* `ota-controllerVersion`: `string`: Over-the-air update controller identifier. Examples: `SUMacController-1.10` (Mac Mini M1), `SUS-1.0` (iPhone, iPad).
+* `usbcfwflasherResult`: `string`: Example: `No errors`.
+
+### Settings
+
+* `backlight-nits`: `hex-int`: Presumably the screen backlight strength. Mac Mini M1 example: `0x008c0000`.
+* `current-network`: `binary`: Last Wi-Fi networks to have connected to.
+* `fmm-computer-name`: `string`: Computer name.
+* `good-samaritan-message`: `string`: Message to show on the boot/password screen in case the device is lost and found.
+* `preferred-networks`: `binary`: List of stored Wi-Fi networks.
+* `preferred-count`: `int`: Number of networks in `preferred-networks`, if not 1.
+* `prev-lang:kbd`: `string`: Keyboard layout, format: `<lang>:<locale-id>`, [reference](https://github.com/acidanthera/OpenCorePkg/blob/master/Utilities/AppleKeyboardLayouts/AppleKeyboardLayouts.txt). Example: `en-GB:26`.
+* `prev-lang-diags:kbd`: `string`: Keyboard layout in diagnostics: Example: `en-GB`.
+* `SystemAudioVolume`: `bin-int(8)`: Volume. Example: `%80` (128).
+* `SystemAudioVolumeExtension`: `bin-int(16)`: Example: `%ff%7f` (32767).
+
+### Misc
+
+* `_kdp_ipstr`: `string`: Currently assigned IPv4.
+* `lts-persistance`: `binary`
+
+## Examples
+
+### IDInstallerDataV2
+
+<details>
+<summary>Example with successful Big Sur 11.2 beta 1 (20D5029f) upgrade</summary>
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>505</key>
+		<string>auth not needed</string>
+		<key>6</key>
+		<string>key recovery assistant</string>
+	</dict>
+	<dict>
+		<key>505</key>
+		<string>auth not needed</string>
+		<key>6</key>
+		<string>key recovery assistant</string>
+	</dict>
+	<dict>
+		<key>0</key>
+		<string>20D5029f</string>
+		<key>100</key>
+		<string>passed</string>
+		<key>6</key>
+		<string>upgrade</string>
+	</dict>
+	<dict>
+		<key>505</key>
+		<string>auth not needed</string>
+		<key>6</key>
+		<string>key recovery assistant</string>
+	</dict>
+	<dict>
+		<key>505</key>
+		<string>auth not needed</string>
+		<key>6</key>
+		<string>key recovery assistant</string>
+	</dict>
+	<dict>
+		<key>505</key>
+		<string>auth not needed</string>
+		<key>6</key>
+		<string>key recovery assistant</string>
+	</dict>
+	<dict>
+		<key>6</key>
+		<string>key recovery assistant</string>
+	</dict>
+	<dict>
+		<key>6</key>
+		<string>key recovery assistant</string>
+	</dict>
+</array>
+</plist>
+```
+
+</details>
+
+<details>
+  <summary>Example with crashed upgrade</summary>
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>100</key>
+		<string>crashed</string>
+		<key>102</key>
+		<string>initializer</string>
+		<key>103</key>
+		<string>1</string>
+		<key>7</key>
+		<string>NO</string>
+	</dict>
+</array>
+</plist>
+```
+
+</details>
+
+<details>
+  <summary>Example with successful Sierra 10.12.2 (16C67) upgrade</summary>
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>0</key>
+		<string>16C67</string>
+		<key>100</key>
+		<string>passed</string>
+		<key>103</key>
+		<string>1</string>
+		<key>202</key>
+		<string>832.499040</string>
+		<key>203</key>
+		<string>41.700535</string>
+		<key>205</key>
+		<string>30.318743</string>
+		<key>206</key>
+		<string>0.003648</string>
+		<key>207</key>
+		<string>0.156793</string>
+		<key>208</key>
+		<string>2.215885</string>
+		<key>209</key>
+		<string>8.130921</string>
+		<key>299</key>
+		<string>0.212016</string>
+		<key>3</key>
+		<string>solid state</string>
+		<key>4</key>
+		<string>unencrypted</string>
+		<key>5</key>
+		<string>case sensitive</string>
+		<key>6</key>
+		<string>clean</string>
+		<key>7</key>
+		<string>NO</string>
+	</dict>
+	<dict>
+		<key>0</key>
+		<string>16C67</string>
+		<key>100</key>
+		<string>passed</string>
+		<key>103</key>
+		<string>2</string>
+		<key>202</key>
+		<string>802.017327</string>
+		<key>203</key>
+		<string>29.902674</string>
+		<key>205</key>
+		<string>4.379149</string>
+		<key>206</key>
+		<string>0.003310</string>
+		<key>207</key>
+		<string>0.156726</string>
+		<key>208</key>
+		<string>2.214545</string>
+		<key>209</key>
+		<string>10.050913</string>
+		<key>299</key>
+		<string>0.184676</string>
+		<key>3</key>
+		<string>solid state</string>
+		<key>4</key>
+		<string>unencrypted</string>
+		<key>5</key>
+		<string>case insensitive</string>
+		<key>6</key>
+		<string>clean</string>
+		<key>7</key>
+		<string>NO</string>
+	</dict>
+	<dict>
+		<key>0</key>
+		<string>16C67</string>
+		<key>100</key>
+		<string>passed</string>
+		<key>103</key>
+		<string>3</string>
+		<key>6</key>
+		<string>software update</string>
+	</dict>
+	<dict>
+		<key>0</key>
+		<string>16C67</string>
+		<key>100</key>
+		<string>passed</string>
+		<key>103</key>
+		<string>4</string>
+		<key>202</key>
+		<string>582.532387</string>
+		<key>203</key>
+		<string>11.511343</string>
+		<key>205</key>
+		<string>1.900536</string>
+		<key>206</key>
+		<string>0.005585</string>
+		<key>207</key>
+		<string>0.101757</string>
+		<key>208</key>
+		<string>2.142859</string>
+		<key>209</key>
+		<string>3.942741</string>
+		<key>299</key>
+		<string>0.122528</string>
+		<key>3</key>
+		<string>solid state</string>
+		<key>4</key>
+		<string>unencrypted</string>
+		<key>5</key>
+		<string>case insensitive</string>
+		<key>6</key>
+		<string>clean</string>
+		<key>7</key>
+		<string>YES</string>
+	</dict>
+</array>
+</plist>
+```
+
+</details>
+
+# Asahi Linux (Apple Silicon): Apple Proprietary Instructions
+
+Apple proprietary instructions seem to be in the 0x0020xxxx range.
+
+```
+00200000 - 002007ff            MUL53, see https://gist.github.com/TrungNguyen1909/5b323edda9a21550a1621af506e8ce5f
+
+00200800 | rD << 5 | rS        wkdmc, compress memory page
+   - rS is the source page address (page-aligned, bottom bits ignored)
+   - rD is the destination compressed data address (64b aligned, bottom bits ignored)
+   - Status/info gets returned in rS.
+
+00200c00 | rD << 5 | rS        wkdmd, uncompress memory page
+   - rS is the source compressed data address (64b aligned, bottom bits ignored)
+   - rD is the destination compressed data address (page-aligned, bottom bits ignored)
+   - Status/info gets returned in rS.
+
+00201000 - 002012df            AMX, see https://gist.github.com/dougallj/7a75a3be1ec69ca550e7c36dc75e0d6f
+   If AMX is not enabled (default), these fault with ESR_EL2 = 0xfe000003
+
+   ..222~23f "hole" of unknown instructions
+
+002012e0 - 0020143f            Faults with unknown instruction
+
+*00201400                      gexit, Exit guarded mode. Used by macOS; must need some enable (faults by default).
+*00201420 | imm5               genter, Enter guarded mode. Used by macOS; must need some enable (faults by default).
+   imm5 stored in ESR_GLx[5:0]
+
+00201440 | rA                  at_as1elx, Translate address. Returns in the same register:
+   [63:56] MAIR attributes for translation (not index!)
+   [??:12] Physical address
+   [11:00] Flags/status/etc.  0x80x = unmapped, x varies depending on PT level that faulted?
+
+This seems to be the same as the PAR_EL1 system register, used as the output for the *official* ARM translate address instructions.
+
+00201460                       sdsb osh
+00201461                       sdsb nsh
+00201462                       sdsb ish - used by iBoot trampoline
+00201463                       sdsb sy
+
+00201464 ~                     Faults with unknown instruction
+
+```
+
+# Asahi Linux (Apple Silicon): Application Processor Debug Registers
+
+The various CPU cores export entries in the ADT that hint at the existence of debug registers. The string "coresight" appears, and coresight register files are unlocked by writing `0xc5acce55` to offset `0xfb0`, which is also what the Corellium CPU start code does. The lock status register is at `0x210030fb4` for CPU0.
+
+CPU0's PC can be read at `0x210040090` (the usual offsets apply to the other cores), but the other registers don't appear to be making any obvious appearances.
+
+# Asahi Linux (Apple Silicon): Symmetric Multiprocessing (SMP)
+
+### SMP spin-up
+
+From the ADT:
+
+* `/arm-io/pmgr[reg]` power manager registers
+    * CPU start block is at a device-dependent offset to this register
+        * 0x30000 for A7-A8(X)
+        * 0xd4000 for A9(X)-A11, T2
+        * 0x54000 for M1 series
+        * 0x34000 for M2 and M3
+        * 0x28000 for M2 Pro/Max
+        * 0x88000 for M3 Pro/Max
+    * For multi-die systems, each die has its own power manager registers.
+      The power manager registers for each die is at offset
+      `die * 0x2000000000` from the registers of die 0.
+* `/cpus/cpu<n>[cpu-impl-reg]` CPU implementation registers
+* `/cpus/cpu<n>[reg]` CPU startup information
+     * Bits [0:7] holds the core id
+     * Bits [8:10] holds the cluster id
+     * Bits [11:14] holds the die id
+
+A11 does not handle clusters properly, so both P and E CPUs are considered cluster 0.
+ECPUs are 0-3 while PCPUs are 4-5.
+
+For old firmwares, `/cpus/cpu<n>[cpu-impl-reg]` may not exist, in this case
+`/arm-io/reg[2*n+2]` can be used to find the location to write the start address.
+
+CPU start registers in PMGR:
+
+```
+offset + 0x4: System-wide CPU core startup/active bitmask
+offset + 0x8: Cluster 0 (e) CPU core startup
+offset + 0xc: Cluster 1 (p) CPU core startup
+```
+
+#### Startup sequence
+
+* Write start address to RVBAR at `cpu-impl-reg + 0x00`
+    * This is locked for cpu0 by iBoot, other CPUs are free to change
+* Set (1 << cpu) in `pmgr[offset + 0x4]`
+    * This seems to be some kind of system-wide "core alive" signal. It is not
+      required for the core to spin up, but without it AIC interrupts won't
+      work, and probably other things.
+* Set (1 << core) in `pmgr[(offset + 0x8) + 4*cluster]` (that's core from 0-3, cluster 0-1)
+    * This starts up the core itself.
+
+Core starts up at RVBAR. Chicken bits / etc must be applied as usual.
+
+# Asahi Linux (Apple Silicon): SPRR and GXF
+
+## Guarded execution
+
+Guarded execution mode is a lateral exception level next to EL1 and EL2 which uses the same pagetables but different permissions (see SPRR). These levels are called GL1 and GL2. It's enabled with bit 1 in S3_6_C15_1_2.
+
+The instruction `0x00201420` is genter and switches from EL to GL and sets the PC to `S3_6_C15_C8_1`.
+`0x00201420` is gexit which returns to EL.
+
+```
+#define SYS_GXF_ENTER_EL1 sys_reg(3, 6, 15, 8, 1)
+```
+
+Guarded mode has a separate set of ELR, FAR, ESR, SPSR, VBAR and TPIDR registers just like EL1/2.
+Additionally the ASPSR register indicates if gexit should return to GL or EL.
+
+```
+#define SYS_TPIDR_GL1 sys_reg(3, 6, 15, 10, 1)
+#define SYS_VBAR_GL1 sys_reg(3, 6, 15, 10, 2)
+#define SYS_SPSR_GL1 sys_reg(3, 6, 15, 10, 3)
+#define SYS_ASPSR_GL1 sys_reg(3, 6, 15, 10, 4)
+#define SYS_ESR_GL1 sys_reg(3, 6, 15, 10, 5)
+#define SYS_ELR_GL1 sys_reg(3, 6, 15, 10, 6)
+#define SYS_FAR_GL1 sys_reg(3, 6, 15, 10, 7)
+```
+
+## SPRR
+
+SPRR takes the permission bits from pagetable entries and converts them into an attribute index similar to how MAIR works:
+
+```
+   3      2      1     0
+ AP[1]  AP[0]   UXN   PXN
+```
+
+Note that UXN and PXN are flipped compared to APRR!
+
+This is then used to index into a system register where each entry has four bits:
+
+```
+    3     2     1     0
+  GL[1] GL[0] EL[1] EL[0]
+```
+
+GL/EL can be treated mostly separate but there are two exceptions where a specific GL permissions
+modifies what the two EL bits usually mean.
+
+| register value | EL page permissions | GL page permissions |
+|-|-|-|
+| `0000` | `---` | `---` |
+| `0001` | `r-x` | `---` |
+| `0010` | `r--` | `---` |
+| `0011` | `rw-` | `---` |
+| `0100` | `---` | `r-x` |
+| `0101` | `r-x` | `r-x` |
+| `0110` | `r--` | `r-x` |
+| `0111` | `---` | `r-x` |
+| `1000` | `---` | `r--` |
+| `1001` | `--x` | `r--` |
+| `1010` | `r--` | `r--` |
+| `1011` | `rw-` | `r--` |
+| `1100` | `---` | `rw-` |
+| `1101` | `r-x` | `rw-` |
+| `1110` | `r--` | `rw-` |
+| `1111` | `rw-` | `rw-` |
+
+These four bits indicate the actual permissions when running in EL or GL mode.
+EL0 and EL1 have separate registers such that the permissions are decoupled.
+
+bit 1 in S3_6_C15_C1_0 / SPRR_CONFIG_EL1 enables SPRR and access to new system registers.
+
+S3_6_C15_1_5 is the permissions register for EL0 and S3_6_C15_1_6 is for EL1/GL1.
+
+```
+#define SYS_SPRR_CONFIG_EL1       sys_reg(3, 6, 15, 1, 0)
+#define SPRR_CONFIG_EN            BIT(0)
+#define SPRR_CONFIG_LOCK_CONFIG   BIT(1)
+#define SPRR_CONFIG_LOCK_PERM_EL0 BIT(4)
+#define SPRR_CONFIG_LOCK_PERM_EL1 BIT(5)
+
+#define SYS_SPRR_PERM_EL0 sys_reg(3, 6, 15, 1, 5)
+#define SYS_SPRR_PERM_EL1 sys_reg(3, 6, 15, 1, 6)
+```
+
+# Asahi Linux (Apple Silicon): System Register Dumps
+
+All implemented (readable) vendor-specific registers. Dumped while running m1n1 (after chicken bits):
+
+| Name | Register | Access | Icestorm | Firestorm |
+|-|-|-|-|-|
+| SYS_APL_HID0 | s3_0_c15_c0_0 | RW | N/A | 0x10002990120e0e00 |
+| unknow | s3_0_c15_c0_1 | RW | 0x7180080006000000 | N/A |
+| SYS_APL_HID1 | s3_0_c15_c1_0 | RW | N/A | 0x40000002000000 |
+| SYS_APL_EHID1 | s3_0_c15_c1_1 | RW | 0x129802000000 | N/A |
+| SYS_APL_EHID20 | s3_0_c15_c1_2 | RW | 0x618100 | N/A |
+| SYS_APL_HID21 | s3_0_c15_c1_3 | RW | N/A | 0x1040000 |
+| unknow | s3_0_c15_c1_4 | RW | 0xce8e19f3b0a04081 | same |
+| unknow | s3_0_c15_c1_5 | RW | 0x19d1c3862c081 | same |
+| SYS_APL_HID2 | s3_0_c15_c2_0 | RW | N/A | 0x0 |
+| SYS_APL_EHID2 | s3_0_c15_c2_1 | RW | 0x0 | N/A |
+| SYS_APL_HID3 | s3_0_c15_c3_0 | RW | N/A | 0x4180000cf8001fe0 |
+| SYS_APL_EHID3 | s3_0_c15_c3_1 | RW | 0x2030001fe0 | N/A |
+| SYS_APL_HID4 | s3_0_c15_c4_0 | RW | N/A | 0x130800000800 |
+| SYS_APL_EHID4 | s3_0_c15_c4_1 | RW | 0x100000000800 | N/A |
+| SYS_APL_HID5 | s3_0_c15_c5_0 | RW | 0x2082df50e700df14 | 0x2082df205700ff12 |
+| SYS_APL_HID6 | s3_0_c15_c6_0 | RW | 0x7dc8031f007f0e | 0x7dc8031f007c0e |
+| SYS_APL_HID7 | s3_0_c15_c7_0 | RW | N/A | 0x3110000 |
+| unknow | s3_0_c15_c7_1 | RW | 0x0 | N/A |
+| SYS_APL_HID8 | s3_0_c15_c8_0 | RW | 0x381c109438000135 | 0x381c10a438000252 |
+| SYS_APL_HID9 | s3_0_c15_c9_0 | RW | N/A | 0x100086c000000 |
+| SYS_APL_EHID9 | s3_0_c15_c9_1 | RW | 0x600000811 | N/A |
+| SYS_APL_HID10 | s3_0_c15_c10_0 | RW | N/A | 0x3180200 |
+| SYS_APL_EHID10 | s3_0_c15_c10_1 | RW | 0x3000528002788 | N/A |
+| unknow | s3_0_c15_c10_2 | RW | 0x40032014 | same |
+| SYS_APL_HID11 | s3_0_c15_c11_0 | RW | N/A | 0x804000010000000 |
+| SYS_APL_EHID11 | s3_0_c15_c11_1 | RW | 0x30000000010 | N/A |
+| SYS_APL_HID18 | s3_0_c15_c11_2 | RW | N/A | 0x40004000 |
+| unknow | s3_0_c15_c11_3 | RW | 0x0 | N/A |
+| unknow | s3_0_c15_c12_0 | RW | 0xe10000000e020 | 0xe00000000e020 |
+| unknow | s3_0_c15_c12_1 | RW | 0x1800 | same |
+| unknow | s3_0_c15_c12_2 | RW | 0x40201008040201 | same |
+| unknow | s3_0_c15_c13_0 | RW | 0x0 | same |
+| SYS_APL_HID13 | s3_0_c15_c14_0 | RW | N/A | 0x332200211010205 |
+| SYS_APL_HID14 | s3_0_c15_c15_0 | RW | N/A | 0x200000bb8 |
+| SYS_APL_HID16 | s3_0_c15_c15_2 | RW | N/A | 0x6900000440000000 |
+| unknow | s3_0_c15_c15_3 | RW | 0x20402000000 | same |
+| SYS_APL_HID17 | s3_0_c15_c15_5 | RW | 0x54090afcfa9 | 0x50090af8faa |
+| SYS_APL_PMCR0 | s3_1_c15_c0_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c0_1 | RW | 0x0 | same |
+| unknow | s3_1_c15_c0_2 | RW | 0x6 | same |
+| unknow | s3_1_c15_c0_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c0_4 | RW | 0x0 | same |
+| SYS_APL_PMCR1 | s3_1_c15_c1_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c1_2 | RW | 0x0 | same |
+| unknow | s3_1_c15_c1_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c1_4 | RW | 0x0 | same |
+| SYS_APL_PMCR2 | s3_1_c15_c2_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c2_2 | RW | 0x0 | same |
+| unknow | s3_1_c15_c2_3 | RW | 0x0 | same |
+| SYS_APL_PMCR3 | s3_1_c15_c3_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c3_2 | RW | 0x0 | same |
+| unknow | s3_1_c15_c3_3 | RW | 0x0 | same |
+| SYS_APL_PMCR4 | s3_1_c15_c4_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c4_2 | RW | 0x6 | same |
+| unknow | s3_1_c15_c4_3 | RW | 0x0 | same |
+| SYS_APL_PMESR0 | s3_1_c15_c5_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c5_2 | RW | 0x0 | same |
+| unknow | s3_1_c15_c5_3 | RW | 0x0 | same |
+| SYS_APL_PMESR1 | s3_1_c15_c6_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c6_2 | RW | 0x0 | same |
+| unknow | s3_1_c15_c6_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c7_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c7_2 | RW | 0x0 | same |
+| unknow | s3_1_c15_c7_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c8_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c8_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c9_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c9_2 | RW | 0x6 | same |
+| unknow | s3_1_c15_c9_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c10_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c10_2 | RW | 0x0 | same |
+| unknow | s3_1_c15_c10_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c11_0 | RW | 0xfffff | same |
+| unknow | s3_1_c15_c11_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c12_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c12_3 | RW | 0x0 | same |
+| SYS_APL_PMSR | s3_1_c15_c13_0 | RO | 0x0 | same |
+| unknow | s3_1_c15_c13_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c14_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c14_1 | RW | 0x0 | same |
+| unknow | s3_1_c15_c14_3 | RW | 0x0 | same |
+| unknow | s3_1_c15_c15_0 | RW | 0x0 | same |
+| unknow | s3_1_c15_c15_3 | RW | 0x0 | same |
+| SYS_APL_PMC0 | s3_2_c15_c0_0 | RW | 0x0 | same |
+| unknow | s3_2_c15_c0_1 | RW | 0x0 | same |
+| unknow | s3_2_c15_c0_2 | RW | 0x0 | same |
+| unknow | s3_2_c15_c0_3 | RW | 0x0 | same |
+| unknow | s3_2_c15_c0_4 | RW | 0x0 | same |
+| unknow | s3_2_c15_c0_5 | RW | 0x0 | same |
+| unknow | s3_2_c15_c0_6 | RW | 0x0 | same |
+| unknow | s3_2_c15_c0_7 | RW | 0x0 | same |
+| SYS_APL_PMC1 | s3_2_c15_c1_0 | RW | 0x0 | same |
+| unknow | s3_2_c15_c1_1 | RW | 0x0 | same |
+| SYS_APL_PMC2 | s3_2_c15_c2_0 | RW | 0x0 | same |
+| SYS_APL_PMC3 | s3_2_c15_c3_0 | RW | 0x0 | same |
+| SYS_APL_PMC4 | s3_2_c15_c4_0 | RW | 0x0 | same |
+| SYS_APL_PMC5 | s3_2_c15_c5_0 | RW | 0x0 | same |
+| SYS_APL_PMC6 | s3_2_c15_c6_0 | RW | 0x0 | same |
+| SYS_APL_PMC7 | s3_2_c15_c7_0 | RW | 0x0 | same |
+| SYS_APL_PMC8 | s3_2_c15_c9_0 | RW | 0x0 | same |
+| SYS_APL_PMC9 | s3_2_c15_c10_0 | RW | 0x0 | same |
+| unknow | s3_2_c15_c12_0 | RW | 0x0 | same |
+| unknow | s3_2_c15_c13_0 | RW | 0x0 | same |
+| unknow | s3_2_c15_c14_0 | RW | 0x0 | same |
+| unknow | s3_2_c15_c15_0 | RW | 0x0 | same |
+| SYS_APL_LSU_ERR_STS | s3_3_c15_c0_0 | RW | N/A | 0x0 |
+| unknow | s3_3_c15_c0_4 | RW | 0x0 | same |
+| unknow | s3_3_c15_c0_5 | RW | 0x0 | same |
+| unknow | s3_3_c15_c0_6 | RW | 0x0 | same |
+| SYS_APL_LSU_ERR_CTL | s3_3_c15_c1_0 | RW | N/A | 0x1 |
+| unknow | s3_3_c15_c1_4 | RW | 0x0 | same |
+| unknow | s3_3_c15_c1_5 | RW | 0x0 | same |
+| unknow | s3_3_c15_c1_6 | RW | 0x0 | same |
+| SYS_APL_E_LSU_ERR_STS | s3_3_c15_c2_0 | RW | 0x0 | N/A |
+| unknow | s3_3_c15_c2_4 | RW | 0x0 | same |
+| unknow | s3_3_c15_c2_5 | RW | 0x0 | same |
+| unknow | s3_3_c15_c3_0 | RW | 0x60 | N/A |
+| unknow | s3_3_c15_c3_4 | RW | 0x0 | same |
+| unknow | s3_3_c15_c3_5 | RW | 0x0 | same |
+| unknow | s3_3_c15_c4_0 | RW | 0x0 | same |
+| unknow | s3_3_c15_c4_4 | RW | 0x0 | same |
+| unknow | s3_3_c15_c4_5 | RW | 0x0 | same |
+| unknow | s3_3_c15_c4_6 | RW | 0x3ffffffffff | same |
+| unknow | s3_3_c15_c5_0 | RW | 0x0 | same |
+| unknow | s3_3_c15_c5_5 | RW | 0x0 | same |
+| unknow | s3_3_c15_c6_5 | RW | 0x0 | same |
+| unknow | s3_3_c15_c7_0 | RW | 0xf1200 | 0xb1400 |
+| unknow | s3_3_c15_c7_5 | RW | 0x0 | same |
+| SYS_APL_L2C_ERR_STS | s3_3_c15_c8_0 | RW | 0x11000ffc00000000 | same |
+| unknow | s3_3_c15_c8_1 | RW | 0x1 | 0x2 |
+| unknow | s3_3_c15_c8_2 | RW | 0x1 | 0x2 |
+| unknow | s3_3_c15_c8_3 | RW | 0x4 | same |
+| SYS_APL_L2C_ERR_ADR | s3_3_c15_c9_0 | RW | 0x0 | same |
+| SYS_APL_L2C_ERR_INF | s3_3_c15_c10_0 | RW | 0x0 | same |
+| unknow | s3_3_c15_c11_0 | RW | 0x0 | same |
+| unknow | s3_3_c15_c12_0 | RW | 0xfffffffff | same |
+| unknow | s3_3_c15_c13_0 | RW | 0x238018600bc0024 | same |
+| unknow | s3_3_c15_c13_1 | RW | 0x84005a002c0008 | same |
+| unknow | s3_3_c15_c13_2 | RW | 0x1c8014e00a60024 | same |
+| unknow | s3_3_c15_c13_3 | RW | 0x6a004e00260008 | same |
+| unknow | s3_3_c15_c13_4 | RW | 0x20000 | same |
+| unknow | s3_3_c15_c13_5 | RW | 0x40000 | same |
+| unknow | s3_3_c15_c13_6 | RW | 0x80000 | same |
+| unknow | s3_3_c15_c13_7 | RW | 0x100000 | same |
+| unknow | s3_3_c15_c14_0 | RW | 0xf0000 | same |
+| unknow | s3_3_c15_c15_0 | RW | 0x4ad4b4c00 | same |
+| unknow | s3_3_c15_c15_1 | RW | 0x352b4b200 | same |
+| unknow | s3_3_c15_c15_2 | RW | 0x10000 | same |
+| unknow | s3_3_c15_c15_3 | RW | 0x20000 | same |
+| unknow | s3_3_c15_c15_4 | RW | 0x8d48e9f929042518 | same |
+| SYS_APL_FED_ERR_STS | s3_4_c15_c0_0 | RW | N/A | 0x0 |
+| unknow | s3_4_c15_c0_1 | RW | N/A | 0x25 |
+| SYS_APL_E_FED_ERR_STS | s3_4_c15_c0_2 | RW | 0x0 | N/A |
+| unknow | s3_4_c15_c0_3 | RW | 0x7f | N/A |
+| SYS_APL_APCTL_EL1 | s3_4_c15_c0_4 | RW | 0xc | same |
+| unknow | s3_4_c15_c0_5 | RW | 0x0 | same |
+| unknow | s3_4_c15_c0_7 | RW | 0x0 | same |
+| SYS_APL_KERNELKEYLO_EL1 | s3_4_c15_c1_0 | RW | 0x0 | same |
+| SYS_APL_KERNELKEYHI_EL1 | s3_4_c15_c1_1 | RW | 0x0 | same |
+| SYS_APL_VMSA_LOCK | s3_4_c15_c1_2 | RW | 0x0 | same |
+| unknow | s3_4_c15_c1_3 | RW | 0x0 | same |
+| unknow | s3_4_c15_c1_4 | RW | 0x100 | same |
+| unknow | s3_4_c15_c1_5 | RW | 0x0 | same |
+| unknow | s3_4_c15_c1_6 | RW | 0x0 | same |
+| unknow | s3_4_c15_c1_7 | RW | 0x0 | same |
+| SYS_APL_CTRR_LOCK_EL1 | s3_4_c15_c2_2 | RW | 0x0 | same |
+| SYS_APL_CTRR_A_LWR_EL1 | s3_4_c15_c2_3 | RW | 0x80485c000 | 0x0 |
+| SYS_APL_CTRR_A_UPR_EL1 | s3_4_c15_c2_4 | RW | 0x804924000 | 0x0 |
+| SYS_APL_CTRR_CTL_EL1 | s3_4_c15_c2_5 | RW | 0x0 | same |
+| SYS_APL_APRR_JIT_ENABLE | s3_4_c15_c2_6 | RW | 0x0 | same |
+| SYS_APL_APRR_JIT_MASK | s3_4_c15_c2_7 | RW | 0x0 | same |
+| unknow | s3_4_c15_c3_0 | RO | 0x0 | same |
+| unknow | s3_4_c15_c3_1 | RO | 0x0 | same |
+| unknow | s3_4_c15_c3_2 | RO | 0x0 | same |
+| unknow | s3_4_c15_c3_3 | RO | 0x0 | same |
+| unknow | s3_4_c15_c3_4 | RO | 0x0 | same |
+| unknow | s3_4_c15_c3_5 | RO | 0x0 | same |
+| unknow | s3_4_c15_c3_6 | RO | 0x0 | same |
+| unknow | s3_4_c15_c3_7 | RO | 0x0 | same |
+| unknow | s3_4_c15_c4_0 | RO | 0x4 | same |
+| unknow | s3_4_c15_c4_6 | RW | 0x0 | same |
+| unknow | s3_4_c15_c4_7 | RW | 0x100 | same |
+| SYS_APL_s3_4_c15_c5_0 | s3_4_c15_c5_0 | RW | 0x0 | same |
+| unknow | s3_4_c15_c5_6 | RW | 0x0 | same |
+| unknow | s3_4_c15_c5_7 | RW | 0x0 | same |
+| unknow | s3_4_c15_c6_0 | RW | 0x0 | same |
+| unknow | s3_4_c15_c6_1 | RW | 0x0 | same |
+| unknow | s3_4_c15_c6_2 | RW | 0x0 | same |
+| unknow | s3_4_c15_c6_3 | RW | 0x0 | same |
+| unknow | s3_4_c15_c6_4 | RW | 0x80485c000 | 0x0 |
+| unknow | s3_4_c15_c6_5 | RW | 0x804924000 | 0x0 |
+| unknow | s3_4_c15_c6_6 | RW | 0x0 | same |
+| unknow | s3_4_c15_c6_7 | RW | 0x0 | same |
+| unknow | s3_4_c15_c9_0 | RW | 0x0 | same |
+| unknow | s3_4_c15_c9_1 | RW | 0x0 | same |
+| unknow | s3_4_c15_c9_2 | RW | 0x0 | same |
+| unknow | s3_4_c15_c9_3 | RW | 0x0 | same |
+| unknow | s3_4_c15_c9_4 | RW | 0x0 | same |
+| unknow | s3_4_c15_c9_5 | RW | 0x0 | same |
+| unknow | s3_4_c15_c10_4 | RW | 0x3 | same |
+| unknow | s3_4_c15_c10_5 | RO | 0xfb8de8634 | 0x3edb4528 |
+| unknow | s3_4_c15_c10_6 | RO | 0xfb8de8634 | 0x3edb4529 |
+| SYS_APL_CTRR_A_LWR_EL2 | s3_4_c15_c11_0 | RW | 0x0 | same |
+| SYS_APL_CTRR_A_UPR_EL2 | s3_4_c15_c11_1 | RW | 0x0 | same |
+| unknow | s3_4_c15_c11_2 | RW | 0x0 | same |
+| unknow | s3_4_c15_c11_3 | RW | 0x0 | same |
+| SYS_APL_CTRR_CTL_EL2 | s3_4_c15_c11_4 | RW | 0x0 | same |
+| SYS_APL_CTRR_LOCK_EL2 | s3_4_c15_c11_5 | RW | 0x0 | same |
+| unknow | s3_4_c15_c12_5 | RW | 0x0 | same |
+| unknow | s3_4_c15_c12_7 | RW | 0x0 | same |
+| unknow | s3_5_c15_c0_2 | RW | 0xf | same |
+| unknow | s3_5_c15_c0_3 | RW | 0xf | same |
+| unknow | s3_5_c15_c0_4 | RW | 0x0 | same |
+| SYS_APL_DPC_ERR_STS | s3_5_c15_c0_5 | RW | 0x0 | same |
+| unknow | s3_5_c15_c0_6 | RW | 0x21f | same |
+| unknow | s3_5_c15_c1_0 | RW | 0x0 | same |
+| SYS_APL_IPI_SR | s3_5_c15_c1_1 | RW | 0x0 | same |
+| SYS_APL_VM_LR | s3_5_c15_c1_2 | RW | 0x1b0000001b | same |
+| SYS_APL_VM_TMR_MASK | s3_5_c15_c1_3 | RW | 0x3 | same |
+| unknow | s3_5_c15_c2_0 | RW | 0x0 | same |
+| unknow | s3_5_c15_c3_0 | RW | 0x0 | same |
+| SYS_APL_IPI_CR | s3_5_c15_c3_1 | RW | 0x1800 | same |
+| unknow | s3_5_c15_c3_2 | RW | 0x0 | same |
+| unknow | s3_5_c15_c3_4 | RW | 0x0 | same |
+| unknow | s3_5_c15_c3_5 | RO | 0x0 | same |
+| SYS_APL_ACC_CFG | s3_5_c15_c4_0 | RW | 0xd | same |
+| unknow | s3_5_c15_c4_1 | RW | 0x100003e485001f | 0x1030bc77e485001f |
+| SYS_APL_CYC_OVRD | s3_5_c15_c5_0 | RW | 0x2000000 | same |
+| unknow | s3_5_c15_c5_2 | RW | 0x0 | same |
+| unknow | s3_5_c15_c5_4 | RW | 0x0 | same |
+| SYS_APL_ACC_OVRD | s3_5_c15_c6_0 | RW | 0x180010102001c207 | same |
+| unknow | s3_5_c15_c7_0 | RW | 0x100 | same |
+| unknow | s3_5_c15_c8_0 | RW | 0x4 | same |
+| unknow | s3_5_c15_c8_1 | RW | 0xffffffff | same |
+| unknow | s3_5_c15_c9_0 | RW | 0x20001d1500f20014 | 0xc0000c0c00f20011 |
+| unknow | s3_5_c15_c10_0 | RW | 0x2005f200102 | 0x2015fa00102 |
+| unknow | s3_5_c15_c10_1 | RW | 0x0 | same |
+| unknow | s3_5_c15_c12_0 | RW | N/A | 0x0 |
+| unknow | s3_5_c15_c12_1 | RW | N/A | 0x0 |
+| unknow | s3_5_c15_c12_2 | RW | N/A | 0x0 |
+| unknow | s3_5_c15_c12_3 | RW | N/A | 0x0 |
+| unknow | s3_5_c15_c12_4 | RW | N/A | 0x0 |
+| unknow | s3_5_c15_c12_5 | RW | N/A | 0x0 |
+| unknow | s3_5_c15_c13_4 | RW | 0x0 | same |
+| unknow | s3_5_c15_c13_5 | RW | 0x0 | same |
+| unknow | s3_5_c15_c14_2 | RW | 0x0 | N/A |
+| unknow | s3_5_c15_c14_3 | RW | 0x0 | N/A |
+| unknow | s3_5_c15_c14_4 | RW | 0x0 | N/A |
+| unknow | s3_5_c15_c14_5 | RW | 0x0 | N/A |
+| unknow | s3_5_c15_c14_6 | RW | 0x0 | N/A |
+| unknow | s3_5_c15_c14_7 | RW | 0x0 | N/A |
+| SYS_APL_MMU_ERR_STS | s3_6_c15_c0_0 | RW | N/A | 0x0 |
+| unknow | s3_6_c15_c1_0 | RW | 0x0 | same |
+| unknow | s3_6_c15_c1_2 | RO | 0x0 | same |
+| unknow | s3_6_c15_c1_4 | RO | 0x0 | same |
+| SYS_APL_E_MMU_ERR_STS | s3_6_c15_c2_0 | RW | 0x0 | N/A |
+| unknow | s3_6_c15_c2_1 | RW | 0x12fa1db611a4c14 | 0x0 |
+| unknow | s3_6_c15_c2_2 | RW | 0x7bea3a52c6e474ab | 0x0 |
+| unknow | s3_6_c15_c2_3 | RW | 0x0 | same |
+| unknow | s3_6_c15_c2_4 | RW | 0x0 | same |
+| SYS_APL_AFPCR | s3_6_c15_c2_5 | RW | 0x0 | same |
+| unknow | s3_6_c15_c2_7 | RO | 0x10003 | same |
+| unknow | s3_6_c15_c7_0 | RW | 0x3e094b905367a138 | 0x0 |
+| unknow | s3_6_c15_c7_1 | RW | 0x729c61cc911db3d0 | 0x0 |
+| unknow | s3_6_c15_c7_2 | RW | 0xdd3223b5c9807c14 | 0x0 |
+| unknow | s3_6_c15_c7_3 | RW | 0x191277470b2e1017 | 0x0 |
+| unknow | s3_6_c15_c7_4 | RW | 0xe5ac8d636d111ab8 | 0x0 |
+| unknow | s3_6_c15_c7_5 | RW | 0x4c0a977780a1bf2e | 0x0 |
+| unknow | s3_6_c15_c7_6 | RW | 0xd186cdb61af898a6 | 0x0 |
+| unknow | s3_6_c15_c7_7 | RW | 0xfc9946bc0688369f | 0x0 |
+| unknow | s3_6_c15_c8_0 | RO | 0x0 | same |
+| unknow | s3_6_c15_c8_3 | RW | 0x2 | same |
+| unknow | s3_6_c15_c8_6 | RW | 0x2 | same |
+| unknow | s3_6_c15_c12_2 | RW | 0xc | same |
+| unknow | s3_6_c15_c12_3 | RO | 0x1 | same |
+| SYS_APL_APSTS_EL1 | s3_6_c15_c12_4 | RO | 0x1 | same |
+| unknow | s3_6_c15_c12_5 | RW | 0x0 | same |
+| unknow | s3_6_c15_c12_6 | RW | 0x0 | same |
+| unknow | s3_6_c15_c12_7 | RW | 0x0 | same |
+| unknow | s3_6_c15_c13_0 | RW | 0x7e1eb75eca93408c | 0x0 |
+| unknow | s3_6_c15_c13_1 | RW | 0x69a4334ee673171b | 0x0 |
+| unknow | s3_6_c15_c13_2 | RW | 0x7b0537a4c9237fd6 | 0x0 |
+| unknow | s3_6_c15_c13_3 | RW | 0x356ec5ffdbda584e | 0x0 |
+| unknow | s3_6_c15_c13_4 | RW | 0xc9dfbcc5b08d03b8 | 0x0 |
+| unknow | s3_6_c15_c13_5 | RW | 0x5ecf1a29c0973432 | 0x0 |
+| unknow | s3_6_c15_c13_6 | RW | 0x7684c29566e14dc9 | 0x0 |
+| unknow | s3_6_c15_c13_7 | RW | 0x4bb4f32b76f2e6a9 | 0x0 |
+| unknow | s3_6_c15_c14_0 | RW | 0x7fc148694e0bcc6d | 0x0 |
+| unknow | s3_6_c15_c14_1 | RW | 0x2936a8c66238f8f4 | 0x0 |
+| unknow | s3_6_c15_c14_2 | RW | 0x0 | same |
+| unknow | s3_6_c15_c14_4 | RW | 0x0 | same |
+| unknow | s3_6_c15_c14_5 | RW | 0x0 | same |
+| ACTLR_EL12 | s3_6_c15_c14_6 | RW | 0xc00 | same |
+| unknow | s3_6_c15_c14_7 | RW | 0x0 | same |
+| unknow | s3_6_c15_c15_0 | RW | 0xc | same |
+| unknow | s3_6_c15_c15_1 | RO | 0x0 | same |
+| unknow | s3_6_c15_c15_4 | RO | 0x0 | same |
+| unknow | s3_7_c15_c0_0 | RW | 0x0 | same |
+| unknow | s3_7_c15_c0_1 | RW | 0x0 | same |
+| unknow | s3_7_c15_c0_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c0_3 | RW | 0x0 | same |
+| SYS_APL_UPMCR0 | s3_7_c15_c0_4 | RW | 0x0 | same |
+| SYS_APL_UPMC8 | s3_7_c15_c0_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c1_0 | RW | 0x0 | same |
+| unknow | s3_7_c15_c1_1 | RW | 0x0 | same |
+| unknow | s3_7_c15_c1_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c1_3 | RW | 0x0 | same |
+| SYS_APL_UPMESR0 | s3_7_c15_c1_4 | RW | 0x0 | same |
+| SYS_APL_UPMC9 | s3_7_c15_c1_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c2_0 | RW | 0x0 | same |
+| unknow | s3_7_c15_c2_1 | RW | 0x3db15f4dfc5d5724 | 0x3db1b249a1cd79ad |
+| unknow | s3_7_c15_c2_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c2_3 | RW | 0x0 | same |
+| unknow | s3_7_c15_c2_4 | RW | 0x0 | same |
+| SYS_APL_UPMC10 | s3_7_c15_c2_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c3_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c3_3 | RW | 0x0 | same |
+| SYS_APL_UPMECM0 | s3_7_c15_c3_4 | RW | 0x0 | same |
+| SYS_APL_UPMC11 | s3_7_c15_c3_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c4_0 | RW | 0x0 | same |
+| unknow | s3_7_c15_c4_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c4_3 | RW | 0x0 | same |
+| SYS_APL_UPMECM1 | s3_7_c15_c4_4 | RW | 0x0 | same |
+| SYS_APL_UPMC12 | s3_7_c15_c4_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c5_0 | RW | 0x0 | same |
+| unknow | s3_7_c15_c5_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c5_3 | RW | 0x0 | same |
+| SYS_APL_UPMPCM | s3_7_c15_c5_4 | RW | 0x0 | same |
+| SYS_APL_UPMC13 | s3_7_c15_c5_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c6_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c6_3 | RW | 0x0 | same |
+| SYS_APL_UPMSR | s3_7_c15_c6_4 | RW | 0x0 | same |
+| SYS_APL_UPMC14 | s3_7_c15_c6_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c7_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c7_3 | RW | 0x0 | same |
+| SYS_APL_UPMC0 | s3_7_c15_c7_4 | RW | 0x0 | same |
+| SYS_APL_UPMC15 | s3_7_c15_c7_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c8_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c8_3 | RW | 0x0 | same |
+| SYS_APL_UPMC1 | s3_7_c15_c8_4 | RW | 0x0 | same |
+| SYS_APL_UPMECM2 | s3_7_c15_c8_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c9_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c9_3 | RW | 0x0 | same |
+| SYS_APL_UPMC2 | s3_7_c15_c9_4 | RW | 0x0 | same |
+| SYS_APL_UPMECM3 | s3_7_c15_c9_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c10_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c10_3 | RW | 0x0 | same |
+| SYS_APL_UPMC3 | s3_7_c15_c10_4 | RW | 0x0 | same |
+| unknow | s3_7_c15_c10_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c11_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c11_3 | RW | 0x0 | same |
+| SYS_APL_UPMC4 | s3_7_c15_c11_4 | RW | 0x0 | same |
+| SYS_APL_UPMESR1 | s3_7_c15_c11_5 | RW | 0x0 | same |
+| unknow | s3_7_c15_c12_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c12_3 | RW | 0x0 | same |
+| SYS_APL_UPMC5 | s3_7_c15_c12_4 | RW | 0x0 | same |
+| unknow | s3_7_c15_c13_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c13_3 | RW | 0x0 | same |
+| SYS_APL_UPMC6 | s3_7_c15_c13_4 | RW | 0x0 | same |
+| unknow | s3_7_c15_c14_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c14_3 | RW | 0x0 | same |
+| SYS_APL_UPMC7 | s3_7_c15_c14_4 | RW | 0x0 | same |
+| unknow | s3_7_c15_c15_2 | RW | 0x0 | same |
+| unknow | s3_7_c15_c15_3 | RW | 0x0 | same |
+
+### System Registers dump while running Darwin
+
+Dump from Darwin version: 20.3.0 XNU: 7195.81.3~1
+
+| Name | Register | Icestorm | Firestorm |
+|-|-|-|-|
+| SYS_APL_HID0 | s3_0_c15_c0_0 | N/A | 0x10002990120e0e00 |
+| unknow | s3_0_c15_c0_1 | 0x7180080006000000 | N/A |
+| SYS_APL_HID1 | s3_0_c15_c1_0 | N/A | 0x1440000002000000 |
+| SYS_APL_EHID1 | s3_0_c15_c1_1 | 0x129802000000 | N/A |
+| SYS_APL_EHID20 | s3_0_c15_c1_2 | 0x618100 | N/A |
+| SYS_APL_HID21 | s3_0_c15_c1_3 | N/A | 0x1040000 |
+| unknow | s3_0_c15_c1_4 | 0xce8e19f3b0a04081 | same |
+| unknow | s3_0_c15_c1_5 | 0x19d1c3862c081 | same |
+| SYS_APL_HID2 | s3_0_c15_c2_0 | N/A | 0x0 |
+| SYS_APL_EHID2 | s3_0_c15_c2_1 | 0x0 | N/A |
+| SYS_APL_HID3 | s3_0_c15_c3_0 | N/A | 0x4180000cf8001fe0 |
+| SYS_APL_EHID3 | s3_0_c15_c3_1 | 0x2030001fe0 | N/A |
+| SYS_APL_HID4 | s3_0_c15_c4_0 | N/A | 0x22130800000800 |
+| SYS_APL_EHID4 | s3_0_c15_c4_1 | 0x100000000800 | N/A |
+| SYS_APL_HID5 | s3_0_c15_c5_0 | 0x2082df50e700df14 | 0x2082df205700ff12 |
+| SYS_APL_HID6 | s3_0_c15_c6_0 | 0x7dc8031f007f0e | 0x7dc8031f007c0e |
+| SYS_APL_HID7 | s3_0_c15_c7_0 | N/A | 0x3110000 |
+| unknow | s3_0_c15_c7_1 | 0x0 | N/A |
+| SYS_APL_HID8 | s3_0_c15_c8_0 | 0x381c109438000135 | 0x381c10a438000252 |
+| SYS_APL_HID9 | s3_0_c15_c9_0 | N/A | 0x8100086c000000 |
+| SYS_APL_EHID9 | s3_0_c15_c9_1 | 0x600000811 | N/A |
+| SYS_APL_HID10 | s3_0_c15_c10_0 | N/A | 0x3180200 |
+| SYS_APL_EHID10 | s3_0_c15_c10_1 | 0x3000528002788 | N/A |
+| unknow | s3_0_c15_c10_2 | 0x40032014 | same |
+| SYS_APL_HID11 | s3_0_c15_c11_0 | N/A | 0x804000010008000 |
+| SYS_APL_EHID11 | s3_0_c15_c11_1 | 0x30000000010 | N/A |
+| SYS_APL_HID18 | s3_0_c15_c11_2 | N/A | 0x2000040004000 |
+| unknow | s3_0_c15_c11_3 | 0x0 | N/A |
+| unknow | s3_0_c15_c12_0 | 0xe10000000e020 | 0xe00000000e020 |
+| unknow | s3_0_c15_c12_1 | 0x1800 | same |
+| unknow | s3_0_c15_c12_2 | 0x40201008040201 | same |
+| unknow | s3_0_c15_c13_0 | 0x0 | same |
+| SYS_APL_HID13 | s3_0_c15_c14_0 | N/A | 0xc332200211010205 |
+| SYS_APL_HID14 | s3_0_c15_c15_0 | N/A | 0x100000bb8 |
+| SYS_APL_HID16 | s3_0_c15_c15_2 | N/A | 0x6900000440000000 |
+| unknow | s3_0_c15_c15_3 | 0x20402000000 | same |
+| SYS_APL_HID17 | s3_0_c15_c15_5 | 0x54090afcfa9 | 0x50090af8faa |
+| SYS_APL_PMCR0 | s3_1_c15_c0_0 | 0x3403 | same |
+| unknow | s3_1_c15_c0_1 | 0x0 | same |
+| unknow | s3_1_c15_c0_2 | 0x6 | same |
+| unknow | s3_1_c15_c0_3 | 0x80500000801 | same |
+| unknow | s3_1_c15_c0_4 | 0x0 | same |
+| SYS_APL_PMCR1 | s3_1_c15_c1_0 | 0x30300 | same |
+| unknow | s3_1_c15_c1_2 | 0x0 | same |
+| unknow | s3_1_c15_c1_3 | 0x300000807 | same |
+| unknow | s3_1_c15_c1_4 | 0x0 | same |
+| SYS_APL_PMCR2 | s3_1_c15_c2_0 | 0x0 | same |
+| unknow | s3_1_c15_c2_2 | 0x0 | same |
+| unknow | s3_1_c15_c2_3 | 0x0 | same |
+| SYS_APL_PMCR3 | s3_1_c15_c3_0 | 0x0 | same |
+| unknow | s3_1_c15_c3_2 | 0x0 | same |
+| unknow | s3_1_c15_c3_3 | 0x0 | same |
+| SYS_APL_PMCR4 | s3_1_c15_c4_0 | 0x0 | same |
+| unknow | s3_1_c15_c4_2 | 0x6 | same |
+| unknow | s3_1_c15_c4_3 | 0x0 | same |
+| SYS_APL_PMESR0 | s3_1_c15_c5_0 | 0x0 | same |
+| unknow | s3_1_c15_c5_2 | 0x0 | same |
+| unknow | s3_1_c15_c5_3 | 0x0 | same |
+| SYS_APL_PMESR1 | s3_1_c15_c6_0 | 0x0 | same |
+| unknow | s3_1_c15_c6_2 | 0x30300 | same |
+| unknow | s3_1_c15_c6_3 | 0x0 | same |
+| unknow | s3_1_c15_c7_0 | 0x0 | same |
+| unknow | s3_1_c15_c7_2 | 0x0 | same |
+| unknow | s3_1_c15_c7_3 | 0x0 | same |
+| unknow | s3_1_c15_c8_0 | 0x0 | same |
+| unknow | s3_1_c15_c8_3 | 0: 0xffff00015dad1b9a, 1: 0xffff00013c07d1ae, 2: 0xffff00010d3399b5, 3: 0xffff0000fc8892c3 | 0: 0xffff0001c29f5dd0, 1: 0xffff0001375cbabc, 2: 0xffff0000c2b2a4b8, 3: 0xffff00009a43c504 |
+| unknow | s3_1_c15_c9_0 | 0x0 | same |
+| unknow | s3_1_c15_c9_2 | 0x6 | same |
+| unknow | s3_1_c15_c9_3 | 0: 0xffff00009aeea3bb, 1: 0xffff00007dc5fbe5, 2: 0xffff0000660cb0c6, 3: 0xffff00005d7fdabf | 0: 0xffff00003e8775eb, 1: 0xffff000026318b6c, 2: 0xffff000016ec8cc5, 3: 0xffff000010745587 |
+| unknow | s3_1_c15_c10_0 | 0x0 | same |
+| unknow | s3_1_c15_c10_2 | 0x0 | same |
+| unknow | s3_1_c15_c10_3 | 0: 0xffff0000412fb58f, 1: 0xffff00003dc93e81, 2: 0xffff000037cf721c, 3: 0xffff000034709f1a | 0: 0xffff0000c2c8baa0, 1: 0xffff0000aa18522e, 2: 0xffff000063cd70c9, 3: 0xffff00006b181a68 |
+| unknow | s3_1_c15_c11_0 | 0xfffff | same |
+| unknow | s3_1_c15_c11_3 | 0: 0xffff00005a9fed59, 1: 0xffff0000514a2097, 2: 0xffff000048aa25d5, 3: 0xffff000042bb1277 | 0: 0xffff0000c5791d2a, 1: 0xffff00008bff5c12, 2: 0xffff000050596295, 3: 0xffff00004514c293 |
+| unknow | s3_1_c15_c12_0 | 0x0 | same |
+| unknow | s3_1_c15_c12_3 | 0x0 | same |
+| SYS_APL_PMSR | s3_1_c15_c13_0 | 0x0 | same |
+| unknow | s3_1_c15_c13_3 | 0x0 | same |
+| unknow | s3_1_c15_c14_0 | 0x0 | same |
+| unknow | s3_1_c15_c14_1 | 0x0 | same |
+| unknow | s3_1_c15_c14_3 | 0x0 | same |
+| unknow | s3_1_c15_c15_0 | 0x0 | same |
+| unknow | s3_1_c15_c15_3 | 0x0 | same |
+| SYS_APL_PMC0 | s3_2_c15_c0_0 | 0: 0x7fff6dcc72fb, 1: 0x7ffde00f42b2, 2: 0x7ffe9854b633, 3: 0x7ffd654fd77b | 0: 0x7fff93f9cfc6, 1: 0x7fffd82b8c54, 2: 0x7ffd90dde9a5, 3: 0x7ffddccadc50 |
+| unknow | s3_2_c15_c0_1 | 0x0 | same |
+| unknow | s3_2_c15_c0_2 | 0x0 | same |
+| unknow | s3_2_c15_c0_3 | 0x0 | same |
+| unknow | s3_2_c15_c0_4 | 0x0 | same |
+| unknow | s3_2_c15_c0_5 | 0x0 | same |
+| unknow | s3_2_c15_c0_6 | 0x0 | same |
+| unknow | s3_2_c15_c0_7 | 0x0 | same |
+| SYS_APL_PMC1 | s3_2_c15_c1_0 | 0: 0x15698d458f, 1: 0x13b43063a0, 2: 0x1136c37f97, 3: 0xfc52e5b82 | 0: 0x2c8b8d79e7, 1: 0x177ec47d14, 2: 0xfb15411c1, 3: 0xad9cb527b |
+| unknow | s3_2_c15_c1_1 | 0x0 | same |
+| SYS_APL_PMC2 | s3_2_c15_c2_0 | 0x0 | same |
+| SYS_APL_PMC3 | s3_2_c15_c3_0 | 0x0 | same |
+| SYS_APL_PMC4 | s3_2_c15_c4_0 | 0x0 | same |
+| SYS_APL_PMC5 | s3_2_c15_c5_0 | 0x0 | same |
+| SYS_APL_PMC6 | s3_2_c15_c6_0 | 0x0 | same |
+| SYS_APL_PMC7 | s3_2_c15_c7_0 | 0x0 | same |
+| SYS_APL_PMC8 | s3_2_c15_c9_0 | 0x0 | same |
+| SYS_APL_PMC9 | s3_2_c15_c10_0 | 0x0 | same |
+| unknow | s3_2_c15_c12_0 | 0x0 | same |
+| unknow | s3_2_c15_c13_0 | 0x0 | same |
+| unknow | s3_2_c15_c14_0 | 0x0 | same |
+| unknow | s3_2_c15_c15_0 | 0x0 | same |
+| SYS_APL_LSU_ERR_STS | s3_3_c15_c0_0 | N/A | 0x0 |
+| unknow | s3_3_c15_c0_4 | 0x0 | same |
+| unknow | s3_3_c15_c0_5 | 0x0 | same |
+| unknow | s3_3_c15_c0_6 | 0x0 | same |
+| SYS_APL_LSU_ERR_CTL | s3_3_c15_c1_0 | N/A | 0x1 |
+| unknow | s3_3_c15_c1_4 | 0x0 | same |
+| unknow | s3_3_c15_c1_5 | 0x0 | same |
+| unknow | s3_3_c15_c1_6 | 0x0 | same |
+| SYS_APL_E_LSU_ERR_STS | s3_3_c15_c2_0 | 0x0 | N/A |
+| unknow | s3_3_c15_c2_4 | 0x0 | same |
+| unknow | s3_3_c15_c2_5 | 0x0 | same |
+| unknow | s3_3_c15_c3_0 | 0x60 | N/A |
+| unknow | s3_3_c15_c3_4 | 0x0 | same |
+| unknow | s3_3_c15_c3_5 | 0x0 | same |
+| unknow | s3_3_c15_c4_0 | 0x0 | same |
+| unknow | s3_3_c15_c4_4 | 0x0 | same |
+| unknow | s3_3_c15_c4_5 | 0x0 | same |
+| unknow | s3_3_c15_c4_6 | 0x3ffffffffff | same |
+| unknow | s3_3_c15_c5_0 | 0x0 | same |
+| unknow | s3_3_c15_c5_5 | 0x0 | same |
+| unknow | s3_3_c15_c6_5 | 0x0 | same |
+| unknow | s3_3_c15_c7_0 | 0xf1200 | 0xb1400 |
+| unknow | s3_3_c15_c7_5 | 0x0 | same |
+| SYS_APL_L2C_ERR_STS | s3_3_c15_c8_0 | 0x11000ffc00000000 | same |
+| unknow | s3_3_c15_c8_1 | 0x1 | 0x2 |
+| unknow | s3_3_c15_c8_2 | 0x1 | 0x2 |
+| unknow | s3_3_c15_c8_3 | 0x4 | same |
+| SYS_APL_L2C_ERR_ADR | s3_3_c15_c9_0 | 0x0 | same |
+| SYS_APL_L2C_ERR_INF | s3_3_c15_c10_0 | 0x0 | same |
+| unknow | s3_3_c15_c11_0 | 0x0 | same |
+| unknow | s3_3_c15_c12_0 | 0xfffffffff | same |
+| unknow | s3_3_c15_c13_0 | 0x238018600bc0024 | same |
+| unknow | s3_3_c15_c13_1 | 0x84005a002c0008 | same |
+| unknow | s3_3_c15_c13_2 | 0x1c8014e00a60024 | same |
+| unknow | s3_3_c15_c13_3 | 0x6a004e00260008 | same |
+| unknow | s3_3_c15_c13_4 | 0x20000 | same |
+| unknow | s3_3_c15_c13_5 | 0x40000 | same |
+| unknow | s3_3_c15_c13_6 | 0x80000 | same |
+| unknow | s3_3_c15_c13_7 | 0x100000 | same |
+| unknow | s3_3_c15_c14_0 | 0xf0000 | same |
+| unknow | s3_3_c15_c15_0 | 0x4ad4b4c00 | same |
+| unknow | s3_3_c15_c15_1 | 0x352b4b200 | same |
+| unknow | s3_3_c15_c15_2 | 0x10000 | same |
+| unknow | s3_3_c15_c15_3 | 0x20000 | same |
+| unknow | s3_3_c15_c15_4 | 0x8d48e9f929042518 | same |
+| SYS_APL_FED_ERR_STS | s3_4_c15_c0_0 | N/A | 0x0 |
+| unknow | s3_4_c15_c0_1 | N/A | 0x25 |
+| SYS_APL_E_FED_ERR_STS | s3_4_c15_c0_2 | 0x0 | N/A |
+| unknow | s3_4_c15_c0_3 | 0x7f | N/A |
+| SYS_APL_APCTL_EL1 | s3_4_c15_c0_4 | 0x19 | same |
+| unknow | s3_4_c15_c0_5 | 0xfc787ffff7ffffef | same |
+| unknow | s3_4_c15_c0_7 | 0xfc787ffff7ffffef | same |
+| SYS_APL_KERNELKEYLO_EL1 | s3_4_c15_c1_0 | msr_trap | same |
+| SYS_APL_KERNELKEYHI_EL1 | s3_4_c15_c1_1 | msr_trap | same |
+| SYS_APL_VMSA_LOCK | s3_4_c15_c1_2 | 0x8000000000000011 | same |
+| unknow | s3_4_c15_c1_3 | 0x0 | same |
+| unknow | s3_4_c15_c1_4 | 0x100 | same |
+| unknow | s3_4_c15_c1_5 | 0x8000000000000011 | same |
+| unknow | s3_4_c15_c1_6 | 0x0 | same |
+| unknow | s3_4_c15_c1_7 | 0x0 | same |
+| SYS_APL_CTRR_LOCK_EL1 | s3_4_c15_c2_2 | 0x0 | same |
+| SYS_APL_CTRR_A_LWR_EL1 | s3_4_c15_c2_3 | 0: 0x803764000, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| SYS_APL_CTRR_A_UPR_EL1 | s3_4_c15_c2_4 | 0: 0x807e78000, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| SYS_APL_CTRR_CTL_EL1 | s3_4_c15_c2_5 | 0x0 | same |
+| SYS_APL_APRR_JIT_ENABLE | s3_4_c15_c2_6 | 0x0 | same |
+| SYS_APL_APRR_JIT_MASK | s3_4_c15_c2_7 | 0x0 | same |
+| unknow | s3_4_c15_c3_0 | 0x0 | same |
+| unknow | s3_4_c15_c3_1 | 0x0 | same |
+| unknow | s3_4_c15_c3_2 | 0x0 | same |
+| unknow | s3_4_c15_c3_3 | 0x0 | same |
+| unknow | s3_4_c15_c3_4 | 0x0 | same |
+| unknow | s3_4_c15_c3_5 | 0x0 | same |
+| unknow | s3_4_c15_c3_6 | 0x0 | same |
+| unknow | s3_4_c15_c3_7 | 0x0 | same |
+| unknow | s3_4_c15_c4_0 | 0x4 | same |
+| unknow | s3_4_c15_c4_6 | 0x0 | same |
+| unknow | s3_4_c15_c4_7 | 0x100 | same |
+| SYS_APL_s3_4_c15_c5_0 | s3_4_c15_c5_0 | 0: 0x0, 1: 0x1, 2: 0x2, 3: 0x3 | 0: 0x0, 1: 0x1, 2: 0x2, 3: 0x3 |
+| unknow | s3_4_c15_c5_6 | 0x0 | same |
+| unknow | s3_4_c15_c5_7 | 0x0 | same |
+| unknow | s3_4_c15_c6_0 | 0x0 | same |
+| unknow | s3_4_c15_c6_1 | 0x0 | same |
+| unknow | s3_4_c15_c6_2 | 0x0 | same |
+| unknow | s3_4_c15_c6_3 | 0x0 | same |
+| unknow | s3_4_c15_c6_4 | 0: 0x803764000, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_4_c15_c6_5 | 0: 0x807e78000, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_4_c15_c6_6 | 0x0 | same |
+| unknow | s3_4_c15_c6_7 | 0x0 | same |
+| unknow | s3_4_c15_c9_0 | 0x0 | same |
+| unknow | s3_4_c15_c9_1 | 0x0 | same |
+| unknow | s3_4_c15_c9_2 | 0x0 | same |
+| unknow | s3_4_c15_c9_3 | 0x0 | same |
+| unknow | s3_4_c15_c9_4 | 0x0 | same |
+| unknow | s3_4_c15_c9_5 | 0x0 | same |
+| unknow | s3_4_c15_c10_4 | 0x3 | same |
+| unknow | s3_4_c15_c10_5 | 0: 0xf78f2d05, 1: 0xf78f2d00, 2: 0xf78f2d26, 3: 0xf78f2c9e | 0: 0xf78f2dad, 1: 0xf78f2dc0, 2: 0xf78f2c61, 3: 0xf78f2d96 |
+| unknow | s3_4_c15_c10_6 | 0: 0xf7a4d1e7, 1: 0xf7a4d206, 2: 0xf7a4d1a9, 3: 0xf7a4d1f8 | 0: 0xf7a4d17d, 1: 0xf7a4d155, 2: 0xf7a4d13b, 3: 0xf7a4d0ce |
+| SYS_APL_CTRR_A_LWR_EL2 | s3_4_c15_c11_0 | 0x0 | same |
+| SYS_APL_CTRR_A_UPR_EL2 | s3_4_c15_c11_1 | 0x0 | same |
+| unknow | s3_4_c15_c11_2 | 0x0 | same |
+| unknow | s3_4_c15_c11_3 | 0x0 | same |
+| SYS_APL_CTRR_CTL_EL2 | s3_4_c15_c11_4 | 0x0 | same |
+| SYS_APL_CTRR_LOCK_EL2 | s3_4_c15_c11_5 | 0x0 | same |
+| unknow | s3_4_c15_c12_5 | 0x1 | same |
+| unknow | s3_4_c15_c12_7 | 0x1 | same |
+| unknow | s3_5_c15_c0_2 | 0xf | same |
+| unknow | s3_5_c15_c0_3 | 0xf | same |
+| unknow | s3_5_c15_c0_4 | 0x0 | same |
+| SYS_APL_DPC_ERR_STS | s3_5_c15_c0_5 | 0x0 | same |
+| unknow | s3_5_c15_c0_6 | 0x21f | same |
+| unknow | s3_5_c15_c1_0 | 0x0 | same |
+| SYS_APL_IPI_SR | s3_5_c15_c1_1 | 0x0 | same |
+| SYS_APL_VM_LR | s3_5_c15_c1_2 | 0x1b0000001b | same |
+| SYS_APL_VM_TMR_MASK | s3_5_c15_c1_3 | 0x0 | same |
+| unknow | s3_5_c15_c2_0 | 0x0 | same |
+| unknow | s3_5_c15_c3_0 | 0x0 | same |
+| SYS_APL_IPI_CR | s3_5_c15_c3_1 | 0x600 | same |
+| unknow | s3_5_c15_c3_2 | 0x0 | same |
+| unknow | s3_5_c15_c3_4 | 0x0 | same |
+| unknow | s3_5_c15_c3_5 | 0x0 | same |
+| SYS_APL_ACC_CFG | s3_5_c15_c4_0 | 0xd | same |
+| unknow | s3_5_c15_c4_1 | 0x103000f3e485001f | 0x1030108ee485001f |
+| SYS_APL_CYC_OVRD | s3_5_c15_c5_0 | 0x0 | same |
+| unknow | s3_5_c15_c5_2 | 0x0 | same |
+| unknow | s3_5_c15_c5_4 | 0x0 | same |
+| SYS_APL_ACC_OVRD | s3_5_c15_c6_0 | 0x180010102001c207 | same |
+| unknow | s3_5_c15_c7_0 | 0x100 | same |
+| unknow | s3_5_c15_c8_0 | 0x4 | same |
+| unknow | s3_5_c15_c8_1 | 0xffffffff | same |
+| unknow | s3_5_c15_c9_0 | 0x20001d1500f20014 | 0xc0000c0c00f20011 |
+| unknow | s3_5_c15_c10_0 | 0: 0x135f81d102, 1: 0x155f81d102, 2: 0x155f81d102, 3: 0x155f81d102 | 0x125f81d102 |
+| unknow | s3_5_c15_c10_1 | 0x0 | same |
+| unknow | s3_5_c15_c12_0 | N/A | 0x0 |
+| unknow | s3_5_c15_c12_1 | N/A | 0x0 |
+| unknow | s3_5_c15_c12_2 | N/A | 0x0 |
+| unknow | s3_5_c15_c12_3 | N/A | 0x0 |
+| unknow | s3_5_c15_c12_4 | N/A | 0x0 |
+| unknow | s3_5_c15_c12_5 | N/A | 0x0 |
+| unknow | s3_5_c15_c13_4 | 0x0 | same |
+| unknow | s3_5_c15_c13_5 | 0x0 | same |
+| unknow | s3_5_c15_c14_2 | 0x0 | N/A |
+| unknow | s3_5_c15_c14_3 | 0x0 | N/A |
+| unknow | s3_5_c15_c14_4 | 0x0 | N/A |
+| unknow | s3_5_c15_c14_5 | 0x0 | N/A |
+| unknow | s3_5_c15_c14_6 | 0x0 | N/A |
+| unknow | s3_5_c15_c14_7 | 0x0 | N/A |
+| SYS_APL_MMU_ERR_STS | s3_6_c15_c0_0 | N/A | 0x0 |
+| unknow | s3_6_c15_c1_0 | 0xff | same |
+| unknow | s3_6_c15_c1_2 | 0x2d | same |
+| unknow | s3_6_c15_c1_4 | 0x2d | same |
+| SYS_APL_E_MMU_ERR_STS | s3_6_c15_c2_0 | 0x0 | N/A |
+| unknow | s3_6_c15_c2_1 | 0: 0xa98f72dd06cff78c, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c2_2 | 0: 0xed4cec8ba2dfcb7a, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c2_3 | 0x0 | same |
+| unknow | s3_6_c15_c2_4 | 0x0 | same |
+| unknow | s3_6_c15_c2_5 | 0x0 | same |
+| unknow | s3_6_c15_c2_7 | 0x10003 | same |
+| unknow | s3_6_c15_c7_0 | 0: 0x9d2eb6e10fc2de1c, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c7_1 | 0: 0xb320fa6fe33ebf0c, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c7_2 | 0: 0x69a862c408583431, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c7_3 | 0: 0xc3377419c4330515, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c7_4 | 0: 0x3a3d2426c08769b, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c7_5 | 0: 0x178bc3c29bd833e3, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c7_6 | 0: 0x3fb11db82e47adc0, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c7_7 | 0: 0xe9e7ab1e3b357af9, 1: 0x0, 2: 0x0, 3: 0x0 | 0x0 |
+| unknow | s3_6_c15_c8_0 | 0x0 | same |
+| unknow | s3_6_c15_c8_3 | 0x0 | same |
+| unknow | s3_6_c15_c8_6 | 0: 0x4, 1: 0x0, 2: 0x0, 3: 0x2 | 0x0 |
+| unknow | s3_6_c15_c12_2 | 0x19 | same |
+| unknow | s3_6_c15_c12_3 | 0x1 | same |
+| SYS_APL_APSTS_EL1 | s3_6_c15_c12_4 | 0x1 | same |
+| unknow | s3_6_c15_c12_5 | msr_trap | same |
+| unknow | s3_6_c15_c12_6 | msr_trap | same |
+| unknow | s3_6_c15_c12_7 | 0x0 | same |
+| unknow | s3_6_c15_c13_0 | msr_trap | same |
+| unknow | s3_6_c15_c13_1 | msr_trap | same |
+| unknow | s3_6_c15_c13_2 | msr_trap | same |
+| unknow | s3_6_c15_c13_3 | msr_trap | same |
+| unknow | s3_6_c15_c13_4 | msr_trap | same |
+| unknow | s3_6_c15_c13_5 | msr_trap | same |
+| unknow | s3_6_c15_c13_6 | msr_trap | same |
+| unknow | s3_6_c15_c13_7 | msr_trap | same |
+| unknow | s3_6_c15_c14_0 | msr_trap | same |
+| unknow | s3_6_c15_c14_1 | msr_trap | same |
+| unknow | s3_6_c15_c14_2 | 0xff | same |
+| unknow | s3_6_c15_c14_4 | 0x0 | same |
+| unknow | s3_6_c15_c14_5 | 0x0 | same |
+| ACTLR_EL12 | s3_6_c15_c14_6 | 0x1c00 | same |
+| unknow | s3_6_c15_c14_7 | 0x0 | same |
+| unknow | s3_6_c15_c15_0 | 0xc | same |
+| unknow | s3_6_c15_c15_1 | 0x0 | same |
+| unknow | s3_6_c15_c15_4 | 0x0 | same |
+| unknow | s3_7_c15_c0_0 | 0x0 | same |
+| unknow | s3_7_c15_c0_1 | 0xa000000000000000 | same |
+| unknow | s3_7_c15_c0_2 | 0x0 | same |
+| unknow | s3_7_c15_c0_3 | 0: 0x2a567a31, 1: 0x8cd7fb37, 2: 0x85d69856, 3: 0x5f962515 | 0: 0xa01c7ebb, 1: 0xf1d040e2, 2: 0x26a7089, 3: 0xca819736 |
+| SYS_APL_UPMCR0 | s3_7_c15_c0_4 | 0xffff40000 | same |
+| SYS_APL_UPMC8 | s3_7_c15_c0_5 | 0x0 | same |
+| unknow | s3_7_c15_c1_0 | 0x0 | same |
+| unknow | s3_7_c15_c1_1 | 0: 0x3e9e3dbaca, 1: 0x3a337f6378, 2: 0x3397a1018c, 3: 0x2fa9b50ecd | 0: 0x265ae446414, 1: 0x142af81376a, 2: 0xdaa770cf5b, 3: 0x9bd5f09dbf |
+| unknow | s3_7_c15_c1_2 | 0x0 | same |
+| unknow | s3_7_c15_c1_3 | 0x8000 | same |
+| SYS_APL_UPMESR0 | s3_7_c15_c1_4 | 0x0 | same |
+| SYS_APL_UPMC9 | s3_7_c15_c1_5 | 0x0 | same |
+| unknow | s3_7_c15_c2_0 | 0x0 | same |
+| unknow | s3_7_c15_c2_1 | 0: 0x46ef23ffce, 1: 0x46ef23f595, 2: 0x46ef24aabb, 3: 0x46ef24b798 | 0: 0x19bd9345ce3, 1: 0x19bd932c7a1, 2: 0x19bd932ea66, 3: 0x19bd9324fda |
+| unknow | s3_7_c15_c2_2 | 0: 0x52c45d4fdd, 1: 0x52c45cacd5, 2: 0x52c45e3324, 3: 0x52c45d4132 | 0: 0x65798551b9, 1: 0x657984f629, 2: 0x657983bb88, 3: 0x65798393f2 |
+| unknow | s3_7_c15_c2_3 | 0: 0xa46fb60c, 1: 0xf14de1df, 2: 0x5871e658, 3: 0xd72193aa | 0: 0xa7358631, 1: 0x2bc883bc, 2: 0x69180c1b, 3: 0x40bcc243 |
+| unknow | s3_7_c15_c2_4 | 0x0 | same |
+| SYS_APL_UPMC10 | s3_7_c15_c2_5 | 0x0 | same |
+| unknow | s3_7_c15_c3_2 | 0x8100 | same |
+| unknow | s3_7_c15_c3_3 | 0x8100 | same |
+| SYS_APL_UPMECM0 | s3_7_c15_c3_4 | 0x0 | same |
+| SYS_APL_UPMC11 | s3_7_c15_c3_5 | 0x0 | same |
+| unknow | s3_7_c15_c4_0 | 0x1 | same |
+| unknow | s3_7_c15_c4_2 | 0x2d | 0x0 |
+| unknow | s3_7_c15_c4_3 | 0: 0x3166, 1: 0x2823, 2: 0x2288, 3: 0x21c6 | 0: 0x11ac, 1: 0xa95, 2: 0x5c0, 3: 0xd0d5 |
+| SYS_APL_UPMECM1 | s3_7_c15_c4_4 | 0x0 | same |
+| SYS_APL_UPMC12 | s3_7_c15_c4_5 | 0x0 | same |
+| unknow | s3_7_c15_c5_0 | 0x1 | same |
+| unknow | s3_7_c15_c5_2 | 0x8e00 | same |
+| unknow | s3_7_c15_c5_3 | 0x8700 | same |
+| SYS_APL_UPMPCM | s3_7_c15_c5_4 | 0x1 | 0x10 |
+| SYS_APL_UPMC13 | s3_7_c15_c5_5 | 0x0 | same |
+| unknow | s3_7_c15_c6_2 | 0x7d38 | 0x0 |
+| unknow | s3_7_c15_c6_3 | 0: 0x0, 1: 0x0, 2: 0xe, 3: 0x1f | 0x0 |
+| SYS_APL_UPMSR | s3_7_c15_c6_4 | 0x0 | same |
+| SYS_APL_UPMC14 | s3_7_c15_c6_5 | 0x0 | same |
+| unknow | s3_7_c15_c7_2 | 0x9e00 | same |
+| unknow | s3_7_c15_c7_3 | 0x8e00 | same |
+| SYS_APL_UPMC0 | s3_7_c15_c7_4 | 0x0 | same |
+| SYS_APL_UPMC15 | s3_7_c15_c7_5 | 0x0 | same |
+| unknow | s3_7_c15_c8_2 | 0: 0x3b191f3d7d, 1: 0x3b190bb126, 2: 0x3b191dcc2d, 3: 0x3b190c3f84 | 0: 0x31976d0490, 1: 0x31976abc74, 2: 0x31976d1d56, 3: 0x31976e2460 |
+| unknow | s3_7_c15_c8_3 | 0x0 | same |
+| SYS_APL_UPMC1 | s3_7_c15_c8_4 | 0x0 | same |
+| SYS_APL_UPMECM2 | s3_7_c15_c8_5 | 0x0 | same |
+| unknow | s3_7_c15_c9_2 | 0x8000 | same |
+| unknow | s3_7_c15_c9_3 | 0x0 | same |
+| SYS_APL_UPMC2 | s3_7_c15_c9_4 | 0x0 | same |
+| SYS_APL_UPMECM3 | s3_7_c15_c9_5 | 0x0 | same |
+| unknow | s3_7_c15_c10_2 | 0: 0x11151b5a1f, 1: 0x11151b601a, 2: 0x11151b7681, 3: 0x11151b6a85 | 0: 0xecf8ce277, 1: 0xecf8c527b, 2: 0xecf8c3e25, 3: 0xecf8c2c1c |
+| unknow | s3_7_c15_c10_3 | 0x0 | same |
+| SYS_APL_UPMC3 | s3_7_c15_c10_4 | 0x0 | same |
+| unknow | s3_7_c15_c10_5 | 0x0 | same |
+| unknow | s3_7_c15_c11_2 | 0x8600 | same |
+| unknow | s3_7_c15_c11_3 | 0x0 | same |
+| SYS_APL_UPMC4 | s3_7_c15_c11_4 | 0x0 | same |
+| SYS_APL_UPMESR1 | s3_7_c15_c11_5 | 0x0 | same |
+| unknow | s3_7_c15_c12_2 | 0x265be | 0x1a4ee |
+| unknow | s3_7_c15_c12_3 | 0x0 | same |
+| SYS_APL_UPMC5 | s3_7_c15_c12_4 | 0x0 | same |
+| unknow | s3_7_c15_c13_2 | 0x9c00 | same |
+| unknow | s3_7_c15_c13_3 | 0x0 | same |
+| SYS_APL_UPMC6 | s3_7_c15_c13_4 | 0x0 | same |
+| unknow | s3_7_c15_c14_2 | 0x46c0 | 0x7fde |
+| unknow | s3_7_c15_c14_3 | 0x0 | same |
+| SYS_APL_UPMC7 | s3_7_c15_c14_4 | 0x0 | same |
+| unknow | s3_7_c15_c15_2 | 0x9d00 | same |
+| unknow | s3_7_c15_c15_3 | 0x0 | same |
+
+# Asahi Linux (Apple Silicon): System Registers
+
+See System Register Dumps for exhaustive enumeration and research.
+
+### Glossary
+
+Some of these are guesses
+
+* ACC: Apple Core Cluster
+* HID: Hardware Implementation Defined Register
+* EHID: Hardware Implementation Defined Register (e-core)
+* IPI: Inter-processor Interrupt
+
+### Register definitions
+
+Using Linux format:
+```c
+
+/* These make sense... */
+#define SYS_APL_HID0_EL1            sys_reg(3, 0, 15, 0, 0)
+#define SYS_APL_EHID0_EL1           sys_reg(3, 0, 15, 0, 1)
+#define SYS_APL_HID1_EL1            sys_reg(3, 0, 15, 1, 0)
+#define SYS_APL_EHID1_EL1           sys_reg(3, 0, 15, 1, 1)
+#define SYS_APL_HID2_EL1            sys_reg(3, 0, 15, 2, 0)
+#define SYS_APL_EHID2_EL1           sys_reg(3, 0, 15, 2, 1)
+#define SYS_APL_HID3_EL1            sys_reg(3, 0, 15, 3, 0)
+#define SYS_APL_EHID3_EL1           sys_reg(3, 0, 15, 3, 1)
+#define SYS_APL_HID4_EL1            sys_reg(3, 0, 15, 4, 0)
+#define SYS_APL_EHID4_EL1           sys_reg(3, 0, 15, 4, 1)
+#define SYS_APL_HID5_EL1            sys_reg(3, 0, 15, 5, 0)
+#define SYS_APL_EHID5_EL1           sys_reg(3, 0, 15, 5, 1)
+#define SYS_APL_HID6_EL1            sys_reg(3, 0, 15, 6, 0)
+#define SYS_APL_HID7_EL1            sys_reg(3, 0, 15, 7, 0)
+#define SYS_APL_EHID7_EL1           sys_reg(3, 0, 15, 7, 1)
+#define SYS_APL_HID8_EL1            sys_reg(3, 0, 15, 8, 0)
+#define SYS_APL_HID9_EL1            sys_reg(3, 0, 15, 9, 0)
+#define SYS_APL_EHID9_EL1           sys_reg(3, 0, 15, 9, 1)
+#define SYS_APL_HID10_EL1           sys_reg(3, 0, 15, 10, 0)
+#define SYS_APL_EHID10_EL1          sys_reg(3, 0, 15, 10, 1)
+#define SYS_APL_HID11_EL1           sys_reg(3, 0, 15, 11, 0)
+#define SYS_APL_EHID11_EL1          sys_reg(3, 0, 15, 11, 1)
+
+/* Uh oh */
+#define SYS_APL_HID12_EL?           sys_reg(3, 0, 15, 12, 0)
+#define SYS_APL_HID13_EL?           sys_reg(3, 0, 15, 14, 0)
+#define SYS_APL_HID14_EL?           sys_reg(3, 0, 15, 15, 0)
+
+/* All sanity went out the window here */
+#define SYS_APL_HID16_EL?           sys_reg(3, 0, 15, 15, 2)
+#define SYS_APL_HID17_EL1           sys_reg(3, 0, 15, 15, 5)
+#define SYS_APL_HID18_EL?           sys_reg(3, 0, 15, 11, 2)
+#define SYS_APL_EHID20_EL1          sys_reg(3, 0, 15, 1, 2)
+#define SYS_APL_HID21_EL?           sys_reg(3, 0, 15, 1, 3)
+
+#define SYS_APL_PMCR0_EL1           sys_reg(3, 1, 15, 0, 0)
+#define SYS_APL_PMCR1_EL1           sys_reg(3, 1, 15, 1, 0)
+#define SYS_APL_PMCR2_EL1           sys_reg(3, 1, 15, 2, 0)
+#define SYS_APL_PMCR3_EL1           sys_reg(3, 1, 15, 3, 0)
+#define SYS_APL_PMCR4_EL1           sys_reg(3, 1, 15, 4, 0)
+#define SYS_APL_PMESR0_EL1          sys_reg(3, 1, 15, 5, 0)
+#define SYS_APL_PMESR1_EL1          sys_reg(3, 1, 15, 6, 0)
+#define SYS_APL_PMSR_EL1            sys_reg(3, 1, 15, 13, 0)
+
+#define SYS_APL_PMC0_EL1            sys_reg(3, 2, 15, 0, 0)
+#define SYS_APL_PMC1_EL1            sys_reg(3, 2, 15, 1, 0)
+#define SYS_APL_PMC2_EL1            sys_reg(3, 2, 15, 2, 0)
+#define SYS_APL_PMC3_EL1            sys_reg(3, 2, 15, 3, 0)
+#define SYS_APL_PMC4_EL1            sys_reg(3, 2, 15, 4, 0)
+#define SYS_APL_PMC5_EL1            sys_reg(3, 2, 15, 5, 0)
+#define SYS_APL_PMC6_EL1            sys_reg(3, 2, 15, 6, 0)
+#define SYS_APL_PMC7_EL1            sys_reg(3, 2, 15, 7, 0)
+#define SYS_APL_PMC8_EL1            sys_reg(3, 2, 15, 9, 0)
+#define SYS_APL_PMC9_EL1            sys_reg(3, 2, 15, 10, 0)
+
+#define SYS_APL_LSU_ERR_STS_EL1     sys_reg(3, 3, 15, 0, 0)
+#define SYS_APL_E_LSU_ERR_STS_EL1   sys_reg(3, 3, 15, 2, 0)
+#define SYS_APL_LSU_ERR_CTL_EL1     sys_reg(3, 3, 15, 1, 0)
+
+#define SYS_APL_L2C_ERR_STS_EL1     sys_reg(3, 3, 15, 8, 0)
+#define SYS_APL_L2C_ERR_ADR_EL1     sys_reg(3, 3, 15, 9, 0)
+#define SYS_APL_L2C_ERR_INF_EL1     sys_reg(3, 3, 15, 10, 0)
+
+#define SYS_APL_FED_ERR_STS_EL1     sys_reg(3, 4, 15, 0, 0)
+#define SYS_APL_E_FED_ERR_STS_EL1   sys_reg(3, 4, 15, 0, 2)
+
+#define SYS_APL_APCTL_EL1           sys_reg(3, 4, 15, 0, 4)
+#define SYS_APL_KERNELKEYLO_EL1     sys_reg(3, 4, 15, 1, 0)
+#define SYS_APL_KERNELKEYHI_EL1     sys_reg(3, 4, 15, 1, 1)
+
+#define SYS_APL_VMSA_LOCK_EL1       sys_reg(3, 4, 15, 1, 2)
+
+#define SYS_APL_APRR_EL0            sys_reg(3, 4, 15, 2, 0)
+#define SYS_APL_APRR_EL1            sys_reg(3, 4, 15, 2, 1)
+
+#define SYS_APL_CTRR_LOCK_EL1       sys_reg(3, 4, 15, 2, 2)
+#define SYS_APL_CTRR_A_LWR_EL1      sys_reg(3, 4, 15, 2, 3)
+#define SYS_APL_CTRR_A_UPR_EL1      sys_reg(3, 4, 15, 2, 4)
+#define SYS_APL_CTRR_CTL_EL1        sys_reg(3, 4, 15, 2, 5)
+
+#define SYS_APL_APRR_JIT_ENABLE_EL2 sys_reg(3, 4, 15, 2, 6)
+#define SYS_APL_APRR_JIT_MASK_EL2   sys_reg(3, 4, 15, 2, 7)
+
+#define SYS_APL_s3_4_c15_c5_0_EL1   sys_reg(3, 4, 15, 5, 0)
+
+#define SYS_APL_CTRR_LOCK_EL2       sys_reg(3, 4, 15, 11, 5)
+#define SYS_APL_CTRR_A_LWR_EL2      sys_reg(3, 4, 15, 11, 0)
+#define SYS_APL_CTRR_A_UPR_EL2      sys_reg(3, 4, 15, 11, 1)
+#define SYS_APL_CTRR_CTL_EL2        sys_reg(3, 4, 15, 11, 4)
+
+#define SYS_APL_IPI_RR_LOCAL_EL1    sys_reg(3, 5, 15, 0, 0)
+#define SYS_APL_IPI_RR_GLOBAL_EL1   sys_reg(3, 5, 15, 0, 1)
+
+#define SYS_APL_DPC_ERR_STS_EL1     sys_reg(3, 5, 15, 0, 5)
+
+#define SYS_APL_IPI_SR_EL1          sys_reg(3, 5, 15, 1, 1)
+
+#define SYS_APL_VM_TMR_LR_EL2       sys_reg(3, 5, 15, 1, 2)
+#define SYS_APL_VM_TMR_FIQ_ENA_EL2  sys_reg(3, 5, 15, 1, 3)
+
+#define SYS_APL_IPI_CR_EL1          sys_reg(3, 5, 15, 3, 1)
+
+#define SYS_APL_ACC_CFG_EL1         sys_reg(3, 5, 15, 4, 0)
+#define SYS_APL_CYC_OVRD_EL1        sys_reg(3, 5, 15, 5, 0)
+#define SYS_APL_ACC_OVRD_EL1        sys_reg(3, 5, 15, 6, 0)
+#define SYS_APL_ACC_EBLK_OVRD_EL?   sys_reg(3, 5, 15, 6, 1)
+
+#define SYS_APL_MMU_ERR_STS_EL1     sys_reg(3, 6, 15, 0, 0)
+
+#define SYS_APL_E_MMU_ERR_STS_EL1   sys_reg(3, 6, 15, 2, 0)
+
+#define SYS_APL_AFPCR_EL0           sys_reg(3, 6, 15, 2, 5)
+
+#define SYS_APL_APSTS_EL1           sys_reg(3, 6, 15, 12, 4)
+
+#define SYS_APL_UPMCR0_EL1          sys_reg(3, 7, 15, 0, 4)
+#define SYS_APL_UPMESR0_EL1         sys_reg(3, 7, 15, 1, 4)
+#define SYS_APL_UPMECM0_EL1         sys_reg(3, 7, 15, 3, 4)
+#define SYS_APL_UPMECM1_EL1         sys_reg(3, 7, 15, 4, 4)
+#define SYS_APL_UPMPCM_EL1          sys_reg(3, 7, 15, 5, 4)
+#define SYS_APL_UPMSR_EL1           sys_reg(3, 7, 15, 6, 4)
+#define SYS_APL_UPMECM2_EL1         sys_reg(3, 7, 15, 8, 5)
+#define SYS_APL_UPMECM3_EL1         sys_reg(3, 7, 15, 9, 5)
+#define SYS_APL_UPMESR1_EL1         sys_reg(3, 7, 15, 11, 5)
+
+/* Note: out of order wrt above */
+#define SYS_APL_UPMC0_EL1           sys_reg(3, 7, 15, 7, 4)
+#define SYS_APL_UPMC1_EL1           sys_reg(3, 7, 15, 8, 4)
+#define SYS_APL_UPMC2_EL1           sys_reg(3, 7, 15, 9, 4)
+#define SYS_APL_UPMC3_EL1           sys_reg(3, 7, 15, 10, 4)
+#define SYS_APL_UPMC4_EL1           sys_reg(3, 7, 15, 11, 4)
+#define SYS_APL_UPMC5_EL1           sys_reg(3, 7, 15, 12, 4)
+#define SYS_APL_UPMC6_EL1           sys_reg(3, 7, 15, 13, 4)
+#define SYS_APL_UPMC7_EL1           sys_reg(3, 7, 15, 14, 4)
+#define SYS_APL_UPMC8_EL1           sys_reg(3, 7, 15, 0, 5)
+#define SYS_APL_UPMC9_EL1           sys_reg(3, 7, 15, 1, 5)
+#define SYS_APL_UPMC10_EL1          sys_reg(3, 7, 15, 2, 5)
+#define SYS_APL_UPMC11_EL1          sys_reg(3, 7, 15, 3, 5)
+#define SYS_APL_UPMC12_EL1          sys_reg(3, 7, 15, 4, 5)
+#define SYS_APL_UPMC13_EL1          sys_reg(3, 7, 15, 5, 5)
+#define SYS_APL_UPMC14_EL1          sys_reg(3, 7, 15, 6, 5)
+#define SYS_APL_UPMC15_EL1          sys_reg(3, 7, 15, 7, 5)
+```
+
+#### HID registers
+
+This naming convention most likely comes from PowerPC. A lot of chicken bits
+seem to be located here.
+
+These are mostly chicken bits to disable CPU features, and likely many only apply only to certain CPU generations. However, their definitions are global.
+
+##### SYS_APL_HID0_EL1
+
+* [20] Loop Buffer Disable
+* [21] AMX Cache Fusion Disable
+* [25] IC Prefetch Limit One "Brn"
+* [28] Fetch Width Disable
+* [33] PMULL Fuse Disable
+* [36] Cache Fusion Disable
+* [45] Same Pg (page?) Power Optimization
+* [62:60] Instruction Cache Prefetch Depth
+
+##### SYS_APL_EHID0_EL1
+
+* [45] nfpRetFwdDisb
+
+##### SYS_APL_HID1_EL1
+
+* [14] Disable CMP-Branch Fusion
+* [15] ForceMextL3ClkOn
+* [23] rccForceAllIexL3ClksOn
+* [24] rccDisStallInactiveIexCtl
+* [25] disLspFlushWithContextSwitch
+* [44] Disable AES Fusion across groups
+* [49] Disable MSR Speculation DAIF
+* [54] Trap SMC
+* [58] enMDSBStallPipeLineECO
+* [60] Enable Branch Kill Limit / SpareBit6
+
+##### SYS_APL_EHID1_EL1
+
+* [30] Disable MSR Speculation DAIF
+
+##### SYS_APL_HID2_EL1
+
+* [13] Disable MMU MTLB Prefetch
+* [17] Force Purge MTB
+
+##### SYS_APL_EHID2_EL1
+
+* [17] Force Purge MTB
+
+##### SYS_APL_HID3_EL1
+
+* [2] Disable Color Optimization
+* [25] Disable DC ZVA Command Only
+* [44] Disable Arbiter Fix BIF CRD
+* [54] Disable Xmon Snp Evict Trigger L2 Starvation Mode
+* [63] Dev Pcie Throttle Enable
+
+##### SYS_APL_EHID3_EL1
+
+* [2] Disable Color Optimization
+* [25] Disable DC ZVA Command Only
+
+##### SYS_APL_HID4_EL1
+
+* [1] Disable STNT Widget
+* [9] Disable Speculative LS Redirect
+* [11] Disable DC MVA Ops
+* [33] Disable Speculative Lnch Read
+* [39] Force Ns Ord Ld Req No Older Ld (Non-speculative Ordered Load Requires No Older Load?)
+* [41:40] Cnf Counter Threshold
+* [44] Disable DC SW L2 Ops
+* [49] Enable Lfsr Stall Load Pipe 2 Issue
+* [53] Enable Lfsr Stall Stq Replay
+
+##### SYS_APL_HID5_EL1
+
+* [15:14] Crd Edb Snp Rsvd
+* [44] Disable HWP Load
+* [45] Disable HWP Store
+* [54] Enable Dn FIFO Read Stall
+* [57] Disable Full Line Write
+* [61] Disable Fill 2C Merge
+
+##### SYS_APL_EHID5_EL1
+
+* [35] Disable Fill Bypass
+
+##### SYS_APL_HID6_EL1
+
+* [9:5] Up Crd Tkn Init C2
+* [55] Disable ClkDiv Gating
+
+##### SYS_APL_HID7_EL1
+
+* [7] Disable Cross Pick 2
+* [10] Disable Nex Fast FMUL
+* [16] Force Non Speculative If Spec Flush Ptr Invalid And MP Valid
+* [20] Force Non Speculative If Stepping
+* [25:24] Force Non Speculative Target Timer Sel
+
+##### SYS_APL_HID8_EL1
+
+* [7:4] DataSetID0
+* [11:8] DataSetID1
+* [35] Wke Force Strict Order
+* [59:56] DataSetID2
+* [63:60] DataSetID3
+
+##### SYS_APL_HID9_EL1
+
+* [16] TSO Enable
+* [26] TSO Allow DC ZVA WC
+* [29] TSO Serialize VLD Microops
+* [48] EnableFixBug51667805
+* [49] EnableFixBug51667717
+* [50] EnableFixBug57817908
+* [52] Disable STNT (Store Non-Temporal?) Widget For Unaligned
+* [53] EnableFixBug58566122
+* [54] EnableFixBug47221499
+* [55] HidEnFix55719865
+
+##### SYS_APL_EHID9_EL1
+
+* [5] Dev Throttle 2 Enable
+
+##### SYS_APL_HID10_EL1
+
+* [0] Disable Hwp Gups
+
+##### SYS_APL_EHID10_EL1
+
+* [19] RCC Disable Power Save Prf (performance?) Clock Off
+* [32] Force Wait State Drain UC
+* [49] Disable ZVA Temporal TSO
+
+##### SYS_APL_HID11_EL1
+
+* [1] Disable X64 NT Lnch Optimization
+* [7] Disable Fill C1 Bub(ble?) Optimization
+* [15] HID Enable Fix UC 55719865
+* [23] Disable Fast Drain Optimization
+* [59] Disable LDNT (Load Non-Temporal?) Widget
+
+##### SYS_APL_EHID11_EL1
+
+* [41:40] SMB Drain Threshold
+
+##### SYS_APL_HID13_EL1
+
+* [17:14] PreCyc
+* [63:60] Reset Cycle count
+
+##### SYS_APL_HID14_EL1
+
+* [?:0] Nex Sleep Timeout Cyclone
+* [32] Nex Power Gating Enable
+
+##### SYS_APL_HID16_EL1
+
+* [18] LEQ Throttle Aggr
+* [56] SpareBit0
+* [57] Enable RS4 Sec
+* [59] SpareBit3
+* [60] Disable xPick RS 45
+* [61] Enable MPx Pick 45
+* [62] Enable MP Cyclone 7
+* [63] SpareBit7
+
+##### SYS_APL_HID17_EL1
+
+* [2:0] Crd Edb Snp Rsvd
+
+##### SYS_APL_HID18_EL1
+
+* [14] HVC Speculation Disable
+* [49] SpareBit17
+
+##### SYS_APL_EHID20_EL1
+
+* [8] Trap SMC
+* [15] Force Nonspeculation If Oldest Redir Valid And Older
+* [16] Force Nonspeculation If Spec Flush Pointer != Blk Rtr Pointer
+* [22:21] Force Nonspeculation Targeted Timer
+
+##### SYS_APL_HID21_EL1
+
+* [19] Enable LDREX Fill Reply
+* [34] LDQ RTR Wait For Old ST Rel Cmpl
+* [35] Disable Cdp Reply Purged Trans
+* [52] Purge MMU On Any SPR SYNC
+
+#### ACC/CYC Registers
+
+These seem to relate to the core complex and power management configuration
+
+##### SYS_APL_ACC_OVRD_EL1
+
+* [14:13] OK To Power Down SRM (3=deepsleep)
+* [16:15] Disable L2 Flush For ACC Sleep (2=deepsleep)
+* [18:17] OK To Train Down Link (3=deepsleep)
+* [26:25] OK To Power Down CPM (2=deny 3=deepsleep)
+* [28:27] CPM Wakeup (3=force)
+* [29] Disable Clock Dtr
+* [32] Disable PIO On WFI CPU
+* [34] Enable Deep Sleep
+
+##### SYS_APL_ACC_CFG_EL1
+
+Branch predictor state retention across ACC sleep
+
+* [3:2] BP Sleep (2=BDP, 3=BTP)
+
+##### SYS_APL_CYC_OVRD_EL1
+
+* [0] Disable WFI Return
+* [25:24] OK To Power Down (2=force up, 3=force down)
+* [21:20] FIQ mode (2=disable)
+* [23:22] IRQ mode (2=disable)
+
+#### Memory subsystem registers
+
+Mainly error control?
+
+##### SYS_APL_LSU_ERR_STS_EL1
+
+* [54] L1 DTLB Multi Hit Enable
+
+##### SYS_APL_LSU_ERR_CTL_EL1
+
+* [3] L1 DTLB Multi Hit Enable
+
+##### SYS_APL_L2C_ERR_STS_EL1
+
+L2 subsystem fault control and info. This register is cluster-level and shared among all cores within a cluster.
+
+* [1] Recursive fault (fault occurred while another fault was pending?)
+* [7] Access fault (unmapped physical address, etc)
+* [38..34] Enable flags? (all 1 on entry from iBoot)
+* [39] Enable SError interrupts (asynchronous errors)
+* [43..40] Enable flags? (all 1 on entry from iBoot)
+* [56] Enable write-1-to-clear behavior for fault flags
+* [60] Some enable? (1 on entry)
+
+##### SYS_APL_L2C_ERR_ADR_EL1
+
+Fault address for L2 subsystem fault.
+
+* [?:0] Physical address of the fault
+* [42] ? sometimes 1 after a recursive instruction fetch fault
+* [57:55] 5=data write 6=data read 7=instruction fetch?
+* [62..61] Core within cluster that caused fault
+
+##### SYS_APL_L2C_ERR_INF_EL1
+
+L2 subsystem error information.
+
+Low bits values seen:
+
+Writes:
+
+* 1: Write to unmapped or protected space, or nGnRnE write to PCIe BAR space
+* 2: 8-bit or 16-bit write to 32-bit only peripheral
+* 3: nGnRE write to SoC I/O space
+
+Reads:
+
+* 1: Read from unmapped or protected space
+
+Higher bits:
+
+* [26] Something to do with address alignment (seen on 16-bit and 32-bit reads/writes to addr 4 mod 8)
+
+#### CTRR Registers
+
+Configurable Text Read-only Region
+
+##### SYS_APL_CTRR_CTL_EL1
+
+* [0] A MMU off write protect
+* [1] A MMU on write protect
+* [2] B MMU off write protect
+* [3] B MMU on write protect
+* [4] A PXN
+* [5] B PXN
+* [6] A UXN
+* [7] B UXN
+
+#### APRR Registers
+
+##### SYS_APL_APRR_EL0 / SYS_APL_APRR_EL1
+
+This is a table. The value is a 4-bit field:
+
+* [0] X
+* [1] W
+* [2] R
+
+The index is the access protection and execution protection settings for a PTE.
+
+* [0] XN
+* [1] PXN
+* [2] AP[0]
+* [3] AP[1]
+
+The register value is 16 4-bit fields, in natural order ((_rwx) << (4*prot)).
+
+#### IPI registers
+
+These are used for "fast" IPIs not using AIC
+
+##### SYS_APL_IPI_RR_LOCAL_EL1
+
+* [3:0] Target CPU
+* [29:28] RR Type (0=immediate, 1=retract, 2=deferred, 3=nowake)
+
+##### SYS_APL_IPI_RR_GLOBAL_EL1
+
+* [3:0] Target CPU
+* [20:16] Target cluster
+* [29:28] RR Type (0=immediate, 1=retract, 2=deferred, 3=nowake)
+
+##### SYS_APL_IPI_CR_EL1
+
+Global register.
+
+* [15:0] Deferred IPI countdown value (in REFCLK ticks)
+
+##### SYS_APL_VM_TMR_LR_EL2
+
+(Name unofficial)
+
+Seems to be similar to ICH_LR<n>_EL2 in GIC; state gets set to pending (63:62 == 1) when guest CNTV fires, is not masked in SYS_APL_HV_TMR_MASK, and is masked in HACR_EL2.
+
+##### SYS_APL_VM_TMR_FIQ_ENA_EL2
+
+(Name unofficial)
+
+* [0] CNTV guest timer mask bit (1=enable FIQ, 0=disable FIQ)
+* [1] CNTP guest timer mask bit (1=enable FIQ, 0=disable FIQ)
+
+##### SYS_APL_IPI_SR_EL1
+
+Status register
+
+* [0] IPI pending (write 1 to clear)
+
+Needs a barrier (ISB SY) after clearing to avoid races with IPI handling.
+
+#### Virtual Memory System Architecture Lock
+
+##### SYS_APL_VMSA_LOCK_EL1
+
+* [0] Lock VBAR
+* [1] Lock SCTLR
+* [2] Lock TCR
+* [3] Lock TTBR0
+* [4] Lock TTBR1
+* [63] Lock SCTLR M bit
+
+This is used to lock down writes to some Arm registers for security reasons at boot time.
+
+#### Pointer Authentication related registers
+
+##### SYS_APL_APCTL_EL1
+
+* [0] Apple Mode
+* [1] Kernel Key enable
+* [2] AP Key 0 Enable
+* [3] AP Key 1 Enable
+* [4] User Key Enable
+
+##### SYS_APL_APSTS_EL1
+
+* [0] M Key Valid
+
+#### Performance Counter registers
+
+Writes to the control register need `isb` to take effect.
+
+##### SYS_APL_PMC0-9_EL1
+
+Performance counter.
+
+On M1: 48 bits, bit 47 triggers PMI.
+On M2: 64 bits, bit 63 triggers PMI.
+
+* PMC #0: fixed cpu cycle count if enabled
+* PMC #1: fixed instruction count if enabled
+
+##### SYS_APL_PMCR0_EL1
+
+* [7:0] Counter enable for PMC #7-0
+* [10:8] Interrupt mode (0=off 1=PMI 2=AIC 3=HALT 4=FIQ)
+* [11] PMI interrupt is active (write 0 to clear)
+* [19:12] Enable PMI for PMC #7-0
+* [20] Disable counting on a PMI
+* [22] Block PMIs until after eret
+* [23] Count global (not just core) L2C events
+* [30] User-mode access to registers enable
+* [33:32] Counter enable for PMC #9-8
+* [45:44] Enable PMI for PMC #9-8
+
+##### SYS_APL_PMCR1_EL1
+
+Controls which ELx modes count events
+
+* [7:0] EL0 A32 enable PMC #0-7 (not implemented on modern chips)
+* [15:8] EL0 A64 enable PMC #0-7
+* [23:16] EL1 A64 enable PMC #0-7
+* [31:24] EL3 A64 enable PMC #0-7 (not implemented except on old chips with EL3)
+* [33:32] EL0 A32 enable PMC #9-8 (not implemented on modern chips)
+* [41:40] EL0 A64 enable PMC #9-8
+* [49:48] EL1 A64 enable PMC #9-8
+* [57:56] EL3 A64 enable PMC #9-8 (not implemented on modern chips)
+
+##### SYS_APL_PMCR2_EL1
+
+Controls watchpoint registers.
+
+##### SYS_APL_PMCR3_EL1
+
+Controls breakpoints and address matching.
+
+##### SYS_APL_PMCR4_EL1
+
+Controls opcode matching.
+
+##### SYS_APL_PMSR_EL1
+
+* [9:0] Overflow detected on PMC #9-0
+
+##### SYS_APL_PMESR0_EL1
+
+Event selection register for PMC #2-5
+
+* [7:0] event for PMC #2
+* [15:8] event for PMC #3
+* [23:16] event for PMC #4
+* [31:24] event for PMC #5
+
+##### SYS_APL_PMESR1_EL1
+
+Event selection register for PMC #6-9
+
+* [7:0] event for PMC #6
+* [15:8] event for PMC #7
+* [23:16] event for PMC #8
+* [31:24] event for PMC #9
+
+##### SYS_APL_UPMCx_EL1
+
+Uncore PMCs. 48 bits wide, bit 47 is an overflow bit and triggers a PMI.
+
+##### SYS_APL_UPMCR0_EL1
+
+* [15:0] Counter enable for counter #15-0
+* [18:16] Interrupt mode (0=off 2=AIC 3=HALT 4=FIQ)
+* [35:20] Enable PMI for counter #15-0
+
+##### SYS_APL_UPMSR_EL1
+
+* [0] Uncore PMI
+* [1] CTI
+* [17:2] Overflow on uncore counter #15-0
+
+##### SYS_APL_UPMPCM_EL1
+
+* [7:0] PMI core mask for uncore PMIs - which cores have PMIs delivered to them
+
+##### SYS_APL_UPMESR0_EL1
+
+Event selection register
+
+##### SYS_APL_UPMESR1_EL1
+
+Event selection register
+
+##### SYS_APL_UPMECM[0-3]_EL1
+
+Sets core masks for each event in the cluster, i.e. only events from those cores will be counted in uncore PMCs.
+
+#### General config registers
+
+##### ACTLR_EL1 (ARM standard-not-standard)
+
+* [1] Enable TSO
+* [3] Disable HWP
+* [4] Enable APFLG
+* [5] Enable Apple FP extensions. This makes FPCR.FZ a don't care, and replaces it with AFPCR.DAZ and AFPCR.FTZ.
+* [6] Enable PRSV
+* [12] IC IVAU Enable ASID
+
+##### HACR_EL2 (ARM standard-not-standard)
+
+* [20] Mask guest CNTV timer (1=masked)
+
+This works differently from SYS_APL_GTIMER_MASK; that one masks the timers earlier, this one leaves the FIQ "pending" in SYS_APL_HV_TMR_LR.
+
+#### Floating-point and AMX registers
+
+##### SYS_APL_AFPCR_EL0
+
+Apple-specific floating point related bits.
+
+* [0] DAZ (Denormals as Zero)
+* [1] FTZ (Flush to Zero)
+
+These implement the SSE equivalent mode bits. This must be enabled to be useful, with ACTLR_EL1.AFP.
+
+The AArch64 FEAT_AFT feature implements equivalent support, but Apple implemented it before it was standardized. The standard version is that you need to set FPSCR[1] (AH) to 1, and then FPCR[0] (FIZ) is like DAZ, and FPCR[24] (FZ) is like FTZ.
+
+#### ID registers
+
+##### MIDR_EL1 (ARM standard)
+
+* [15:4] PartNum
+    * 1: Alcatraz Cyclone (A7 / H6P)
+    * 2: Fiji Typhoon (A8 / H7P)
+    * 3: Capri Typhoon (A8X / H7G)
+    * 4: Malta / Elba Twister (TSMC A9 / A9X / H8P / H8G)
+    * 5: Maui Twister (Samsung A9 / H8P)
+    * 6: Cayman / Gibraltar Hurricane-Zephyr (A10 / T2 / H9P / H9M Fusion core)
+    * 7: Myst Hurricane-Zephyr (A10X / H9G Fusion core)
+    * 8: Skye Monsoon (A11 / H10 p-core)
+    * 9: Skye Mistral (A11 / H10 e-core)
+    * 11: Cyprus Vortex (A12 / H11P p-core)
+    * 12: Cyprus Tempest (A12 / H11P e-core)
+    * 15: M9 (S4/S5)
+    * 16: Aruba Vortex (A12X/Z / H11G p-core)
+    * 17: Aruba Tempest (A12X/Z / H11G e-core)
+    * 18: Cebu Lightning (A13 / H12 p-core)
+    * 19: Cebu Thunder (A13 / H12 e-core)
+    * 34: M1 Icestorm (H13G e-core)
+    * 35: M1 Firestorm (H13G p-core)
+    * 38: Turks (S6 / M10)
+
+* [31:24] Implementer (0x61 = 'a' = Apple)
+
+##### MPIDR_EL1 (ARM standard)
+
+* [23:16] Aff2: 0: e-core, 1:p-core
+* [15:8] Aff1: Cluster ID
+* [7:0] Aff0: CPU ID
+
+##### AIDR_EL1 (ARM standard-not-standard)
+
+* [0] MUL53
+* [1] WKDM
+* [2] ARCHRETENTION
+* [4] AMX
+* [9] TSO
+* [19] APFLG
+* [20] PSRV
+
+#### Unknown registers
+
+##### s3_6_c15_c1_0_EL1 / s3_6_c15_c1_5_EL1 / s3_6_c15_c1_6_EL1
+
+These look like a newer version of APRR
+
+##### s3_4_c15_c5_0_EL1
+
+This gets written with the core ID (within the cluster) during init.
+
+##### AHCR_EL2
+
+Encoding unknown. Related to ACTLR_EL1[12].
+
+##### s3_4_c15_c10_4 (labeled SIQ_CFG_EL1 in m1n1)
+
+If a core writes 0x3 to it's copy of the register, AICv2 will not send IRQs to that core. FIQs unaffected, as those are part of the core complexes themselves. (0x0 and 0x2 are known values that will enable IRQs on a core, but 0x0 seems to cause weird EL1 problems)
+
+# Asahi Linux (Apple Silicon): Device List
+
+This is a list of devices Asahi Linux intends to support. The Product and SoC are used for matching against device trees. Please check Feature Support for the state of support for specific models.
+
+### Devices
+| Marketing name | Device | Product | SoC |
+| -------------- | ------ | ------- | --- |
+| Mac mini (M1, 2020) | Macmini9,1 | J274AP | T8103
+| MacBook Pro (13-inch, M1, 2020) | MacBookPro17,1 | J293AP | T8103
+| MacBook Air (M1, 2020) | MacBookAir10,1 | J313AP | T8103
+| iMac (24-inch (4-port), M1, 2021) | iMac21,1 | J456AP | T8103
+| iMac (24-inch (2-port), M1, 2021) | iMac21,2 | J457AP | T8103
+| MacBook Pro (16-inch, M1 Pro, 2021) | MacBookPro18,1 | J316sAP | T6000
+| MacBook Pro (16-inch, M1 Max, 2021) | MacBookPro18,2 | J316cAP | T6001
+| MacBook Pro (14-inch, M1 Pro, 2021) | MacBookPro18,3 | J314sAP | T6000
+| MacBook Pro (14-inch, M1 Max, 2021) | MacBookPro18,4 | J314cAP | T6001
+| Mac Studio (M1 Max, 2022) | Mac13,1 | J375cAP | T6001
+| Mac Studio (M1 Ultra, 2022) | Mac13,2 | J375dAP | T6002
+| MacBook Pro (13-inch, M2, 2022) | Mac14,7 | J493AP | T8112
+| MacBook Air (13-inch, M2, 2022) | Mac14,2 | J413AP | T8112
+| Mac mini (M2, 2023) | Mac14,3 | J473AP | T8112
+| Mac mini (M2 Pro, 2023) | Mac14,12 | J474sAP | T6020
+| MacBook Pro (14-inch, M2 Pro, 2023) | Mac14,9 | J414sAP | T6020
+| MacBook Pro (16-inch, M2 Pro, 2023) | Mac14,10 | J416sAP | T6020
+| MacBook Pro (14-inch, M2 Max, 2023) | Mac14,5 | J414cAP | T6021
+| MacBook Pro (16-inch, M2 Max, 2023) | Mac14,6 | J416cAP | T6021
+| MacBook Air (15-inch, M2, 2023) | Mac14,15 | J415AP | T8112
+| Mac Studio (M2 Max, 2023) | Mac14,13 | J475cAP | T6021
+| Mac Studio (M2 Ultra, 2023) | Mac14,14 | J475dAP | T6022
+| Mac Pro (2023) | Mac14,8 | J180dAP | T6022
+| iMac (24-inch (2-port), M3, 2023) | Mac15,4 | J433AP | T8122
+| iMac (24-inch (4-port), M3, 2023) | Mac15,5 | J434AP | T8122
+| MacBook Pro (14-inch, M3, Nov 2023) | Mac15,3 | J504AP | T8122
+| MacBook Pro (14-inch, M3 Pro, Nov 2023) | Mac15,6 | J514sAP | T6030
+| MacBook Pro (16-inch, M3 Pro, Nov 2023) | Mac15,7 | J516sAP | T6030
+| MacBook Pro (14-inch, M3 Max, Nov 2023) | Mac15,8 | J514cAP | T6031
+| MacBook Pro (16-inch, M3 Max, Nov 2023) | Mac15,9 | J516cAP | T6031
+| MacBook Pro (14-inch, M3 Max, Nov 2023) | Mac15,10 | J514mAP | T6034
+| MacBook Pro (16-inch, M3 Max, Nov 2023) | Mac15,11 | J516mAP | T6034
+| MacBook Air (13-inch, M3, 2024) | Mac15,12 | J613AP | T8122
+| MacBook Air (15-inch, M3, 2024) | Mac15,13 | J615AP | T8122
+| Mac Studio (M3 Ultra, 2025) | Mac15,4 | J575dAP | T6032
+| iMac (24-inch (2-port), M4, 2024) | Mac16,2 | J623AP | T8132
+| iMac (24-inch (4-port), M4, 2024) | Mac16,3 | J624AP | T8132
+| Mac mini (M4, 2024) | Mac16,10 | J773gAP | T8132
+| Mac mini (M4 Pro, 2024) | Mac16,11 | J773sAP | T6040
+| MacBook Pro (14-inch, M4, Nov 2024) | Mac16,1 | J604AP | T8132
+| MacBook Pro (14-inch, M4 Pro, Nov 2024) | Mac16,8 | J614sAP | T6040
+| MacBook Pro (16-inch, M4 Pro, Nov 2024) | Mac16,7 | J616sAP | T6040
+| MacBook Pro (14-inch, M4 Max, Nov 2024) | Mac16,6 | J614cAP | T6041
+| MacBook Pro (16-inch, M4 Max, Nov 2024) | Mac16,5 | J616cAP | T6041
+| MacBook Air (13-inch, M4, 2025) | Mac16,12 | J713AP | T8132
+| MacBook Air (15-inch, M4, 2025) | Mac16,13 | J715AP | T8132
+| Mac Studio (M4 Max, 2025) | Mac16,9 | J575cAP | T6041
+| MacBook Neo (A18 Pro, 2026) | Mac17,5 | J700AP | T8040
+| Mac mini (M5 Pro, 2026) | Mac17,16 | J873sAP | T6050
+| MacBook Pro (14-inch, M5, 2025) | Mac17,2 | J704AP | T8142
+| MacBook Pro (14-inch, M5 Pro, 2026) | Mac17,9 | J714sAP | T6050
+| MacBook Pro (16-inch, M5 Pro, 2026) | Mac17,8 | J716sAP | T6050
+| MacBook Pro (14-inch, M5 Max, 2026) | Mac17,7 | J714cAP | T6051
+| MacBook Pro (16-inch, M5 Max, 2026) | Mac17,6 | J716cAP | T6051
+| MacBook Pro (14-inch PROLED XDR, M5 Pro, 2026) | Mac17,13 | K114sAP | T6050
+| MacBook Pro (16-inch PROLED XDR, M5 Pro, 2026) | Mac17,12 | K116sAP | T6050
+| MacBook Pro (14-inch PROLED XDR, M5 Max, 2026) | Mac17,11 | K114cAP | T6050
+| MacBook Pro (16-inch PROLED XDR, M5 Max, 2026) | Mac17,10 | K116cAP | T6050
+| MacBook Air (13-inch, M5, 2026) | Mac17,3 | J813AP | T8142
+| MacBook Air (15-inch, M5, 2026) | Mac16,4 | J815AP | T8142
+| Mac Studio (M5 Max, 2026) | Mac17,14 | J775cAP | T6051
+| Mac Studio (M5 Ultra, 2026) | Mac17,15 | J775dAP | T6052
+| Mac mini (M6, 2026) | Mac18,5 | J873gAP | T8152
+| MacBook Pro (14-inch, M6, 2026) | Mac18,1 | J804AP | T8152
+
+# Asahi Linux (Apple Silicon): ACE3
+
+ACE3 is the new USB-C / USB-PD controller in M3 products. It has a sn201202x compatible value in the ADT.
+
+### SPMI registers
+
+Unlike its predecessors, the ACE3 is accessed via SPMI rather than I2C. However the underlying interface hasn't changed, a thin transport layer allows accessing what were previously I2C registers (which we'll refer to as "logical registers") through the SPMI registers.
+
+- **0x00 (logical register address) [RW]:** writing `0x80 | logical_register_address` to this SPMI register triggers a logical register selection process. Once finished, the SPMI registers below are updated, the MSB in this register is cleared and an interrupt is asserted (see "Interrupts").
+
+  Note 1: The "register 0 write" SPMI command can also be used (the 7-bit value is completed with MSB=1 and will therefore trigger a logical register selection). In fact selections triggered using this command appear to have stricter semantics and seem to be needed in some cases, see "Dual-slave operation" below.
+  Note 2: Writes with MSB=0 will update the register's value, but won't trigger a selection.
+
+- **0x1F (logical register size) [RO]:** when a logical register is selected, its size in bytes is written here by the hardware.
+
+- **0x20..0x5F (logical register data) [RW]:** when a logical register is selected, its data is read, zero-padded and written here by the hardware. Writes anywhere in this area cause the area's contents to be written (truncated as appropriate) to the last selected logical register.
+
+  Note 1: There doesn't seem to be a way to monitor the completion of a logical register write, but it seems to block further selections.
+  Note 2: There doesn't seem to be a way to hold off the logical register write until later, so only logical registers of size ≤ 16 can be written atomically.
+
+Other observations:
+
+- Only the first 0x60 addresses are mapped, but address bits 7 and higher seem to be ignored, causing the block to be aliased every 0x80 bytes. Many consecutive SPMI registers can be accessed at once using extended (or extended long) commands.
+
+- The device also supports the sleep and wakeup SPMI commands, and it's sleeping at boot. When sleeping, writes to SPMI registers are ACKed but ignored. It takes some time for the device to wake up after receiving the command (see also "Interrupts"). Even while in sleeping state, the ACE3 can respond to events (such as plugging a cable) and send the appropriate interrupts.
+
+### Interrupts
+
+Interrupts are no longer delivered through a GPIO pin; instead they are delivered through the SPMI controller, which thus also acts as an interrupt controller. I don't know how this works at the bus level, maybe delivery happens via a master write command? See the SPMI controller documentation for more info on how to receive these "SPMI interrupts".
+
+The ADT lists 3 odd interrupts for each ACE3; we call the smaller of those `BASE`.
+
+ - [`BASE + 0`] **Logical interrupts** (marked as type 0 in the ADT): Asserted when an unacked (logical register 0x14) and unmasked (logical register 0x16) interrupt becomes pending. This serves the same purpose as the previous GPIO pin, however SPMI interrupts have edge/MSI semantics: each (unmasked) interrupt causes `BASE + 0` to be asserted once (even if there were other unacked+unmasked interrupts already) and not asserted again until ACKed.
+
+ - [`BASE + 2`] **Selection complete?** (doesn't appear in the ADT): Asserted each time a logical register selection completes.
+
+ - [`BASE + 4`] (doesn't appear in the ADT): Never observed in the wild.
+
+ - [`BASE + 6`] **Sleep complete?** (marked as type 2 in the ADT): Asserted when an SPMI sleep command is sent to the slave, even if the slave was already in that state. Possibly to indicate when the operation completes?
+
+ - [`BASE + 8`] **Wakeup complete?** (marked as type 3 in the ADT): Asserted when an SPMI wakeup command is sent to the slave, even if the slave was already in that state. Possibly to indicate when the operation completes? But the registers become writable much much earlier than receipt of the interrupt, so it may be something else.
+
+The reason for this spacing of 2 in between (possible) interrupts is to support the dual-slave operation outlined below.
+
+### Dual-slave operation
+
+Each ACE3 seems to have two SPMI slaves at the bus: one listening at the address listed in the ADT (even), presumably for use by the AP, and another listening at the address immediately after (odd), presumably for use by *something else* (the SMC, perhaps). This seems to allow the ACE3 to be accessed by two masters without fighting over the state of the interface (SPMI registers, interrupts, etc). In particular:
+
+- Each slave holds its own selection, even though they operate over the same logical registers. Each slave also seems to have some sort of cache for selections, which appears to be invalidated when the "register 0 write" command is used. By contrary, using a normal write to trigger a selection uses the cache and may return stale data: for example, logical registers may appear out of sync among the two slaves, and command execution (which involves writing a command to logical register 8) may appear to not finish, since subsequent reads of register 8 return the cached command rather than the result of the execution. Logical register writes are always committed immediately on writes to the 0x20..0x5F area, regardless how the selection was made.
+
+- Each slave holds its own interrupt state: the "AP slave" uses register 0x14 for pending interrupts, register 0x16 for unmasked interrupts and register 0x18 to ACK interrupts. The other slave uses the same registers but shifted by +1 (0x15 for pending, 0x17 for unmasked, 0x19 for ACK). Drivers should be careful not to touch these (along with any other state owned by the secondary slave).
+
+- Each slave holds its own sleeping state, but the ACE3 is only put to sleep if both slaves are in sleeping state. In this state, both slaves ignore writes to SPMI registers (but still ACK the commands). If at least one of the slaves is woken up, this doesn't happen (neither slave ignores writes). Whatever is using the secondary slave makes sure to only wake up the slave temporarily, perform the commands it needs to, and put it to sleep again. The "AP slave" is sleeping at boot.
+
+- While the "AP slave" uses the SPMI interrupts documented above, the other slave uses the same interrupts but shifted by -1 (*not* +1). So for example selecting a register in the secondary slave causes a `BASE + 1` interrupt, the triggering of one of the interrupts in register 0x17 causes a `BASE - 1` interrupt, sending a sleep command to the secondary slave causes a `BASE + 5` interrupt and so on.
+
+The secondary slave triggers abundant interrupts when e.g. plugging in a cable, making it clear something else is actually operating it. The fact that these interrupts make it to our SPMI controller hints at the interrupt delivery mechanism not being a "master write" command, since that's addressed to a single master and presumably the other user isn't using our SPMI controller but a separate SPMI master.
+
+# Asahi Linux (Apple Silicon): Camera and Image Signal Processor
+
+## ISP
+This information is based on Macbook Pro M1 2020 ISP. It may differ for other devices.
+
+### Sensor Type -> ISP Version
+
+| Sensor Type | ISP Version |
+|---	|---	|
+| 0xee | 0xf |
+| 0x54 | 0xb |
+| 0x55 | 0xb |
+| 0x56 | 0xb |
+| 0x57 | 0xb |
+| 0xe4 | 0xb |
+| 0xe5 | 0xb |
+| 0xe0 | 0xb |
+| 0xe1 | 0xb |
+| 0xe2 | 0xb |
+| 0xe3 | 0xb |
+| 0x1 | 0xb |
+| 0x2 | 0xb |
+| 0x3 | 0xb |
+| 0xe8 | 0xc |
+| 0xe7 | 0xc |
+| 0xe9 | 0xc |
+| 0xea | 0xc |
+| 0x1a | 0xc |
+| 0x1b | 0xc |
+| 0xb | 0xb |
+| 0xc | 0xb |
+| 0xf5 | 0xb |
+| 0xd | 0xc |
+| 0xe | 0xc |
+| 0x13 | 0xc |
+| 0x14 | 0xc |
+| 0x15 | 0xc |
+| 0x16 | 0xc |
+| 0x9a | 0xc |
+| 0x5 | 0xc |
+| 0x6 | 0xc |
+| 0x7 | 0xc |
+| 0x18 | 0xb |
+| 0x19 | 0xb |
+| 0x1c | 0xf |
+| 0x1d | 0xf |
+### Registers
+
+- ISP registers (regs[0]): Depending on chip revision different registers are used.
+
+| Register Name | ISP Version | ISP Revision? | Offset | Notes |
+|---	|---	|---	|---	|---	|
+| ISP_REVISION | 0xF | N/A | 0x1800000 | 31:0 bits are used.  ([31:0] == 0x1) => 0x15a   ([31:0] != 0x1001) => 0x15b |
+|  | 0xC | N/A | 0x1800000 | 31:0 bits are used.  ([31:0] == 0x90) => 0x14a   ([31:0] != 0x1090) => 0x14b   ([31:0] == 0x3091) => 0x14c |
+|  | 0xB | N/A | 0x1800000 | 31:0 bits are used.  ([31:0] == 0x90) => 0x13a   ([31:0] != 0x3091) => 0x13c |
+|---	|---	|---	|---	|---	|
+| SENSOR_REF_CLOCK0 | 0xF  	| != 0x15b | 0x24c41f0 | Sensor Ref Clock 0 |
+|  | 0xF  	| == 0x15b | 0x24c41f4 | Sensor Ref Clock 0 |
+|  | 0xC  	| != 0x14c | 0x24c41d0 | Sensor Ref Clock 0 |
+|  | 0xC  	| == 0x14c | 0x2104190 | Sensor Ref Clock 0 |
+|  | Other     | *        | 0x2104190 | Sensor Ref Clock 0 |
+| SENSOR_REF_CLOCK1 | 0xF  	| != 0x15b | 0x24c41f4 | Sensor Ref Clock 1 |
+|  | 0xF  	| == 0x15b | 0x24c41f8 | Sensor Ref Clock 1 |
+|  | 0xC  	| != 0x14c | 0x24c41d4 | Sensor Ref Clock 1 |
+|  | 0xC  	| == 0x14c | 0x2104194 | Sensor Ref Clock 1 |
+|  | Other     | *        | 0x2104194 | Sensor Ref Clock 1 |
+| SENSOR_REF_CLOCK2 | 0xF  	| != 0x15b | 0x24c41f8 | Sensor Ref Clock 2 |
+|  | 0xF  	| == 0x15b | 0x24c41fc | Sensor Ref Clock 2 |
+|  | 0xC  	| != 0x14c | 0x24c41d8 | Sensor Ref Clock 2 |
+|  | 0xC  	| == 0x14c | 0x2104198 | Sensor Ref Clock 2 |
+|  | Other     | *        | 0x2104198 | Sensor Ref Clock 2 |
+| SENSOR_REF_CLOCK3 | 0xF  	| != 0x15b | 0x24c41fc | Sensor Ref Clock 3 |
+|  | 0xF  	| == 0x15b | 0x24c4200 | Sensor Ref Clock 3 |
+|  | 0xC  	| != 0x14c | 0x24c41dc | Sensor Ref Clock 3 |
+|  | 0xC  	| == 0x14c | 0x210419c | Sensor Ref Clock 3 |
+|---	|---	|---	|---	|---	|
+| POWER_ON? | 0xF | * | 0x24a0080 | Set to 0x1 during power on |
+| POWER_ON? | 0xC | != 0x14c | 0x24a0080 | Set to 0x1 during power on |
+| POWER_ON? | Other | * | 0x20e0080 | Set to 0x1 during power on |
+|---	|---	|---	|---	|---	|
+| UNKNOWN0 | 0xF | * | 0x24c41d0 |  |
+|  | 0xC | != 0x14c | 0x24c41b0 |  |
+|  | Other | Other | 0x2104170 |  |
+| UNKNOWN1 | 0xF | * | 0x24c41d4 |  |
+|  | 0xC | != 0x14c | 0x24c41b4 |  |
+|  | Other | Other | 0x2104174 |  |
+| UNKNOWN2 | 0xF | * | 0x24c41d8 |  |
+|  | 0xC | != 0x14c | 0x24c41b8 |  |
+|  | Other | Other | 0x2104178 |  |
+| UNKNOWN3 | 0xF | * | 0x24c41dc |  |
+|  | 0xC | != 0x14c | 0x24c41bc |  |
+|  | Other | Other | 0x210417c |  |
+| UNKNOWN4 | 0xF | * | 0x24c41e0 |  |
+|  | 0xC | != 0x14c | 0x24c41c0 |  |
+|  | Other | Other | 0x2104180 |  |
+| UNKNOWN5 | 0xF | * | 0x24c41e4 |  |
+|  | 0xC | != 0x14c | 0x24c41c4 |  |
+|  | Other | Other | 0x2104184 |  |
+| UNKNOWN6 | 0xF | * | 0x24c41e8 |  |
+|  | 0xC | != 0x14c | 0x24c41c8 |  |
+|  | Other | Other | 0x2104188 |  |
+| UNKNOWN7 | 0xF | * | 0x24c41ec |  |
+|  | 0xC | != 0x14c | 0x24c41cc |  |
+|  | 0xC | * | 0x210418c |  |
+|  | 0xB | * | 0x188 |  |
+| SMBUS_REG_MTXFIFO0 | * | * | 0x2110000 | I2C Channel 0
+| SMBUS_REG_MRXFIFO0 | * | * | 0x2110004 |
+| SMBUS_REG_UNKNOWN0_1 | * | * | 0x2110008 |
+| SMBUS_REG_UNKNOWN0_2* | * | * | 0x211000c |
+| SMBUS_REG_UNKNOWN0_3* | * | * | 0x2110010 |
+| SMBUS_REG_SMSTA0 | * | * | 0x2110014 | |
+| SMBUS_REG_UNKNOWN0_4 | * | * | 0x2110018 |
+| SMBUS_REG_CTL0 | * | * | 0x211001c |
+| SMBUS_REG_UNKNOWN0_5 | * | * | 0x2110030 |
+| SMBUS_REG_UNKNOWN0_6 | * | * | 0x2110034 |
+| SMBUS_REG_UNKNOWN0_7 | * | * | 0x211003c |
+|---	|---	|---	|---	|---	|
+| SMBUS_REG_MTXFIFO1 | * | * | 0x2111000 | I2C Channel 1
+| SMBUS_REG_MRXFIFO1 | * | * | 0x2111004 |
+| SMBUS_REG_UNKNOWN1_1 | * | * | 0x2111008 |
+| SMBUS_REG_UNKNOWN1_2* | * | * | 0x211100c |
+| SMBUS_REG_UNKNOWN1_3* | * | * | 0x2111010 |
+| SMBUS_REG_SMSTA1 | * | * | 0x2111014 | |
+| SMBUS_REG_UNKNOWN1_4 | * | * | 0x2111018 |
+| SMBUS_REG_CTL1 | * | * | 0x211101c |
+| SMBUS_REG_UNKNOWN1_5 | * | * | 0x2111030 |
+| SMBUS_REG_UNKNOWN1_6 | * | * | 0x2111034 |
+| SMBUS_REG_UNKNOWN1_7 | * | * | 0x211103c |
+|---	|---	|---	|---	|---	|
+| SMBUS_REG_MTXFIFO2 | * | * | 0x2112000 | I2C Channel 2
+| SMBUS_REG_MRXFIFO2 | * | * | 0x2112004 |
+| SMBUS_REG_UNKNOWN2_1 | * | * | 0x2112008 |
+| SMBUS_REG_UNKNOWN2_2* | * | * | 0x211200c |
+| SMBUS_REG_UNKNOWN2_3* | * | * | 0x2112010 |
+| SMBUS_REG_SMSTA2 | * | * | 0x2112014 | |
+| SMBUS_REG_UNKNOWN2_4 | * | * | 0x2112018 |
+| SMBUS_REG_CTL2 | * | * | 0x211201c |
+| SMBUS_REG_UNKNOWN2_5 | * | * | 0x2112030 |
+| SMBUS_REG_UNKNOWN2_6 | * | * | 0x2112034 |
+| SMBUS_REG_UNKNOWN2_7 | * | * | 0x211203c |
+|---	|---	|---	|---	|---	|
+| SMBUS_REG_MTXFIFO3 | * | * | 0x2113000 | I2C Channel 3
+| SMBUS_REG_MRXFIFO3 | * | * | 0x2113004 |
+| SMBUS_REG_UNKNOWN3_1 | * | * | 0x2113008 |
+| SMBUS_REG_UNKNOWN3_2* | * | * | 0x211300c |
+| SMBUS_REG_UNKNOWN3_3* | * | * | 0x2113010 |
+| SMBUS_REG_SMSTA3 | * | * | 0x2113014 | |
+| SMBUS_REG_UNKNOWN3_4 | * | * | 0x2113018 |
+| SMBUS_REG_CTL3 | * | * | 0x211301c |
+| SMBUS_REG_UNKNOWN3_5 | * | * | 0x2113030 |
+| SMBUS_REG_UNKNOWN3_6 | * | * | 0x2113034 |
+| SMBUS_REG_UNKNOWN3_7 | * | * | 0x211303c |
+|---	|---	|---	|---	|---	|
+| REG_DPE_UNKNOWN0 | * | * | 0x2504000 |
+| REG_DPE_UNKNOWN1 | * | * | 0x2508000 |
+|---	|---	|---	|---	|---	|
+| REG_UNKNOWN | * | * | 0x1050000 |
+
+    - Unknown (offset: 0x1400044)
+    - Unknown (offset: 0x1aa801c)
+
+- PS registers (regs[1]): Depending on chip revision different register range is used. Most chip revisions seems to use 0x4000-0x4060
+    - Unknown (offset: 0x00)
+    - Unknown (offset: 0x08)
+    - Unknown (offset: 0x10)
+    - Unknown (offset: 0x18)
+    - Unknown (offset: 0x20)
+    - Unknown (offset: 0x28)
+    - Unknown (offset: 0x30)
+    - Unknown (offset: 0x38)
+    - Unknown (offset: 0x40)
+    - Unknown (offset: 0x328)
+    - Unknown (offset: 0x3d8)
+    - Unknown (offset: 0x4000)
+    - Unknown (offset: 0x4008)
+    - Unknown (offset: 0x4010)
+    - Unknown (offset: 0x4018)
+    - Unknown (offset: 0x4020)
+    - Unknown (offset: 0x4028)
+    - Unknown (offset: 0x4030)
+    - Unknown (offset: 0x4038)
+    - Unknown (offset: 0x4040)
+    - Unknown (offset: 0x4048)
+    - Unknown (offset: 0x4050)
+    - Unknown (offset: 0x4058)
+    - Unknown (offset: 0x4060)
+    - Unknown (offset: 0x1c3e8)
+    - Unknown (offset: 0x1c400)
+    - Unknown (offset: 0x1c418)
+- SOC SPMI CSR registers (regs[2])
+    - Unknown (offset: 0x80a0) (Initialized as 1 << 2^(1..5))
+    - Unknown (offset: 0x80a4) (Value here seems to be ORed with one of following values: 0x4000000, 0x8000000, 0x1, 0x2)
+    - Unknown (offset: 0x28) (Initialized as 0)
+    - Unknown (offset: 0x90) (Initialized as 1)
+    - Unknown (offset: 0x40) (Initialized as 0x4000000)
+
+- SOC SPMI0 registers (regs[3])
+    - Unknown (offset: 0x80a0) (Initialized as 1 << 2^(1..5))
+    - Unknown (offset: 0x80a4) (Value here seems to be ORed with one of following values: 0x4000000, 0x8000000, 0x1, 0x2)
+    - Unknown (offset: 0x28) (Initialized as 0)
+    - Unknown (offset: 0x90) (Initialized as 1)
+    - Unknown (offset: 0x40) (Initialized as 0x4000000)
+
+- SOC SPMI1 registers (regs[4])
+    - Unknown (offset: 0x80a0) (Initialized as 1 << 2^(1..5))
+    - Unknown (offset: 0x80a4) (Value here seems to be ORed with one of following values: 0x4000000, 0x8000000, 0x1, 0x2)
+    - Unknown (offset: 0x28) (Initialized as 0)
+    - Unknown (offset: 0x90) (Initialized as 1)
+    - Unknown (offset: 0x40) (Initialized as 0x4000000)
+
+# Asahi Linux (Apple Silicon): Keyboard Backlight Controller
+
+On the MacBook Pro, the keyboard backlight shows up in the ADT as:
+
+```
+fpwm {
+  [...]
+  AAPL.phandle = 59
+  clock-gates = 37
+  device_type = fpwm
+  reg = [889470976, 16384]
+
+  kbd-backlight {
+    [...]
+  }
+}
+```
+
+That suggests that there's a PWM at 0x235044000, enabled by the clock gate at 0x23b7001e0, which controls the keyboard backlight. That does appear to be the case :-)
+
+Registers, as far as I've figured them out:
+
+```
++0x00: write 0x4239 to enable or after counter values changed
++0x04: unknown, no effect
++0x08: status bits: bit 0x01 is set when the light comes on, 0x02 is set when the light comes off. Write-to-clear.
++0x0c: unknown, no effect
++0x18: off period, in 24 MHz ticks
++0x1c: on period, in 24 MHz ticks
+```
+
+So a complete m1n1 sequence to make the keyboard backlight flash in an annoying and possibly seizure-inducing way is:
+
+```
+>>> write32(0x23b7001e0, 0xf)
+>>> write32(0x23504401c, 1200000)
+>>> write32(0x235044018, 1200000)
+>>> write32(0x235044000, 0x4239)
+```
+
+changing the frequency while keeping a 50% duty cycle:
+
+```
+>>> write32(0x235044018, 4000)
+>>> write32(0x23504401c, 4000)
+>>> write32(0x235044000, 0x4239)
+```
+
+PR at https://github.com/AsahiLinux/linux/pull/5
+
+# Asahi Linux (Apple Silicon): Apple Silicon Accelerators
+
+The SoC has several onboard accelerator units, this is a useful list of the names and what they refer to. Most of the accelerators run firmware that can be found in the pre-boot partition `/System/Volumes/Preboot/[UUID]/restore/Firmware`, packaged as im4p files which may be extracted with <https://github.com/19h/ftab-dump/blob/master/rkos.py> and some dd.
+
+*Update none of the ANE, AVE, ADT im4p's extract with that. I'm not sure which ones do. You are better off following the im4p extraction steps in ADT. Can we make a progress matrix regarding firmware?
+
+### Names
+
+Names can be formatted the following ways depending on their official-ness:
+* Names in quotes with a question mark like: "<name>?" are inventions/uncertain in origin.
+* Names in **bold** like: **<name>** are found in Apple official documentation.
+* Names in *italics* like: *<name>* are either common unofficial names or have uncertain but safe sources.
+
+#### A
+* **AGX**: "Apple Graphics? Accel(x)lerator?" (via `gfx`) The internal name for Apple's GPU series.
+* **AMX**: *Apple Matrix eXtensions*. A matrix coprocessor partially integrated into the ISA.
+* **ANE**: **Apple Neural Engine** Neural network execution acceleration based on convolutions. Think of Google's TPU
+* **AOP**: **Always On Processor**. "hey siri" activation and "other sensor stuff"
+* **APR**: **APR ProRes**. Handles ProRes video encoding + decoding.
+* **AVE**: **AVE Video Encoder**. Handles video encoding. Ostensibly the A is for Apple [citation needed], but I see a recursive acronym.
+* **AVD**: **AVD Video Decoder**. Handles video decoding. ^
+
+#### D
+* **DCP**: "Display Compression Processor?"/"Display Control Processor?". Displayport/Display control of some sort.
+
+#### P
+* **PMP**: "Power Management Processor?". Handles power functionality
+
+#### S
+* **SEP**: **Secure Enclave Processor**. The M1's built-in HSM/TPM/etc device. Handles Touch ID and most crypto, as well as boot policy decisions. Harmless to Linux, but we can use its features if we want to. Contrast to AP.
+
+# Asahi Linux (Apple Silicon): Apple GPU (AGX)
+
+## Lina's AGX notes
+
+Reader beware, here be dragons. Pointer-shaped dragons. Lots of them.
+
+This document focuses on the AGX architecture from the point of view of a kernel driver. It will not discuss aspects that are purely of userspace concern, like shaders, texture sampling, pipeline command encoders, etc.
+
+### Overview
+
+AGX is a *heavily* PowerVR-inspired (but largely bespoke) GPU design. The OS interface is brokered almost exclusively via an ASC (ARM64) coprocessor, which runs Apple firmware. All communication occurs via shared memory and a few mailbox doorbell messages. All memory is coherent as far as we can tell (we haven't used a single cache management instruction yet and everything still works).
+
+The layers involved in getting a triangle on the screen are roughly:
+
+* UAT (MMU)
+* Firmware init
+* GPU Channels
+* GPU Contexts
+* Work Queues
+* Work Items
+* Micro Sequences
+* Tiler buffer management
+* Event management
+* (All the userspace stuff goes here)
+
+#### UAT (Unified Address Translator)
+
+The UAT is the AGX's MMU. It is essentially the ARM64 MMU, and uses identical page tables. In fact, the AGX ASC literally configures UAT page table bases as its TTBR0/1 registers. There *may* be some nuance to how the GPU proper interprets page permissions and other attributes compared to how a CPU would; this is still largely unexplored.
+
+GPU VAs are 40 bits, with the top bit sign-extended to 64 bits. As with ARM64, there is a kernel/user address space split. Pages are always 16K.
+
+There is a global, fixed page of memory that contains GPU context page table base addresses. There are up to 16 contexts (TODO: double check this limit is real and not driver-controlled), each with two base registers for the kernel/user page tables.
+
+macOS always uses context 0 for the kernel only (no user pages for that one) and shares the kernel half of the page tables for all contexts. User VA space is unique per context.
+
+The kernel address space literally maps ASC firmware too, as it *is* the ASC's CPU page table. This is in a VA range that the firmware controls by itself, and sets up during initialization. The host OS is responsible for the rest of the page tables in this half of the address space, which is where all the GPU control structures go.
+
+Note: firmware is loaded by the bootloader and write-protected. While hijacking the page tables to completely take over AGX firmware is plausible with the current design, clearly Apple's intent and direction is for ASC firmwares to be hardened against takeover, so we will not consider using our own firmware at this point. Talking to Apple's firmware to make this GPU work is considered non-negotiable.
+
+TODO: UAT TLB invalidation. There's some shared memory involved and poking the firmware.
+
+#### Firmware init
+
+Firmware communication uses the RTKit framework common to other ASCs, which will not be covered here. Only the memory/buffer management is different (other ASCs use either DART IOMMUs, SART address filters, or can only access dedicated SRAM).
+
+To initialize the GPU, a single message is sent containing a pointer to an inititalization data structure. This is a complex nested data structure with more pointers, containing things such as:
+
+* Channel ring buffer control area and ring buffer area pointers
+* Power management data including DVFS states
+* Shared memory regions containing various (largely unknown) data
+* Colorspace conversion coefficients
+* MMIO mapping list (OS is responsible for mapping MMIO regions the ASC needs to access)
+* UAT layout information
+* Various unknown buffers
+
+Data structures: see [initdata.py](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/agx/initdata.py)
+
+#### Channels
+
+Communication with the firmware happens via channel ring buffers. Channels hold small, fixed-size messages delivered in-line in the ring buffers. A control structure has the read/write buffer pointers and size, cacheline-aligned so the GPU/CPU do not bounce things all the time. There are channels in both directions.
+
+Data structures: see [channels.py](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/agx/channels.py)
+
+##### CPU->GPU channels
+
+* Work Channels: four groups (0-3), each with three channels, one per GPU work type
+    * TA (Tile Accelerator; vertex processing)
+    * 3D (3D; pixel processing)
+    * CP (Compute)
+
+  TODO: there is probably some priority scheme for work submitted to different channels.
+
+* DeviceControl channel, for device-wide messages (e.g. GPU init and presumably power management related stuff)
+
+##### GPU->CPU channels
+
+* Event: work-related event notifications
+    * Work completion flag events
+    * These have a 128-bit array indicating which event indices are firing
+    * Fault notifications
+    * GPU faults seem to be quite poorly handled as a stop-the-world process; macOS actually goes off dumping GPU MMIO registers directly, and the firmware seems to be quite clueless as to what to do.
+* Statistics messages
+    * We ignore these. The firmware will complain once if the buffer overflows, but it's harmless.
+* Firmware syslogs
+    * This one is weird in that there are multiple sub-channels for some reason, with control structures laid out contiguously.
+* An unknown channel (tracing?)
+
+#### GPU contexts
+
+GPU contexts map to a few small shared structures, some populated by the ASC. This is mostly still TBD.
+
+#### Work Queues
+
+A work queue holds work items of a specific type. There are usually multiple work queues per context (e.g. at least 3D and TA for 3D rendering). Work queues are represented by a few structures, mostly a main structure initialized by the CPU and managed by the GPU, with pointers to context structures, a ring buffer, a ring buffer pointer block, and others. The ring buffer is an array of pointers to individual items (not in-line).
+
+To process a work queue, the OS submits a message on a work channel with a pointer to the work queue management structure and the most recent ring buffer write pointer, plus an event index to signal work completion, and a flag indicating whether this is the first submission from a new work queue.
+
+Data structures: see [cmdqueue.py](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/agx/cmdqueue.py)
+
+#### Work items
+
+Work items represent GPU work or related operations. These are fairly large buffers containing embedded sub-structures in a particular layout (pointers to some of these sub-structures exist, but the firmware assumes the embedding in a particular way, so the layout must be respected).
+
+Data structures: see [cmdqueue.py](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/agx/cmdqueue.py)
+
+#### Micro Sequences
+
+The ASC firmware contains a command sequencer that can run fairly complex "scripts" as part of work commands, but it is usually used in a fairly basic manner. These sequences are packed buffers of commands that are executed as part of a work item. The typical sequence is:
+
+* Start (3D/TA/CP)
+* Write Timestamp
+* Wait For Idle
+* Write Timestamp
+* Finish (3D/TA/CP)
+
+Data structures: see [microsequence.py](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/agx/microsequence.py)
+
+#### Tiler buffer management
+
+The GPU tiler needs a buffer to store vertex attribute and primitive data. This is done through a few fixed-size buffers provided by the driver, and a heap that the GPU firmware allocates stuff out of at its discretion. The heap is managed via a buffer manager object and a few buffers it points to, where the CPU provides a list of blocks (4 pages) and pages (32K each, aligned in VA space (!)).
+
+The tiler buffer overflow / partial store / reload process is entirely managed by ASC firmware.
+
+Data structures: see BufferManager* in [microsequence.py](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/agx/microsequence.py)
+
+#### Event Management
+
+Work completion is signaled by writing values to stamp objects, which are 32-bit words in RAM. Typically initialized at 0 and increment by 0x100 for each work item processed. Each work item is also associated with an event ID (0-127), and an event management structure. The structure is shared between 3D/TA for a single user, and contains the base barrier value and (?) a number of events threshold. When the threshold is reached, the corresponding event ID(s) are asserted in an Event message to the CPU. How this works/counts is still unclear, since the same structure is shared between different queues using different barrier objects which increment in lockstep, but each only increments by one while the threshold needs to be 2 to get both events... TBD
+
+### Drawing a 3D frame
+
+To draw a frame first you need these things:
+
+* A pair of 3D/TA channels to use
+* A pair of event indexes for completion notification
+* A pair of WorkQueues
+* A context ID for the UAT
+* A shared context structure
+* Tiler static buffers
+* Tiler heap manager & associated buffers/lists
+* Four stamp objects
+
+#### Tiler buffers
+
+* (U) TVB tile array (depends on tile count)
+* (U) TVB list array (depends on tile count?)
+* (U) TVB heap metadata block (fixed size?)
+* (K) TVB heap manager & (U) heap (arbitrary size >= 3 128K blocks, CPU can dynamically adjust in response to overflows for future frames)
+
+macOS allocates these in the kernel. Do we want to do it in the kernel or userspace? Userspace should probably be in control of sizing at least? Could let the kernel decide, or have userspace donate pages to the buffer manager. Kernel needs to handle the heap manager structure at least.
+
+#### Stamp objects & event management
+
+There are 128 event indices. A render needs 4 stamp objects, 2 each for TA/3D. Current theory is one stamp indicates completion of the work, the other indicates the completion event was delivered to the CPU (work was reaped?)
+
+#### TA work
+
+The TA work usually looks like this:
+
+##### Initialize Heap Manager
+
+Needed the first time or when the heap size changes. Tells the GPU that the CPU re-initialized the management structure.
+
+There is an unknown context-related ID involved. This might be a heap manager ID? The (new) TA stamp value is also passed.
+
+##### Execute TA
+
+Note: this is all summarized and glosses over tons of unknown/fixed/magic numbers
+
+* UAT context ID for this job
+* Event management structure pointer
+* Heap manager structure pointer
+* Pointer to some kind of related buffer descriptor (?)
+* Pointer to unknown buffer (empty)
+* Timestamp 1 ptr
+* Timestamp 2 ptr
+* Timestamp 3 ptr
+* Unknown buffer 2 (empty)
+* Embedded structures:
+    * Tiler parameters (tile counts/etc)
+    * TA work struct 2
+    * TVB tilemap ptr
+    * TVB list ptr
+    * Three small buffers passed from userspace (alyssa calls these "deflake")
+    * Command encoder ptr (i.e. actual gfx pipeline to run, from userspace)
+    * Pipeline window base (4GiB window into VAs used for 32-bit shader pointers)
+    * TA work struct 3
+    * One of the deflake ptrs
+    * Encoder ID (unique ID, GPU likely does not care)
+    * "Unknown buffer" (the one with incrementing numbers, from userspace)
+    * Pointer to TA barrier 1 and 2
+    * Stamp value to write on completion
+    * Some UUID
+* Micro sequence pointers
+* Completion stamp value again
+* Event number assigned to 3D (for TA/3D coordination on TVB overflows?)
+* TVB tile array again & size
+
+#### TA Micro Sequence
+
+The micro sequence is pointed to by the TA work and has these commands:
+
+##### Start TA
+
+* Tiling params ptr
+* TA work struct 2 ptr
+* Heap manager ptr
+* Buffer descriptor thing pointer
+* Some pointer into an array in the shared GPU initdata (?)
+* Pointer back to the work queue control structure involved
+* UAT context ID
+* That other context-related ID (heap mgr id?)
+* TA work struct 3 ptr
+* Pointer to one of the unknown buffers in Execute TA
+* UUID
+
+##### Timestamp
+
+* Flag=1
+* Points to three timestamp pointers in Execute TA: #1, #2, #2
+* UUID
+
+##### Wait For Idle
+* Args: 1, 0, 0
+
+##### Timestamp
+
+* Flag=0
+* Points to three timestamp pointers in Execute TA: #1, #2, #3 (note difference)
+* UUID
+
+##### Finish TA
+* Pointer to that buffer thing
+* Pointer to heap manager
+* Same initdata pointer as in Start TA
+* Pointer back to work queue
+* UAT context ID
+* Pointer to TA Struct 3
+* UUID
+* Pointer to TA stamp 2
+* Stamp value to write
+* Offset back to Start TA micro command (presumably to restart for partial renders?)
+
+#### 3D work
+
+##### Barrier (Wait for Stamp)
+
+This blocks 3D until TA is done. Unclear what black magic makes partial renders work.
+
+* Pointer to TA stamp #2
+* Value to wait for
+* Value to wait for again (? range?)
+* TA event index (presumably this signals the actual poll)
+* UUID
+
+##### Execute 3D
+
+* UAT Context ID
+* Event management structure pointer
+* Tiler heap manager pointer
+* Pointer to that buffer descriptor thing
+* Unknown empty buffer
+* TVB tile array pointer
+* More unknown empty buffers
+* Timestamp 1 ptr
+* Timestamp 2 ptr
+* Timestamp 3 ptr
+* Embedded structures:
+    * 3D work struct 1
+    * Some floats?
+    * Depth clear value
+    * Stencil clear value
+    * Depth bias array ptr
+    * Scissor array ptr
+
+(unfinished)
+
+## phire's M1x GPU infodump
+
+(Moved here from `phire-gpu-infodump.md`)
+
+All my work was done on my T6000 14" M1 Max with MacOS 12.2
+
+So far, this is mostly an adventure to find how work is submitted to the GPU.
+
+### UAT iommu (aka Unified Address Translator)
+
+There is a reasonably complete implementation of UAT in m1n1/hw/uat.py
+
+It is a 4 level pagetable:
+
+ * L0: 2 entries
+ * L1: 8 entries
+ * L2: 2048 entries
+ * L3: 2048 entries
+
+Pages are fixed-sized at 16KB
+
+The (slightly weird) layout allows for shared VM regions (above `0xf80_00000000`) to be in L0[1] and
+all per-context allocations to be in L0[0], making for easy constriction of L0 tables for new contexts
+
+I have not found a TTBR register, or any registers. It seems gfx-asc is in full control of this iommu.
+It does set up it's own pagetables for the private IO region
+
+This has security implications, gfx-asc has access to every single physical page, and some (if not all)
+MMIO registers. Panic messages from the MacOS kernel suggest there might be a "microPPL" running on
+the gfx-asc coprocessor, similar to the PPL in MacOS, and that's hopefully the only part that can
+modify page tables.
+
+The MacOS kernel has a useful kernel option, `iouat_debug=1` that logs out all allocations and
+de-allocations in this address space.
+
+See m1n1.hw.PTE for details on the PTE format
+
+### GPU Virtual Address Space
+
+MacOS (at least on my machine) uses GPU VAs in the following ranges:
+
+`0x015_00000000`: Most userspace allocations
+`0x011_00000000`: Some additional userspace allocations
+`0x06f_ffff8000`: No idea. Only a single page
+`0xf80_00000000`: ASC's private VM region, that it allocates itself. Mostly contains the ASC firmware
+This region lines up with `/arm-io/sgx/rtkit-private-vm-region-base`
+
+`0xf80_10000000`: IO region mapped by ASC firmware. Only contains the ASC mailbox registers.
+`0xfa0_00000000`: Region where macos kernel allocates things
+`0xfa0_10000000`: IO region mapped by MacOS.
+Points to ASC regions, PMRG registers, MCC registers (and more?)
+
+Pointers are sometimes sign extended, so you will sometimes see pointers in the range
+`0xffffff80_00000000` or `0xffffffa0_00000000`, but there are only actually
+40 bits of address space. Logs from the kernel usually report 44 bits, hence `0xfa_00000000` address
+
+UAT is in control of this address space.
+
+### gfx-asc
+
+The ASC interface seems like it would be natural interface for submitting work.
+
+However there is shocking little traffic on this interface, especially when
+compared to what I've seen of DCP.
+
+#### Endpoints
+
+ 0x0: Standard Management, I didn't see anything weird here.
+ 0x1: Standard Crashlog endpoint
+0x20: I called this Pong. Receives regular "pongs"
+0x21: I called this Kick.
+
+##### Crashlog Endpoint
+
+The entire traffic is:
+
+    RX 0x0012000000000000
+    TX 0x00104fa00c388000
+
+And happens right around initialization
+
+0xfa00c388000 is a GPU VA, and points at a single page allocation. the gfx firmware fills this with
+a repeating pattern during initialization (16KB of repeating 0xef byte), and then never
+touches it again.
+
+##### Pong Endpoint
+
+*Crashlogs call this endpoint "User01"*
+
+I probably misnamed this, the number of Pong messages don't line up with kicks. Might be more of
+a heartbeat, or might be the gfx firmware telling the cpu that it touched the pagetables.
+
+There is also some more initialization that happens on this endpoint after the Init endpoint.
+
+Messages:
+`RX 0x0042000000000000`: The pong. Never sets the lower bits to anything other than zero.
+`TX 0x00810fa0000b0000`: Initialization, sent once
+
+If you send a null pointer as the Initialization data, you get the following crash over Crashlog:
+
+    GFX PANIC - Unable to grab init data from host - agx_background(2)
+
+The painclog shows the following active tasks:
+
+ * rtk_ep_work
+ * power
+ * agx_background
+
+And the panic happens in agx_background. *Does this mean this endpoint belongs to agx_background?*
+
+Once the initialization data has been supplied, I didn't managed to crash this endpoint by sending
+it messages
+
+###### Pong Initialization
+
+ This also contains a GPU VA, pointing at a data structure that is prefilled by the cpu:
+
+    >>> chexdump32(gfx.uat.ioread(0, 0xfa0000b0000, 0x4000))
+    00000000  000b8000 ffffffa0 00000000 00000000 0c338000 ffffffa0 00020000 ffffffa0
+    00000020  000c0000 ffffffa0 030e4000 240e0e08 40000008 00000001 00000000 ffffc000
+    00000040  000003ff 00000000 00000070 190e0e08 40000800 00000001 00000000 ffffc000
+    00000060  000003ff fe000000 0000000f 0e0e0e08 40000800 00000001 00000000 ffffc000
+    00000080  000003ff 01ffc000 00000000 00000000 00000000 00000000 00000000 00000000
+    000000a0  00000001 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+    000000c0  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+
+I called this ControlStruct in my m1n1/trace/agx.py code.
+
+After initialization, the CPU never touches this.
+
+unkptr_18 appears to be a heap or stack used by the asc-firmware?
+
+##### Kick
+
+*Crashlogs call this endpoint "User02"*
+
+**Messages:**
+
+`0x83000000000000`: Submit TA channel
+`0x83000000000001`: Submit 3D channel
+`0x83000000000002`: Submit CL channel
+`0x83000000000010`: Kick Firmware
+`0x83000000000011`: Device Control
+
+These Kicks might be triggering work submission, but with only 5 bits of entropy, the actual
+information must be somewhere in shared memory. But at this point I have not found shared memory that
+is altered between kicks. It's also possible I mislabeled this, and the kicks are actually TLB invalidation
+
+Sending `0x0083000000000000` messages with out-of-range kicks doesn't cause a crash
+message types 0x84 and 0x85
+
+#### Channels
+
+##### Channel 0
+
+Used by `0x83000000000000`: Submit TA channel
+
+00000000 0c000000 ffffffa0 00000002 00000000 00000001
+00000000 0c3a8000 ffffffa0 00000002 00000002 00000001
+00000000 0c000000 ffffffa0 00000003 00000000 00000000
+00000000 0c3a8000 ffffffa0 00000003 00000002 00000000
+00000000 0c3a8000 ffffffa0 00000004 00000002 00000000
+00000000 0c3a8000 ffffffa0 00000005 00000002 00000000
+
+##### Channel 1
+
+Used by `0x83000000000001`: Submit 3D channel
+
+00000001 0c002cc0 ffffffa0 00000002 00000001 00000001
+00000001 0c3aacc0 ffffffa0 00000002 00000003 00000001
+00000001 0c002cc0 ffffffa0 00000004 00000001 00000000
+00000001 0c3aacc0 ffffffa0 00000004 00000003 00000000
+00000001 0c3aacc0 ffffffa0 00000006 00000003 00000000
+00000001 0c3aacc0 ffffffa0 00000008 00000003 00000000
+00000001 0c002cc0 ffffffa0 00000006 00000001 00000000
+00000001 0c3aacc0 ffffffa0 0000000a 00000003 00000000
+
+##### Channel 12
+
+Used by Device Control - `0x83000000000011`
+
+The kernel puts a message in channel 12 before even initializing gfx-asc.
+
+Message Type 0x19
+
+then
+
+Message Type 0x23
+
+Message 0x17:
+
+    Seen when launching my metal test
+
+##### Channel 13
+
+From GPU firmware?
+
+Transfers are actually 0x38 bytes long, instead of the regular 0x30
+
+    # chan[13]->ptrB (0xffffffa000031f00..0xffffffa0000350af)
+    ffffffa000031f00 00000001 00000001 00000000 00000000 00000000 4b430000 534b5452 4b434154 | ......................CKRTKSTACK
+    ffffffa000031f20 534b5452 4b434154 534b5452 4b434154 534b5452 4b434154 00000001 00000002 | RTKSTACKRTKSTACKRTKSTACK........
+    ffffffa000031f40 00000000 00000000 00000000 ffff0000 00000080 00000000 000040e8 00000000 | .........................@......
+    ffffffa000031f60 00001180 00021300 000040e0 00000000 00000000 00000000 00000000 00000000 | .........@......................
+
+##### Channel 14
+
+A reply to channel 12?
+
+Message Type 0x4
+
+##### Channel 16
+
+The timestamp channel.
+
+This might show the timestamps of every function or mode the gpu firmware (or gpu itself) was in
+
+Type 0xc - Nothing has happened
+
+#### Tasks
+
+According to crashlogs, gfx-asc is running the following tasks:
+
+ * rtk_ep_work
+ * power
+ * agx_background
+ * agx_recovery
+ * agx_interrupt
+ * agx_power
+ * agx_sample
+
+### /arm-io/sgx's various shared memory ranges
+
+Talking about shared memory, these are the obvious ones. Allocated by iboot and listed in ADT
+
+**gpu-region-base:**
+
+Single page containing the L0 tables for UAT. Controlled by CPU.
+
+The L0 for a given context can be found at `gpu-region-base + context * 0x10`
+
+**gfx-shared-region-base:**
+
+Contains all the private pagetables that gfx-asc allocates itself during initialization.
+
+Mostly controlled by gfx-asc, though the cpu controls the PPE `L0[1][2]` and points it to an L2 table
+in it's own memory.
+
+There seems to be a convention that the `L0[1]` PTE will point to the start of this region.
+
+**gfx-handoff-base:**
+
+`0x10ffffb4000` : u64 - microPPL magic value of `0x4b1d000000000002`
+`0x10ffffb4008` : u64 - microPPL magic value of `0x4b1d000000000002`
+
+Corrupting this value results in the following panic:
+
+    panic(cpu 4 caller 0xfffffe0013c5d848): UAT PPL 0xfffffdf030af4160 (IOUAT):
+    Invalid microPPL magic value found in the handoff region.
+    Expected: 0x4b1d000000000002, Actual: 0x0
+
+`0x10ffffb4018` : u32 - Commonly read as u8 - initialized to 0xffffffff
+`0x10ffffb4038` : u32 - Flush state (commonly set to 0 or 2)
+
+The CPU has a pattern of setting this to 2, changing some of the following values, and then
+setting it back to 0. I suspect this might be a mutex?
+
+Changing this to 2 when the cpu doesn't expect it will cause it to panic with:
+
+    panic(cpu 0 caller 0xfffffe0013b6d8c4): UAT PPL 0xfffffdf0429d0160 (IOUAT):
+        Attempted to call prepareFWUnmap() before completing previous cache flush.
+        flush_state: 2 | start_addr: 0x150e540000 | size: 0x730000 | context_id: 1
+
+`0x10ffffb4040` : u64 - CPU sometimes writes GPU VAs here
+`0x10ffffb4048` : u64 - Size? set to nice round numbers like 0x28000 and 0x8000
+`0x10ffffb4050` : u64 - CPU sometimes writes GPU VAs here
+`0x10ffffb4058` : u64 - another size
+
+`0x10ffffb4098` : u64 - Treated the same way as 4038, but when touching 40a0
+`0x10ffffb40a0` : u64 - CPU sometimes writes GPU VAs here, I've only seen this when running a metal app
+`0x10ffffb40a8` : u64 - size?
+
+`0x10ffffb4620` : u32 - ?
+`0x10ffffb4638` : u8 - Always checked before 0x4038 is changed.
+
+The CPU writes interesting GPU VA pointers to this range. I spent a long time thinking this must be
+how work is submitted to the GPU. But it doesn't seem to be related to the Kicks or Pongs. Sometimes
+the kernel will overwrite pointers multiple times with zero Kicks or Pongs in-between.
+Other times it will do hundreds of kicks without ever changing anything in this region.
+
+My current theory is that this region is exclusive used to track the status of page table updates,
+and is accessible to both MacOS and gfx-asc so they can syncronise access for pagetable updates
+
+The following panic message `GFX PANIC - Host-mapped FW allocations are disabled, but FW only supports enabled`
+(seen when setting byte 0xa0 of initdata to 0) suggests that this "firmware control of pagetable"
+functionally isn't actually enabled in this version of the firmware.
+With any luck We might be able to get away with not writing anything to this handoff region at all.
+
+### sgx registers
+
+the CPU never writes to these registers, only reads.
+
+These registers are read once, during initialization:
+
+    0x4000 : u32 - version number? 0x4042000
+    0x4010 : u32 - version number? 0x30808
+    0x4014 : u32 - version number? 0x40404
+    0x4018 : u32 - unknown 0x1320200
+    0x401c : u32 - 0x204311
+    0x4008 : u32 - 0x40a06
+    0x1500 : u32 - 0xffffffff
+    0x1514 : u32 - 0x0
+    0x8024 : u32 = 0x43ffffe - (this matches sgx/ttbat-phys-addr-base from the ADT)
+
+These status registers are continually checked by *something* on the CPU
+
+    0x11008 : u32 - Always counts up whenever work is done
+    0x1100c : u32 - Usually 0
+    0x11010 : u32 - Another work counter? counts up slower
+    0x11014 : u32 - Usually 0
+
+There doesn't seem to be a good relationship of when these status registers are read, relative to
+the ASC Pong and Kicks.
+
+# Asahi Linux (Apple Silicon): Apple Interrupt Controller (AIC)
+
+AIC is the Apple Interrupt Controller. These are some scattered RE notes.
+
+Apple likes to use a particular SET/CLR register pair style:
+
+* SET: reads current state, writes set bits set to 1
+* CLR: reads current state, writes clear bits set to 1
+
+### Registers
+
+```
+0000~ global stuff
+  0004: NR_IRQ?
+  0010: GLOBAL_CFG? (impl bits: f8fffff1)
+2000~ interrupt acks, IPIs, etc
+
+3000~ IRQ_TGT (1 per reg, CPU bitfield each reg)
+4000~ SW_GEN_SET (bitfields)
+4080~ SW_GEN_CLR (bitfields)
+4100~ IRQ_MASK_SET (bitfields)
+4180~ IRQ_MASK_CLR
+4200~ HW_IRQ_MON (current interrupt line state?)
+
+8020 Low 32 bits of MSR CNTPCT_EL0 (system timer)
+8028 High 32 bits of MSR CNTPCT_EL0 (system timer)
+
+Mirror accessing per-core state for the current CPU core:
+2004 IRQ_REASON
+2008 IPI_SEND - Send an IPI, bits 0..<31 send an other IPI to a CPU, bit 31 sends a "self" IPI to this CPU
+200c IPI_ACK  - Acks an IPI, bit 0 acks an "other" IPI, and bit 31 acks a "self" IPI
+2024 IPI_MASK_SET - Mask bits for IPIs correspond to the same type and position of the bits for IPI_ACK
+2028 IPI_MASK_CLR
+
+TODO Document direct access to per-core state offsets
+```
+
+### Usage
+
+IPI flow:
+
+* Write bit to IPI_SEND
+* ARM IRQ asserted
+* Read IRQ_REASON
+    * IPI is masked in IPI_MASK
+    * ARM irq is desasserted
+* Write bit to IPI_ACK
+* Write bit to IPI_MASK_CLR
+    * IPI is unmasked
+    * if IPI_ACK was not cleared, ARM irq would reassert here
+
+HW irq flow:
+
+* Set target bitfield in IRQ_TGT
+* Write bit to IRQ_MASK_CLR
+* (later) HW IRQ asserted
+* Read IRQ_REASON
+    * IRQ_MASK is automatically set
+    * ARM irq is desasserted
+* (clear the IRQ in the specific hardware)
+* Write bit to IRQ_MASK_CLR
+    * IRQ is unmasked
+    * if hardware line was not cleared, ARM irq would reassert here
+
+There are 11 targets? CPUs 0-7 and some auxiliary ones?
+
+Bits set in SW_GEN are ORed with the hardware IRQ lines
+
+### Timer
+
+The system timer is the standard ARM64 MSR stuff, and bypasses AIC. It is wired straight to FIQ.
+
+# Asahi Linux (Apple Silicon): Always-On Processor (AOP)
+
+## AOP
+
+AOP is the "Always-On Processor", which alludes more to the kind of functionality it implements (e.g. the 'Hey Siri' voice trigger) than it alludes to the fact that it should be always on (it's not).
+
+# Asahi Linux (Apple Silicon): Apple PCIe controller
+
+The PCIe host bridge includes at least some Synopsys DesignWare derived logic.  The release version encoded at offset 0x8f8/0x8fc in PCIE config space indicates version 530*-ea15 (5.30a-ea15).
+
+### ADT bindings
+
+|      Property     |      Value       |      Meaning      |
+|-------------------|------------------|-------------------|
+| compatible        | apcie,t8103      | compatible string |
+| #address-cells    | 3                | normal PCI DT: `<BAR type><addr>len>` |
+| #size-cells       | 2                | normal PCI DT     |
+| interrupt-parent  | -                | phandle of AIC    |
+| interrupts        | (0x2b7, 0x2ba, 0x2bd) | Administrative interrupts. Maybe AER? |
+| msi-parent-controller | -            | phandle of AIC    |
+| #msi-vectors      | 32               | number of IRQs in AIC for MSI |
+| msi-address       | 0xfffff000       | program this into the MSI-X address BAR |
+| msi-vector-offset | 0x2c0            | (this + msi_id) go to the MSI-X value field in the MSI-X device BAR |
+| #ports            | 3                | number of DART bindings |
+| apcie-common-tunables | 0x2c, 0x4, 0xff, 0x0, 0x1, 0x0, 0x54, 0x4, 0xffffffff, 0x0, 0x140, 0x0 | ?
+| apcie-axi2af-tunables | todo | ? |
+| apcie-phy-tunables | todo | ? |
+| apcie-phy-ip-pll-tunables | todo | ? |
+| apcie-phy-ip-auspma-tunables | todo | ? |
+
+#### reg
+
+|   Address   | Length      | Meaning                    |
+|-------------|-------------|----------------------------|
+| 0x690000000 | 0x10000000  | ECAM space
+| 0x680000000 | 0x40000     | Ctrl
+| 0x680080000 | 0x90000     | Phy config
+| 0x6800c0000 | 0x20000     | ?
+| 0x68c000000 | 0x4000      | ?
+| 0x3d2bc000  | 0x1000      | ?
+| 0x681000000 | 0x8000      | port0 link / control registers
+| 0x681010000 | 0x1000      | port0
+| 0x680084000 | 0x4000      | port0 phy
+| 0x6800c8000 | 0x16610     | port0
+| 0x682000000 | 0x8000      | port1 link / control registers
+| 0x682010000 | 0x1000      | port1
+| 0x680088000 | 0x4000      | port1 phy
+| 0x6800d0000 | 0x6000      | port1
+| 0x683000000 | 0x8000      | port2 link / control registers
+| 0x683010000 | 0x1000      | port2
+| 0x68008c000 | 0x4000      | port2 phy
+| 0x6800d8000 | 0x6000      | port2
+
+### Known register meanings
+
+|    Space    |    Offset    |      name      | Meaning / Values       |
+|-------------|--------------|----------------|------------------------|
+| Ctrl        | 0x28         | Refclk         | 1 << 4 is good
+| Ctrl        | 0x50         | ?              | Write 1 to enable PCIe
+| Ctrl        | 0x58         | ?              | Reads 1 after 0x50 write
+| Phy config  | 0x0          | ?              | Writing bits 0x1 and 0x2 toggle 0x4 and 0x8 respectively
+| portX link  | 0x100        | pcielint
+| portX link  | 0x208        | linksts        | Bit 0x1 means link is enabled. Requires write to 0x804
+| portX link  | 0x210        | linkcdmsts
+| portX link  | 0x800        | ?              | Read in initializeRootComplex()
+| portX link  | 0x804        | ?              | Read in enablePortHardware()
+| portX phy   | 0x0          | PhyGlueLaneReg / RefClockBuffer | Writing bits 0x1 and 0x2 toggle bits 0x4 and 0x2 respectively
+
+### Tunables
+
+The following set of tunables operate on config space of the per-port PCIe bridge devices.
+
+#### pcie-rc-tunables
+On the 2020 M1 mini, this set of register writes modifies some bits on standardized capability structures as well as some other registers.
+
+| register | capability | effect |
+|----------|------------|--------|
+| 0x194    | L1 PM Substates | clear Port Common_Mode_Restore_Time |
+|          |                 | clear Port T_POWER_ON Scale |
+|          |                 | clear Port T_POWER_ON Value |
+| 0x2a4    | Data Link Feature | clear Data Link Feature Exchange Enable |
+| 0xb80    |             | not part of an (extended) capability structure |
+| 0xb84    |             | not part of an (extended) capability structure |
+| 0x78     | PCI Express | clear Max_Read_Request_Size |
+
+#### pcie-rc-gen3-shadow-tunables
+| register | capability | effect |
+|----------|------------|--------|
+| 0x154    | Secondary PCI Express | set Downstream Port 8.0 GT/s Transmitter Preset |
+|          |                       | set Upstream Port 8.0 GT/s Transmitter Preset |
+| 0x890    |            | not part of an (extended) capability structure |
+|          |            | appears to be the Synopsys Designware PCIe GEN3_RELATED register |
+| 0x8a8    |            | not part of an (extended) capability structure |
+|          |            | appears to be the Synopsys Designware PCIe GEN3_EQ_CONTROL register |
+
+#### pcie-rc-gen4-shadow-tunables
+| register | capability | effect |
+|----------|------------|--------|
+| 0x178    | Physical Layer 16.0 GT/s | set Downstream Port 16.0 GT/s Transmitter Preset |
+|          |                          | set Upstream Port 16.0 GT/s Transmitter Preset |
+| 0x890    |            | not part of an (extended) capability structure |
+|          |            | (see above) |
+| 0x8a8    |            | not part of an (extended) capability structure |
+|          |            | (see above) |
+
+So the changes to documented registers seem to disable some (buggy?) features as well do some lane equalization tuning. Maybe Apple hopes to re-enable this in a future respin of the silicon without having to specify specific silicon revs in their xnu driver?
+
+### DT bindings
+
+Device tree bindings have been accepted upstream.
+
+Some open questions remain:
+* How do we enable the WiFi/BT PCIe device?  This device needs to be explicitly enabled through the SMC before it shows up as a PCIe device.  It has been suggested that this is how Apple implements "Airplane Mode" and there is a separate "amfm" node in the ADT for this.  So maybe it makes sense to have some sort of rfkill device/node that takes care of this.  Hopefully this means the APCIe device gets an interrupt when it is turned on such that we can (re)train the PCIe link.
+
+This proposed binding has been successfully implemented/tested in u-boot and OpenBSD.  However, we still need clock, pinctrl/gpio and DART bindings to make this all work.
+
+# Asahi Linux (Apple Silicon): ASC
+
+### ASC registers
+
+```
+0x40 - some flags/ctrl
+
+0x44 - CPU_CTRL
+    4 - CPU_START
+
+0x48 - CPU_STATUS
+    5 - MBOXES_TO_AP_EMPTY
+    4 - ?
+    3 - FIQ_NOT_PENDING
+    2 - IRQ_NOT_PENDING
+    1 - CPU_STOPPED
+    0 - CPU_IDLE
+
+0x400
+    10 - set when the CPU is started (probably by firmware)
+
+0x80c - IRQ_CONFIG
+    0 - IRQ_CONTROLLER_ENABLE
+
+0x818 - IRQ_EVENT_IRQ?
+0x820 - IRQ_EVENT_FIQ?
+
+0xa00.. - IRQ_MASK_SET
+0xa80.. - IRQ_MASK_CLEAR
+0xb00.. - IRQ_MASK2_SET?
+0xb80.. - IRQ_MASK2_CLEAR?
+
+0x1000 - CFG?
+    1 - IPIs to IRQ, not FIQ?
+0x1010 - A_SET
+0x1014 - B_SET
+0x1018 - A_CLR
+    2 - triggers FIQ IPI?
+    1 - triggers IRQ IPI?
+0x101c - B_CLR
+
+0x1030 - C_SET
+0x1034 - D_SET
+0x1038 - C_CLR
+0x103c - D_CLR
+
+0x8000 - mirror of CPU_STATUS?
+
+0x4000~ and 0x8000~ are mailbox stuff
+```
+
+### Mailboxes
+
+Communication between the M1's main CPU cores and the ASCs/IOPs (I/O processors) uses hardware mailboxes to send 128-bit notifications back and forth between the processors, in addition to larger messages sent using shared memory. The usual protocol is that one of the processors writes to shared memory, then sends a mailbox notification to the other processor which triggers an interrupt which causes the other processor to look at the modified memory and interpret a larger message.
+
+While protocols differ between processors, a common element appears to be that the low-order 8 bits of the second 64-bit half of the message encode the endpoint at the IOP side of the message. The first 64 bits appear to be passed through by the mailbox without further changes and very different encodings are used for them.
+
+The hardware side of the mailbox is located at offset +0x8000 in MMIO space, and uses four interrupts numbered consecutively at the AIC, two of which are useful to us.
+
+Data is sent from the main CPU to the IOP when two 64-bit writes target offsets +0x8800 and +0x8808. Once the IOP reads the data and removes it from the queue, the interrupt with the lowest number at the AIC will trigger until it is disabled or further data is written.
+
+Data from the IOP is read by the main CPU, and removed from the queue, by performing 64-bit MMIO reads at offsets +0x8830 and +0x8838. While data is available, the interrupt with the highest number at the AIC will trigger.
+
+A 32-bit status register at +0x8110 indicates whether the CPU-to-IOP queue is empty (bit 17) or not empty (bit 16). Symmetrically, the status register at +0x8114 indicates whether the IOP-to-CPU queue is empty (bit 17) or not empty (bit 16).
+
+It is possible for several messages to be queued in the same direction at the same time, and this is used by IOPs which send more than one notification to the CPU without waiting for an ack.
+
+# Asahi Linux (Apple Silicon): Clocks
+
+There are (at least) two different kinds of clocks defined in the ADT:
+
+* `clock-gates` or `power-gates` which index into the `devices` array of the `pmgr` ADT node
+* `clock-ids` which represent clocks with a frequency and index into the `clock-frequencies` array of the `arm-io` node
+
+### clock-gates / power-gates
+
+Gated clocks are used to remove the clock signal to certain peripherals when they are not used. The ids for a specific ADT node usually need to be turned on before the MMIO region of that device can be accessed.
+
+There is probably also some topology involved in these clocks since e.g. `SIO`, `UART_P` and `UART0` seem to be required to access the UART MMIO region even though the UART node only requests `UART0`.
+
+### clock-ids
+
+These clocks are likely preconfigured by iBoot and never touched by XNU itself. Their frequencies are passed as nodes in the ADT. Low indexes (<0x100, but probably only 6 or so) are clocks given in the `cpu0` node (e.g. `bus-frequency`) and for now all seem to be set to 24 MHz.
+Indexes above 0x100 map to the `clock-frequencies` array of the `arm-io` node. These are usually used as reference clocks for e.g. the UART or the I2C bus.
+
+There is also the `clock-frequencies-regs` property but it's unknown how exactly the registers in there map to the above mentioned clocks. That property also seems to be completely unused by XNU.
+
+# Asahi Linux (Apple Silicon): Display Controllers
+
+M series of chips have two kinds of display controllers, `dcp` and `dcpext`. Both kinds support
+
+- DP 1.4 (4 lanes) with DSC. No MST!
+- HDMI via dp2hdmi converter. See below for routing restrictions.
+- USB-C ports: DP altmode, or USB4 tunneling with 2 controllers max per port. See below for routing restrictions.
+
+Controller-specific information:
+
+| Type | Mode limits |
+| - | - |
+| `dcp` | 5K, 60Hz, 10bpp (Apple-provided information, not tested) |
+| `dcpext` | 6K, 60Hz, 10bpp (Apple-provided information, not tested) |
+
+M1 routing restrictions:
+
+| Controller | Internal display | HDMI | USB-C |
+| - | - | - | - |
+| `dcp` | + | + | |
+| `dcpext` | | | + |
+
+M2 and later routing restrictions:
+
+| Controller | Internal display | HDMI | USB-C |
+| - | - | - | - |
+| `dcp` | + | + | + |
+| `dcpext` |  | + | + |
+
+SoC-specific information:
+
+| SoC | Number of `dcp` | Number of `dcpext` | Notes |
+| - | - | - | - |
+| M1 | 1 | 1 | |
+| M1 Pro | 1 | 2 | |
+| M1 Max | 1 | 4 |
+| M1 Ultra | 1 | 8 | There are no Ultra devices with internal display. `dcp` is disabled on one of the dies, another `dcp` is routed to HDMI |
+| M2 | 1 | 1
+| M2 Pro | 1 | 2
+| M2 Max | 1 | 4
+| M2 Ultra | 0 | 8 | There are no Ultra devices with internal display. `dcp` on both dies are disabled |
+| M3 | 1 | 1 |
+| M3 Pro | 1 | 2 |
+| M3 Max | 1 | 4 |
+| M4 | ? | ? | TBD |
+| M4 Pro | ? | ? | TBD |
+| M4 Max | ? | ? | TBD |
+
+# Asahi Linux (Apple Silicon): GPIO Controller
+
+### DT binding
+
+The "gpio,t8101" nodes in the ADT represent a GPIO controller with pinmux facilities.
+Judging from the Corellium code base the pins can be switched between "gpio" functionality and "periph" functionality.
+There may be more options though sine there are unknown bits right next to the bit that controls switching between those two modes.
+Given that the controller implements pinmux functionality we need to model this hardware as a pinctrl node in the FDT.  This can be done entirely using generic pinctrl/pinmux/gpio binding properties:
+
+```
+#define APPLE_PINMUX(pin, func) ((pin) | ((func) << 16))
+
+                pinctrl: pinctrl@23c100000 {
+                        compatible = "apple,t8103-pinctrl";
+                        reg = <0x2 0x3c100000 0x0 0x100000>;
+                        clocks = <&gpio_clk>;
+
+                        gpio-controller;
+                        #gpio-cells = <2>;
+                        gpio-ranges = <&pinctrl 0 0 212>;
+
+                        pcie_pins: pcie-pins {
+                                pinmux = <APPLE_PINMUX(150, 1)>,
+                                         <APPLE_PINMUX(151, 1)>,
+                                         <APPLE_PINMUX(32, 1)>;
+                        };
+                };
+```
+Using `pinmux` has the benefit that we don't have to invent names for pins and functions and hardcode those in the driver.
+The purpose of pins is likely to vary between SoCs and between controllers on a single SoC.  There are four controllers on the M1 SoC!
+The example here uses a simple split of the 32-bit pinmux cell.
+The lower 16 bits encode the pin number whereas the upper 16 bits encode the pin function.
+It is unlikely we need the full 16 bits to encode the pin function so we repurpose some of those bits if we need to in the future.
+
+Some open questions:
+* Should the compatible string be "apple,t8101-gpio" given the name of the node in the ADT?  Or should we mention both?
+* The controllers seem to provide interrupt functionality as well.  The standard bindings allow for an `interrupt-controller` property so this this can be handled as well. There are (up to) 7 AIC interrupts per controllers each handling a group of GPIO pins.  It seems GPIO pins can be freely assigned to a group although the ADT contains properties that suggest that not all groups are functional on some of the controllers.
+
+The gpio controller provides interrupt functionality to devices which uses it as `interrupt-parent`. Those devices have 2 `#interrupt-cells`. The first cell specifies the GPIO pin. The meaning of the second pin is unknown. `audio-tas5770L-speaker`, `audio-codec-output`, `hpmBusManager` use 0x1, `wlan` 0x2 and `bluetooth` 0x2000002. The second cells' value does not seem to correspond to the pin's configuration register.
+
+device                 | pin | 2nd cell  | config by iboot (mac mini)
+---------------------- | --- | --------- | --------------------------
+hpmBusManager          | 106 | 0x1       | 0x76b80
+bluetooth              | 136 | 0x2000002 | 0x76a80
+audio-tas5770L-speaker | 182 | 0x1       | 0x76b81
+audio-codec-output     | 183 | 0x1       | 0x76b81
+wlan                   | 196 | 0x2       | 0x76ac0
+
+Observed Mac OS behavior for device `/arm-io/gpio` at address `0x23c100000`:
+1. read pin config (4 bytes) from offset `0x0000` to `0x34c` (212 pins)
+2. clear interrupts for all 7 groups? writing ones 7 x 4 bytes in seven groups to the offsets `0x800`, `0x840`, `0x880`, `0x8C0`, `0x900`, `0x940`, `0x980`
+
+# Asahi Linux (Apple Silicon): T8103 Memory Map
+
+## M1 (T8103) memory map
+
+(Incomplete)
+
+```
+0 00000000      unmapped (L2C faults)
+
+== Apple Core Cluster (E) ==
+
+2 10x10000 :    40000    cpu<x> coresight (size probably wrong in adt)
+2 10x40000 :    10000    cpu<x> uttdbg
+2 10x50000 :    10000    cpu<x> impl reg
+
+2 10e40000 :    10000    cpm impl reg
+2 10f00000 :    50000    ACC impl registers
+
+== Apple Core Cluster (P) ==
+
+2 11x10000 :    40000    cpu<x> coresight (size probably wrong in adt)
+2 11x40000 :    10000    cpu<x> uttdbg
+2 11x50000 :    10000    cpu<x> impl reg
+
+2 11e40000 :    10000    cpm impl reg
+2 11f00000 :    50000    ACC impl registers
+
+== I2C ==
+
+2 35010000 :     4000    I2C0 (Type C controllers)
+2 35014000 :     4000    I2C1 (Speaker amp)
+2 35018000 :     4000    I2C2 (Audio codec)
+
+== UARTs ==
+
+2 35200000 :     4000    UART0 (debug console)
+2 35204000 :     4000    UART1? (not in adt?)
+2 35208000 :     4000    UART2 (wlan debug)
+
+== AIC ==
+
+2 3b100000 :     c000    AIC
+
+== PMGR ==
+
+2 3b700000 :   100000    PMGR
+
+== GPIO ==
+
+2 3c100000 :   100000    GPIO
+
+== WDT ==
+
+2 3d2b0000 :     4000    WDT
+
+== DRAM ==
+
+8 00000000 :  (8/16G)    Main DRAM (beware of carveouts!)
+
+```
+
+### MMIO ranges that respond to probe reads (t8103)
+
+The list below was generated by attempting a read on the first 32-bit word of every page in range 0x2_2000_0000 to 0x3_0000_0000. Sometimes an associated power domain was found (which had to be enabled for the reads to go through).
+
+	224000000 - 22402c000 |                  |
+	224030000 - 224034000 |                  |
+	224048000 - 22404c000 |                  |
+	225000000 - 225004000 |                  | pmgr[47]
+	225004000 - 225008000 |                  | pmgr[48]
+	225008000 - 22500c000 |                  | pmgr[49]
+	225010000 - 225014000 |                  |
+	225020000 - 225024000 |                  |
+	226000000 - 226004000 |                  | pmgr[50]
+	226004000 - 226008000 |                  | pmgr[51]
+	226008000 - 22600c000 |                  | pmgr[52]
+	226010000 - 226014000 |                  |
+	226020000 - 226024000 |                  |
+	227000000 - 22700c000 |                  |
+	227010000 - 227014000 |                  |
+	227020000 - 227024000 |                  |
+	228180000 - 228184000 | DISPDFR_FE       |
+	228200000 - 228210000 | DISPDFR_FE       |
+	228300000 - 228308000 | DISPDFR_FE       |
+	228400000 - 228404000 | DISPDFR_BE       |
+	2284c0000 - 2284c4000 | DISPDFR_BE       |
+	228500000 - 228504000 | DISPDFR_BE       |
+	228540000 - 228544000 | DISPDFR_BE       |
+	228580000 - 228584000 | DISPDFR_BE       |
+	2285c0000 - 2285c4000 | DISPDFR_BE       |
+	228600000 - 228604000 | MIPI_DSI         |
+	228640000 - 228644000 | MIPI_DSI         |
+	228680000 - 228684000 | MIPI_DSI         |
+	2287c0000 - 2287c4000 | DISPDFR_BE       |
+	229000000 - 229004000 | DISPDFR_FE       | pmgr[44]
+	229008000 - 22900c000 | DISPDFR_FE       | pmgr[44]
+	22a000000 - 22a004000 | ISP_SYS          | pmgr[37]
+	22a008000 - 22a00c000 | ISP_SYS          | pmgr[37]
+	22c0c0000 - 22c0c4000 | ISP_SYS          |
+	22c0c8000 - 22c0cc000 | ISP_SYS          |
+	22c0d0000 - 22c0d4000 | ISP_SYS          |
+	22c0e0000 - 22c100000 | ISP_SYS          |
+	22c104000 - 22c108000 | ISP_SYS          |
+	22c110000 - 22c11c000 | ISP_SYS          |
+	22c500000 - 22c514000 | ISP_SYS          |
+	230000000 - 23001c000 |                  | disp0[0]
+	230040000 - 23004c000 |                  | disp0[0]
+	230050000 - 230074000 |                  | disp0[0]
+	230080000 - 230088000 |                  | disp0[0]
+	230094000 - 230098000 |                  | disp0[0]
+	2300a8000 - 2300b8000 |                  | disp0[0]
+	2300f0000 - 2300f4000 |                  | disp0[0]
+	2300fc000 - 230118000 |                  | disp0[0]
+	230170000 - 23019c000 |                  | disp0[0]
+	2301a0000 - 2301d4000 |                  | disp0[0]
+	230230000 - 23025c000 |                  | disp0[0]
+	23038c000 - 2303e8000 |                  | disp0[0]
+	230800000 - 23081c000 |                  |
+	230840000 - 23084c000 |                  |
+	230850000 - 230874000 |                  |
+	230880000 - 230888000 |                  |
+	230894000 - 230898000 |                  |
+	2308a8000 - 2308b8000 |                  |
+	2308f0000 - 2308f4000 |                  |
+	2308fc000 - 230918000 |                  |
+	230970000 - 23099c000 |                  |
+	2309a0000 - 2309d4000 |                  |
+	230a30000 - 230a5c000 |                  |
+	230b8c000 - 230be8000 |                  |
+	2310c0000 - 2310c4000 |                  |
+	231100000 - 231108000 |                  |
+	231180000 - 231184000 |                  |
+	2311bc000 - 23120c000 |                  |
+	231300000 - 231304000 |                  | dart-disp0[1]
+	231304000 - 231308000 |                  | dart-disp0[0]
+	23130c000 - 231310000 |                  | dart-dcp[0]
+	231310000 - 231318000 |                  |
+	231324000 - 23132c000 |                  |
+	231340000 - 231344000 |                  |
+	231344000 - 231348000 |                  | disp0[2]
+	231800000 - 231850000 |                  | disp0[3]
+	231850000 - 231854000 |                  | dcp[1] disp0[3]
+	231854000 - 231a00000 |                  | disp0[3]
+	231c00000 - 231c6c000 |                  | dcp[0] disp0[3]
+	232000000 - 232004000 |                  | pmgr[38]
+	232008000 - 23200c000 |                  | pmgr[38]
+	234000000 - 234004000 |                  | pmgr[45]
+	234008000 - 23400c000 |                  | pmgr[45]
+	235000000 - 235004000 |                  |
+	235004000 - 235008000 |                  | dart-sio[0]
+	235008000 - 23500c000 |                  |
+	23500c000 - 235010000 | AES              | aes[0]
+	235010000 - 235014000 | I2C0             | i2c0[0]
+	235014000 - 235018000 | I2C1             | i2c1[0]
+	235018000 - 23501c000 | I2C2             | i2c2[0]
+	23501c000 - 235020000 | I2C3             |
+	235020000 - 235024000 | I2C4             |
+	235030000 - 235034000 |                  |
+	235040000 - 235044000 | FPWM0            | pwm[0]
+	235044000 - 235048000 | FPWM1            |
+	235048000 - 23504c000 | FPWM2            |
+	235050000 - 235054000 | AES              |
+	235100000 - 235104000 | SPI0             |
+	235104000 - 235108000 | SPI1             | spi1[0]
+	235108000 - 23510c000 | SPI2             |
+	23510c000 - 235110000 | SPI3             |
+	235110000 - 235114000 | SPI4             |
+	235114000 - 235200000 | SPI_P            |
+	235200000 - 235204000 |                  | uart0[0]
+	235204000 - 235208000 | UART1            |
+	235208000 - 23520c000 | UART2            | uart2[0]
+	23520c000 - 235210000 | UART3            |
+	235210000 - 235214000 | UART4            |
+	235214000 - 235218000 | UART5            |
+	235218000 - 23521c000 | UART6            |
+	23521c000 - 235220000 | UART7            |
+	235220000 - 235224000 | UART8            |
+	235224000 - 235300000 |                  |
+	236000000 - 236050000 |                  |
+	236050000 - 236054000 |                  | sio[1]
+	236054000 - 236200000 |                  |
+	236400000 - 23646c000 |                  | sio[0]
+	238200000 - 238234000 | SIO_ADMA         | admac-sio[0]
+	238234000 - 238300000 | SIO_ADMA         |
+	238300000 - 238304000 | AUDIO_P          | mca-switch[1] mca0[1]
+	238304000 - 238308000 | AUDIO_P          | mca-switch[1] mca0[2]
+	238308000 - 23830c000 | AUDIO_P          | mca-switch[1] mca1[1]
+	23830c000 - 238310000 | AUDIO_P          | mca-switch[1] mca1[2]
+	238310000 - 238318000 | AUDIO_P          | mca-switch[1]
+	238318000 - 23831c000 | AUDIO_P          | mca-switch[1] mca3[1]
+	23831c000 - 238320000 | AUDIO_P          | mca-switch[1] mca3[2]
+	238320000 - 238330000 | AUDIO_P          | mca-switch[1]
+	238330000 - 238334000 | DPA0             |
+	238334000 - 238338000 | DPA1             |
+	238338000 - 238400000 | AUDIO_P          |
+	238400000 - 238404000 | AUDIO_P          | mca0[0] mca-switch[0]
+	238404000 - 238408000 | AUDIO_P          | mca-switch[0] mca1[0]
+	238408000 - 23840c000 | AUDIO_P          | mca-switch[0]
+	23840c000 - 238410000 | AUDIO_P          | mca-switch[0] mca3[0]
+	238410000 - 238418000 | AUDIO_P          | mca-switch[0]
+	238500000 - 238504000 | AUDIO_P          | mca-switch[3]
+	238504000 - 238600000 | AUDIO_P          |
+	23b000000 - 23b02c000 |                  | pmgr[2] error-handler[15]
+	23b038000 - 23b0400d4 |                  | pmgr[2] error-handler[15]
+	23b044000 - 23b058000 |                  | pmgr[2] error-handler[15] nco[0]
+	23b058000 - 23b064000 |                  | pmgr[2] error-handler[15]
+	23b06c000 - 23b070000 |                  | pmgr[2] error-handler[15]
+	23b070000 - 23b078000 |                  |
+	23b100000 - 23b108000 |                  | aic[0]
+	23b108000 - 23b109000 |                  | aic[1] aic-timebase[0] aic[0]
+	23b110000 - 23b11c000 |                  |
+	23b200000 - 23b204000 |                  | dwi[0]
+	23b204000 - 23b208000 |                  | pmgr[31]
+	23b218000 - 23b220000 |                  |
+	23b230000 - 23b234000 | PMS_FPWM0        |
+	23b234000 - 23b238000 | PMS_FPWM1        |
+	23b238000 - 23b23c000 | PMS_FPWM2        |
+	23b23c000 - 23b240000 | PMS_FPWM3        |
+	23b240000 - 23b244000 | PMS_FPWM4        |
+	23b280000 - 23b288000 |                  | mtrtempsensor3[0] pmgr[21] mtrtempsensor4[0] mtrtempsensor5[0]
+	23b288000 - 23b298000 |                  |
+	23b298000 - 23b2a0000 |                  | mtrtempsensor6[0]
+	23b2a0000 - 23b2a8000 |                  | mtrtempsensor7[0]
+	23b2a8000 - 23b2b8000 |                  |
+	23b2c0000 - 23b2c4000 |                  |
+	23b2c4000 - 23b2d0000 |                  | tempsensor0[0] tempsensor1[0] tempsensor2[0]
+	23b2d8000 - 23b2dc000 |                  | tempsensor0[0] tempsensor1[0] tempsensor2[0]
+	23b2dc000 - 23b2e0000 | DEVC0_IVDMC      | tempsensor0[0] tempsensor1[0] tempsensor2[0]
+	23b2e0000 - 23b2e8000 |                  | mtrtempsensor18[0] tempsensor0[0] tempsensor1[0] mtrtempsensor17[0] tempsensor2[0]
+	23b2e8000 - 23b2f0000 |                  | tempsensor0[0] tempsensor1[0] tempsensor2[0]
+	23b2f8000 - 23b2fc000 |                  |
+	23b300000 - 23b304000 |                  | dart-pmp[0]
+	23b304000 - 23b308000 |                  |
+	23b310000 - 23b31c000 |                  |
+	23b37c000 - 23b380000 |                  |
+	23b3c0000 - 23b3c4000 |                  |
+	23b3d0000 - 23b3d4000 |                  | dispext0[4] disp0[4]
+	23b3d8000 - 23b3dc000 |                  |
+	23b440000 - 23b444000 |                  |
+	23b448000 - 23b44c000 |                  |
+	23b460000 - 23b47c000 |                  |
+	23b480000 - 23b488000 |                  |
+	23b500000 - 23b580000 | PMS_SRAM         | pmp[2]
+	23b700000 - 23b708000 |                  | ane[1] pmgr[0] error-handler[16]
+	23b708000 - 23b70c000 |                  | ane[1] pmgr[0] ave[3] error-handler[16]
+	23b70c000 - 23b738000 |                  | ane[1] pmgr[0] error-handler[16]
+	23b738000 - 23b739000 |                  | ane[1] pmgr[0] dispext0[5] disp0[5] error-handler[16]
+	23b739000 - 23b750000 |                  | ane[1] pmgr[0] error-handler[16]
+	23b754000 - 23b758000 |                  | ane[1] pmgr[0] error-handler[16]
+	23b75c000 - 23b774000 |                  | ane[1] pmgr[0] error-handler[16]
+	23b778000 - 23b78c000 |                  | ane[1] pmgr[0] error-handler[16]
+	23b800000 - 23b850000 | PMP              |
+	23b850000 - 23ba00000 | PMP              | pmp[1]
+	23bc00000 - 23bc2c000 | PMP              | pmp[0]
+	23bc2c000 - 23bc3c000 | PMP              | pmgr[22] pmp[0]
+	23bc3c000 - 23bc3d000 | PMP              | pmgr[22] pmp[0] dispext0[6] disp0[6]
+	23bc3d000 - 23bc60000 | PMP              | pmgr[22] pmp[0]
+	23bc60000 - 23bc6c000 | PMP              | pmgr[22]
+	23c100000 - 23c104000 | GPIO             | pmp[37] gpio[0]
+	23c140000 - 23c144000 |                  | gpio[0]
+	23c1c0000 - 23c1c4000 |                  | gpio[0]
+	23c220000 - 23c224000 | GPIO             |
+	23c260000 - 23c264000 |                  |
+	23c280000 - 23c284000 | SOC_SPMI0        |
+	23c290000 - 23c294000 | SOC_SPMI1        |
+	23c2a0000 - 23c2a4000 | SOC_SPMI2        |
+	23d000000 - 23d004000 |                  |
+	23d004000 - 23d005000 |                  | pmgr[4]
+	23d005000 - 23d00c000 |                  |
+	23d010000 - 23d020000 |                  |
+	23d030000 - 23d034000 |                  |
+	23d080000 - 23d084000 |                  |
+	23d090000 - 23d094000 |                  |
+	23d098000 - 23d0a0000 |                  |
+	23d0d8000 - 23d0d8400 |                  | pmp[32]
+	23d0e0000 - 23d0e0400 |                  |
+	23d100000 - 23d104000 |                  | pmgr[23] pmp[30]
+	23d108000 - 23d10c000 |                  | pmgr[23] pmp[30]
+	23d10c000 - 23d10c018 |                  | pmgr[23] dockchannel-uart[1] pmp[30]
+	23d10c018 - 23d114000 |                  | pmgr[23] pmp[30]
+	23d114000 - 23d11c000 |                  | pmgr[23]
+	23d128000 - 23d138000 |                  | pmgr[23] dockchannel-uart[0] pmp[31]
+	23d138000 - 23d158000 |                  | pmgr[23] pmp[31]
+	23d158000 - 23d188000 |                  | pmgr[23]
+	23d1a0000 - 23d1a4000 |                  |
+	23d1bc000 - 23d1c0000 |                  |
+	23d1f0000 - 23d1f4000 |                  | nub-gpio[0]
+	23d200000 - 23d204000 |                  | pmgr[3]
+	23d240000 - 23d244000 |                  | pmgr[3]
+	23d27c000 - 23d280000 |                  | pmgr[3]
+	23d280000 - 23d28c000 |                  | pmgr[1]
+	23d298000 - 23d2a0000 |                  | pmgr[1]
+	23d2a8000 - 23d2a8008 |                  | admac-aop-audio[1] pmgr[1] aop[3] admac-sio[1]
+	23d2a8008 - 23d2b0000 |                  | pmgr[1]
+	23d2b0000 - 23d2b4000 |                  | pmgr[1] wdt[0]
+	23d2b4000 - 23d2b8008 |                  | pmgr[1]
+	23d2bc000 - 23d2bd000 |                  | pmgr[1] apciec1[2] atc-phy0[23] apcie[5] atc-phy1[23] apciec0[2]
+	23d2be000 - 23d2c8000 |                  | pmgr[1]
+	23d2d0000 - 23d2d4000 |                  | aes[1] pmgr[1]
+	23d2d4000 - 23d2f4000 |                  | pmgr[1]
+	23d310000 - 23d32c000 |                  |
+	23d338000 - 23d384000 |                  |
+	23d390000 - 23d3b0000 |                  |
+	23d430000 - 23d434000 |                  |
+	23d800000 - 23d854000 | MSG              |
+	23df00000 - 23df20000 |                  |
+	23e000000 - 23e050000 | SMC_CPU          |
+	23e050000 - 23e054000 | SMC_CPU          | smc[1]
+	23e054000 - 23e200000 | SMC_CPU          |
+	23e400000 - 23e46c000 | SMC_CPU          | smc[0]
+	23e800000 - 23e810000 | SMC_AON          |
+	23e820000 - 23e824000 | SMC_GPIO         | smc-gpio[0]
+	23ed04000 - 23ed08000 | SMC_I2CM0        |
+	23ed08000 - 23ed0c000 | SMC_I2CM1        |
+	23ed0c000 - 23ed10000 | SMC_I2CM2        |
+	23ed10000 - 23ed14000 | SMC_I2CM3        |
+	23ed14000 - 23ed18000 | SMC_I2CM4        |
+	23fe44000 - 23fe4c000 | SMC_FABRIC       |
+	240000000 - 2412c0000 |                  |
+	2412c0000 - 2412c4000 |                  | dart-sep[0]
+	241300000 - 241400000 |                  |
+	241400000 - 241440000 |                  | error-handler[14]
+	241440000 - 241480000 |                  | error-handler[13]
+	241480000 - 242050000 |                  |
+	242050000 - 2420b0000 |                  | sep[1]
+	2420b0000 - 242400000 |                  |
+	242400000 - 24246c000 |                  | sep[0]
+	24246c000 - 244000000 |                  |
+	24a800000 - 24a808000 | AOP_BASE         |
+	24a808000 - 24a80c000 | AOP_FILTER       | dart-aop[0]
+	24a80c000 - 24a810000 | AOP_FILTER       | dart-aop[1]
+	24a810000 - 24a818000 | AOP_FR           |
+	24a820000 - 24a824000 | AOP_GPIO         | aop-gpio[0]
+	24a824000 - 24a828000 | AOP_SPMI0        |
+	24a828000 - 24a828400 | AOP_SPMI1        |
+	24a838000 - 24a84c000 | AOP_FR           |
+	24a850000 - 24a854000 | AOP_SPI0         |
+	24a854000 - 24a858000 | AOP_I2CM0        |
+	24a858000 - 24a85c000 | AOP_I2CM1        |
+	24a85c000 - 24a870000 | AOP_PDMC_LPD     |
+	24a870000 - 24a874000 | AOP_MCA0         |
+	24a874000 - 24a878000 | AOP_MCA1         |
+	24a878000 - 24a87c000 | AOP_MCA2         |
+	24a87c000 - 24a880000 | AOP_MCA3         |
+	24a880000 - 24a884000 | AOP_MCA4         |
+	24a884000 - 24a888000 | AOP_MCA5         |
+	24a900000 - 24a980000 | AOP_ADMA0        |
+	24a980000 - 24a9b4000 | AOP_AUDIO_ADMA0  | admac-aop-audio[0]
+	24a9b4000 - 24aa00000 | AOP_AUDIO_ADMA0  |
+	24aa00000 - 24aa04000 | AOP_UART0        |
+	24aa04000 - 24aa08000 | AOP_UART1        |
+	24aa08000 - 24aa0c000 | AOP_UART2        |
+	24aa0c000 - 24aa14000 | AOP_MCA0         |
+	24aa14000 - 24aa1c000 | AOP_MCA1         |
+	24aa1c000 - 24aa24000 | AOP_MCA2         |
+	24aa24000 - 24aa2c000 | AOP_MCA3         |
+	24aa2c000 - 24aa34000 | AOP_MCA4         |
+	24aa34000 - 24aa3c000 | AOP_MCA5         |
+	24aa3c000 - 24aa40000 | AOP_PDMC_LPD     |
+	24aa40000 - 24ab00000 | AOP_SHIM         |
+	24ab00000 - 24ab40000 | AOP_LEAP         |
+	24ab40000 - 24ac00000 | AOP_AUDIO_SHIM   |
+	24b000000 - 24b400000 | AOP_LEAP         |
+	24be00000 - 24be04000 | AOP_LEAP         |
+	24bf00000 - 24bf08000 | AOP_LEAP         |
+	24c000000 - 24c004000 | AOP_LEAP         |
+	24c100000 - 24c120000 | AOP_LEAP         |
+	262000000 - 262004000 | MSR              | pmgr[32]
+	262008000 - 26200c000 | MSR              | pmgr[32]
+	263000000 - 263028000 | MSR              | scaler0[0]
+	263200000 - 263204000 | MSR              | dart-scaler[0]
+	263204000 - 263208000 | MSR              |
+	263210000 - 263214000 | MSR              | scaler0[1]
+	263214000 - 263218000 | MSR              |
+	263220000 - 263224000 | MSR              |
+	263230000 - 263240000 | MSR              |
+	264000000 - 264004000 | JPG              | pmgr[33]
+	264008000 - 26400c000 | JPG              | pmgr[33]
+	265000000 - 265004000 | JPG              | jpeg0[0]
+	265004000 - 265008000 | JPG              | dart-jpeg0[0]
+	265008000 - 26500c000 | JPG              | jpeg1[0]
+	26500c000 - 265010000 | JPG              | dart-jpeg1[0]
+	265010000 - 26501c000 | JPG              |
+	266000000 - 266004000 | VENC_SYS         | pmgr[34]
+	266008000 - 26600c000 | VENC_SYS         | pmgr[34]
+	267010000 - 267014000 | VENC_SYS         |
+	267020000 - 267024000 | VENC_SYS         | dart-ave[2]
+	267030000 - 267034000 | VENC_SYS         | dart-ave[1]
+	267040000 - 267044000 | VENC_SYS         | dart-ave[0]
+	267044000 - 267048000 | VENC_SYS         | dart-ave[3]
+	267050000 - 267058000 | VENC_SYS         | ave[2]
+	267058000 - 26705c000 | VENC_SYS         |
+	267060000 - 267064000 | VENC_SYS         |
+	267110000 - 267114000 | VENC_DMA         | ave[0]
+	267120000 - 267124000 | VENC_DMA         | ave[0]
+	267130000 - 267134000 | VENC_DMA         | ave[0]
+	267150000 - 267154000 | VENC_DMA         | ave[0]
+	267160000 - 26719c000 | VENC_DMA         | ave[0]
+	2671dc000 - 2671e0000 | VENC_SYS         | ave[0]
+	2671e0000 - 2671ec000 | VENC_ME0         | ave[0]
+	2671f0000 - 2671fc000 | VENC_ME1         | ave[0]
+	267240000 - 267250000 | VENC_PIPE4       | ave[0]
+	267260000 - 267274000 | VENC_PIPE4       | ave[0]
+	267278000 - 26727c000 | VENC_PIPE4       | ave[0]
+	267280000 - 267294000 | VENC_PIPE4       | ave[0]
+	267298000 - 26729c000 | VENC_PIPE4       | ave[0]
+	2672a0000 - 2672b4000 | VENC_PIPE4       | ave[0]
+	2672b8000 - 2672bc000 | VENC_PIPE4       | ave[0]
+	2672c0000 - 2672e0000 | VENC_PIPE4       | ave[0]
+	2672e0000 - 2672e4000 | VENC_DMA         | ave[0]
+	2672e8000 - 2672ec000 | VENC_DMA         | ave[0]
+	267310000 - 267314000 | VENC_PIPE5       | ave[0]
+	267320000 - 267340000 | VENC_PIPE5       | ave[0]
+	267350000 - 267358000 | VENC_PIPE5       | ave[0]
+	267360000 - 2673a0000 | VENC_PIPE5       | ave[0]
+	2673b0000 - 2673b4000 | VENC_PIPE5       | ave[0]
+	2673c0000 - 2673e0000 | VENC_PIPE5       | ave[0]
+	267400000 - 267404000 | VENC_DMA         | ave[0]
+	267408000 - 26740c000 | VENC_DMA         | ave[0]
+	267410000 - 267414000 | VENC_DMA         | ave[0]
+	267420000 - 267424000 | VENC_DMA         | ave[0]
+	267428000 - 26742c000 | VENC_DMA         | ave[0]
+	267430000 - 267434000 | VENC_DMA         | ave[0]
+	267440000 - 267444000 | VENC_PIPE4       | ave[0]
+	267448000 - 26744c000 | VENC_PIPE4       | ave[0]
+	267450000 - 267454000 | VENC_PIPE4       | ave[0]
+	267460000 - 267464000 | VENC_PIPE4       | ave[0]
+	267468000 - 26746c000 | VENC_PIPE4       | ave[0]
+	267470000 - 267474000 | VENC_PIPE4       | ave[0]
+	267480000 - 267484000 | VENC_PIPE4       | ave[0]
+	267488000 - 26748c000 | VENC_PIPE4       | ave[0]
+	267490000 - 267494000 | VENC_PIPE4       | ave[0]
+	2674a0000 - 2674a4000 | VENC_PIPE4       | ave[0]
+	2674a8000 - 2674ac000 | VENC_PIPE4       | ave[0]
+	2674b0000 - 2674b4000 | VENC_PIPE4       | ave[0]
+	2674c0000 - 2674c4000 | VENC_PIPE4       | ave[0]
+	2674c8000 - 2674cc000 | VENC_PIPE4       | ave[0]
+	2674d0000 - 2674d4000 | VENC_PIPE4       | ave[0]
+	2674e0000 - 2674e4000 | VENC_PIPE5       | ave[0]
+	2674e8000 - 2674ec000 | VENC_PIPE5       | ave[0]
+	2674f0000 - 2674f4000 | VENC_PIPE5       | ave[0]
+	267500000 - 267504000 | VENC_PIPE5       | ave[0]
+	267508000 - 26750c000 | VENC_PIPE5       | ave[0]
+	267510000 - 267514000 | VENC_PIPE5       | ave[0]
+	267520000 - 267524000 | VENC_PIPE5       | ave[0]
+	267528000 - 26752c000 | VENC_PIPE5       | ave[0]
+	267530000 - 267534000 | VENC_PIPE5       | ave[0]
+	267540000 - 267544000 | VENC_PIPE5       | ave[0]
+	267548000 - 26754c000 | VENC_PIPE5       | ave[0]
+	267550000 - 267554000 | VENC_PIPE5       | ave[0]
+	267800000 - 267a00000 | VENC_SYS         | ave[1]
+	267c00000 - 267c6c000 | VENC_SYS         | ave[1]
+	268000000 - 268004000 | AVD_SYS          | pmgr[35] avd[0]
+	268008000 - 26800c000 | AVD_SYS          | pmgr[35] avd[0]
+	269000000 - 269004000 | AVD_SYS          | avd[0]
+	269010000 - 269014000 | AVD_SYS          | dart-avd[0] avd[0]
+	269020000 - 269024000 | AVD_SYS          | avd[0]
+	269070000 - 269074000 | AVD_SYS          | avd[0]
+	269080000 - 26909c000 | AVD_SYS          | avd[0]
+	269100000 - 269110000 | AVD_SYS          | avd[0]
+	269400000 - 269404000 | AVD_SYS          | avd[0]
+	270000000 - 27001c000 |                  | dispext0[0]
+	270040000 - 270074000 |                  | dispext0[0]
+	270080000 - 270084000 |                  | dispext0[0]
+	2700a8000 - 2700ac000 |                  | dispext0[0]
+	2700f0000 - 2700f4000 |                  | dispext0[0]
+	2700fc000 - 270118000 |                  | dispext0[0]
+	270800000 - 27081c000 |                  |
+	270840000 - 270874000 |                  |
+	270880000 - 270884000 |                  |
+	2708a8000 - 2708ac000 |                  |
+	2708f0000 - 2708f4000 |                  |
+	2708fc000 - 270918000 |                  |
+	2710c0000 - 2710c4000 |                  |
+	271200000 - 271204000 |                  |
+	271300000 - 271304000 |                  | dart-dispext0[1]
+	271304000 - 271308000 |                  | dart-dispext0[0]
+	27130c000 - 271310000 |                  | dart-dcpext[0]
+	271310000 - 271318000 |                  |
+	271324000 - 27132c000 |                  |
+	271340000 - 271344000 |                  |
+	271344000 - 271348000 |                  | dispext0[2]
+	271800000 - 271850000 |                  | dispext0[3]
+	271850000 - 271854000 |                  | dispext0[3] dcpext[1]
+	271854000 - 271a00000 |                  | dispext0[3]
+	271c00000 - 271c6c000 |                  | dispext0[3] dcpext[0]
+	272000000 - 272004000 |                  | pmgr[43]
+	272008000 - 27200c000 |                  | pmgr[43]
+	277000000 - 277050000 | ANS2             |
+	277050000 - 277054000 | ANS2             | ans[1]
+	277054000 - 277200000 | ANS2             |
+	277400000 - 27746c000 | ANS2             | ans[0]
+	279000000 - 279004000 | ANS2             | ans[4] pmgr[46]
+	279008000 - 27900c000 | ANS2             | ans[4] pmgr[46]
+	27bb90000 - 27bb98000 | ANS2             | ans[5]
+	27bc50000 - 27bc60000 | ANS2             | sart-ans[0]
+	27bcc0000 - 27bcc8000 | ANS2             | ans[3]
+	27bccc000 - 27bcd0000 | ANS2             | ans[3]
+	27bce4000 - 27bcec000 | ANS2             | ans[3]
+	27bd60000 - 27bd68000 | ANS2             |
+	27bd70000 - 27bd78000 | ANS2             |
+	27bdd0000 - 27bdd4000 | ANS2             |
+
+# Asahi Linux (Apple Silicon): Secure Enclave Processor (SEP)
+
+Some notes on the SEP based on past community research and digging into the SEP, along with some TODOs for anyone wanting to trace the SEP on Asahi Linux
+
+fair warning: this page is messy and will likely remain so, until enough understanding is built up to build a clean page.
+
+Notes for anyone tracing for Asahi:
+
+Since you don't control the SEP firmware that gets loaded, the parts that matter for Linux itself is really just the communication protocol between AP and SEP, similarly to other ASCs. For understanding the xART/Gigalocker creation and provisioning flow, creating a new user should provision new encryption keys for them which very likely would involve adding entries to the Gigalockers. Also goes without saying but the tracing should be done on the same macOS version as will be the firmware for Asahi Linux installs. (13.5 as of 11/13/2024) - Not fully true, SEP firmware is determined by the highest version macos to be ever installed on the device, but the protocol is backwards compatible.
+
+TODOs for tracing:
+- Massively reduce the message spam from the tracer over the Python console, it *greatly* slows down the system, and has led to panics on occasion as the message spam leads to things timing out.
+- currently the tracer seems to assume Monterey or Big Sur SEP firmware, update it for Ventura and newer.
+- Perhaps only trace SEP messages from individual SEP applets based on endpoint indices, and use separate Python scripts to trace the SKS flow or the SSE flow?
+- build a table of message types and data sent in for all endpoints (in XNU logs, a lot of the messages seem to have parts of the true SEP message masked out)
+
+Miscellaneous questions:
+
+- when the debug endpoint is notifying the AP that an endpoint has come to life, the "DATA" field has a value of 0x2020202, 0x1010101, 0x0, or 0x2020404 - this is ool buffer sizes in pages, input and output. Not sure why they are doubled though.
+- one part of the SEP shared mem buffer at the very beginning during endpoint setup changes the lower byte of the first 32-bit word from 02 to 1f. why would that be? is that a configuration bit? is that done by macOS or the SEP OS?
+
+Coprocessor information:
+
+As with other ASC coprocessors like DCP, this is an ASC coprocessor and thus communicates with the main AP through a similar mailbox interface and occasional shared buffers (in AppleSEPManager, they call these "OOL" buffers, supposedly out of line buffers). Unlike the other processors which run RTKit or a derivative of, SEP seems to run a custom OS Apple internally calls SEPOS. Additionally SEPOS itself seems to be broken up into many different applications that all run on the SEP itself.
+
+SEP seems to authenticate its own firmware (evidenced by kernel strings saying that SEP has "accepted" the IMG4), and seemingly will panic upon failure to authenticate the firmware. SEP firmware is encrypted by a separate GID from the normal AP GID, so a bootchain vuln in iBoot won't give you any ability to decrypt SEP firmware or load arbitrary SEP firmware unless you also manage to compromise SEP itself.
+
+Compared to the other ASC coprocessors, SEP is the only one that seems to have dedicated storage (at minimum for any sensitive information like wrapped keys and such) that no other processor on the device can talk to.
+
+T8112 ASC SEP mailbox base: 0x25E400000 (actual mailbox at +0x8000, like other ASC IOPs)
+
+Endpoint information:
+
+| Endpoint index | Endpoint name | Purpose |
+| -------------- | ------------- | ------- |
+| 0x00 | Control/CNTL | seems to control some endpoint properties |
+| 0x08 | Secure Biometrics (SBIO) | biometric authentication |
+| 0x0a | SCRD | likely "Secure/SEP credential manager" used for user credential auth? |
+| 0x0c | sse  | Somehow related to NFC, may be related to Apple Pay. |
+| 0x0e | HDCP | likely HDCP content protection |
+| 0x10 | xars (according to tracer) | xART setup? involved in startup/shutdown |
+| 0x12 | Secure/SEP Key Store | SEP encrypt/decrypt operations and key management |
+| 0x13 | xART manager | manages xARTs, gigalockers and keybags (needed for SKS to start) |
+| 0x14 | hibe (according to tracer) | hibernation related |
+| 0x15 | pnon (tracer name) | Boot policy related. We will eventually need it for Machine owner credentials handoff, but can be ignored for now |
+| 0x17 | skdl | CoreKDL. KDL stands for kext deny list, relevant for FairPlay, maybe relevant for HDCP and Apple Pay. |
+| 0x18 | stac | linked to the AppleTrustedAccessory extension, probably "Secure/SEP Trusted Accessory Connection" |
+| 0xFD | Debug(?) | More of a discovery endpoint, returns the endpoint list and OOL buffer sizes |
+| 0xFE | Boot254 | Signals SEP to boot into SEPOS with an IMG4 that will be set up in its protected memory region. |
+| 0xFF | Boot255 | Signals to SEP that the protected region of memory set up for it is ready for its own use |
+
+Gigalocker/xART format (thanks sven for this info!):
+
+| Section start-section end | Description |
+| ------------------------- | ----------- |
+| 0x00-0x01 | Always 0 (perhaps some kind of version identifier?) |
+| 0x01-0x12 | UUID/key (a key identifier for SKS?) |
+| 0x12-0x16 | length of key |
+| 0x16-0x1a | CRC of wrapped key |
+| 0x1a-0x22 | unknown purpose |
+| 0x22-end of payload | payload/wrapped keybag data |
+
+SEP Message format:
+
+bits 0-7 - Endpoint number
+
+bits 8-15 - a "tag" value (for the control endpoint, an inbound and outbound message may sometimes share tags, not used much in the SEP bootrom)
+
+bits 16-24 - message "type" (what you want the receiving end to act on, this field is how you communicate your desired action to the SEP)
+
+bits 25-31 - message parameters (debug endpoint, this is always the endpoint the debug endpoint is responding/receiving info about, SEP bootrom doesn't use this much)
+
+bits 32-63 - some kind of data (can be either a pointer, or a configuration value, but this is almost always required to be set for actions that change system state)
+
+the mailbox is capable of sending stuff in bits 127-63 but currently those bits go unused, SEP bootrom totally ignores them, and AppleSEPManager doesn't do it either.
+
+SEP boot flow:
+- iBoot preloads SEP firmware into a memory region that's recorded in ADT.
+- XNU sends a boottz0 message, bringing SEP into second stage boot (a portion of RAM is reserved for this)
+- XNU sends img4, SEP verifies integrity, if accepted, boots into SEP/OS (sending a malformed or invalid IMG4 is a panic on SEP side, making it unusuable for the rest of that boot until the device resets)
+- Endpoint setup (including xART/Gigalocker configuration, SKS setup including FileVault keys, etc.)
+
+xART init flow (incomplete atm, may be wrong):
+
+(message type 0 is some sort of fetch request, message type 0x5 is a fetch response it seems for individual lockers)
+(tags seem to be increasing in the order of the lockers within the gigalocker)
+
+```c
+//Gigalocker initialization (TODO: verify if later OS versions use the same format)
+
+[cpu1] [SEPTracer@/arm-io/sep] [xarm] >0x0(None) 0000010000000213 (EP=0x13, TAG=0x2, TYPE=0x0, PARAM=0x0, DATA=0x100)
+
+[cpu14] [SEPTracer@/arm-io/sep] [xarm] <0x13(None) 0000000000130113 (EP=0x13, TAG=0x1, TYPE=0x13, PARAM=0x0, DATA=0x0)
+
+//SEP xART fetch from gigalocker (this xART itself seems to have many sublockers?)
+
+[cpu0] [SEPTracer@/arm-io/sep] [xarm] >0x0(None) 0000000000000113 (EP=0x13, TAG=0x1, TYPE=0x0, PARAM=0x0, DATA=0x0)
+
+[cpu10] [SEPTracer@/arm-io/sep] [xarm] <0x0(None) 0000010000000313 (EP=0x13, TAG=0x3, TYPE=0x0, PARAM=0x0, DATA=0x100)
+```
+
+SEP Trusted Accessory notes:
+
+```c
+//ping
+[cpu0] [SEPTracer@/arm-io/sep] [stac] >0xf(None) 00000000000ffc18 (EP=0x18, TAG=0xfc, TYPE=0xf, PARAM=0x0, DATA=0x0)
+
+//pong
+[cpu0] [SEPTracer@/arm-io/sep] [stac] <0xf(None) 00000000000ffc18 (EP=0x18, TAG=0xfc, TYPE=0xf, PARAM=0x0, DATA=0x0)
+```
+
+AppleTrustedAccessory talks to this endpoint, likely for the Touch ID sensor on external keyboards.
+
+SEP backwards compatibility notes:
+
+SKS IPC is negotiated on both the kernel side and SEP side, lowest compatible version between both will be the IPC used for communication between main processor and SEP.
+
+This should ensure that SEP and OS can continue to be compatible with each other even if SEP gets upgraded (since it'll just use the older IPC version). (potential question: in the Linux driver how should this be accounted for?)
+
+Miscellaneous notes:
+
+The control endpoint seems to reply to incoming requests with a message type of 0x1 and input parameters if something was successful (likely an ack/okay from SEP side if all is good) (at least for messages that set input/output length or pointers)
+
+SKS is *very* spammy in normal mode as mailbox messages to/from sep with it as the endpoint are constantly being sent (this is likely because of how Data Protection works according to the Apple security guide, a lot of these likely are retrieving/updating keys from/to gigalocker)
+
+Single-user mode is helpful when doing tracing, as SKS will not be nearly as spammy and we can capture the initialization sequence.
+
+xART fetch notes:
+
+during the locker fetch sequence, a large number of the messages have 0x100 as the "data" part. responses from the SEP with respect to a locker fetch/unwrap request will always have parameter 0x10. A response with type 0x5 is success, 0x7 is an error (at minimum it's the error signaling that a user xART locker couldn't be found)
+
+# Asahi Linux (Apple Silicon): Debugging via Serial Console
+
+Taken from the original Developer Quickstart guide
+
+### Getting a serial console
+
+Having a serial console is indispensable for a fast development cycle and to debug low-level issues.
+
+M1 Macs expose their debug serial port over one of their Type C ports (the same one used for DFU). On MacBooks, this is the rear left port. On the Mac Mini, this is the port closest to the power plug.
+
+The target machine can also be hard-rebooted using USB-PD VDM commands, making for a quick test cycle (no holding down power buttons).
+
+See USB-PD for details on the USB-PD VDM commands and what you can do with them.
+
+The serial port is a UART using 1.2V logic levels, and requires vendor-specific USB-PD VDM commands to enable. Thus, making a compatible cable is nontrivial. You have the following options.
+
+#### Using an M1 machine
+
+If you have two M1 boxes, this is the simplest solution. Just grab [macvdmtool](https://github.com/AsahiLinux/macvdmtool/), connect both machines with a standard Type C SuperSpeed cable using the DFU port on *both* machines, and that's it!
+
+**IMPORTANT NOTE:** The cable needs to be the USB 3 / SuperSpeed type. USB 2 only cables won't work, **the charging cable that comes with the MacBook/MacBook Air will not work** and neither will most other cheap cables or cables marketed for their charging capacity. If it doesn't say "SuperSpeed" or "USB3.0" in the package it almost certainly won't work. If it's thin and bendy it is almost certainly *not* a SuperSpeed cable. Cables that work need to have upwards of **15** wires inside them; if it doesn't feel like it could possibly have that many wires inside, it is not the cable you need. If you are sure your cable is SuperSpeed capable (i.e. devices do enumerate as SuperSpeed through it) and it still doesn't work, then it is non-compliant and the manufacturer deserves to be shamed on their Amazon reviews page, because it means they didn't connect the SBU1/2 pins.
+
+```shell
+$ xcode-select --install
+$ git clone https://github.com/AsahiLinux/macvdmtool
+$ cd macvdmtool
+$ make
+$ sudo ./macvdmtool reboot serial
+```
+
+You should see something like this:
+
+```
+Mac type: J313AP
+Looking for HPM devices...
+Found: IOService:/AppleARMPE/arm-io@10F00000/AppleT810xIO/i2c0@35010000/AppleS5L8940XI2CController/hpmBusManager@6B/AppleHPMBusController/hpm0/AppleHPMARM
+Connection: Sink
+Status: APP
+Unlocking... OK
+Entering DBMa mode... Status: DBMa
+Rebooting target into normal mode... OK
+Waiting for connection........ Connected
+Putting target into serial mode... OK
+Putting local end into serial mode... OK
+Exiting DBMa mode... OK
+```
+
+See the macvdmtool page or just run it without arguments for a list of supported commands. Your serial port device is `/dev/cu.debug-console`. You can try picocom with: `sudo picocom -q --omap crlf --imap lfcrlf -b 115200 /dev/tty.debug-console`.
+
+NOTE: if you have enabled serial debug output on your host machine (via nvram settings), the serial port device will be in use by the kernel. You need to turn that off to use it as a generic serial port.
+
+#### DIY Arduino-based USB-PD interface
+
+You can build a DIY USB-PD interface with the following parts:
+
+* An Arduino or clone
+* An FUSB302 chip, either stand-alone or on a breakout board
+* A USB Type C breakout board (get a male one, plugging in directly into the target, for the most flexibility)
+* A 1.2V compatible UART interface
+
+Note that most FUSB302 breakout boards will not usefully break out the Type C pins you need, so it's best to use a separate full breakout board.
+
+Go to the [vdmtool](https://github.com/AsahiLinux/vdmtool) repository for more information and a wiring list. Documentation is a bit sparse at the moment. You can ask us on IRC (OFTC/#asahi) if you need help.
+
+1.2V compatible UART interfaces are relatively rare. 1.8V ones will usually work for input (RX); you can use a resistor divider to step down the TX voltage (`TX -- 220Ω -+- 470Ω -- GND` will step down 1.8V TX to 1.22V at the `+` point).
+
+The default `vdmtool` code will put serial on the SBU1/SBU2 pins. At the device side connector (no cable), TX (output from the Mac) will be on the SBU1 pin on the connector side that has the active CC line (you should only connect one), and RX (input to the Mac) will be directly opposite the CC line.
+
+This is all rather rudimentary because it's a stop-gap for the proper solution, which is...
+
+#### Inflexible USB-PD Debug Interface (aka Central Scrutinizer)
+
+An alternative to the above DIY approach is the Central Scrutinizer project, which started exactly as the above, only using a custom PCB instead of a breadboard. It has since evolved to support additional features, but the core functionality is exactly the same:
+
+Main features are:
+- RaspberryPi Pico as the micro-controller (yes, totally overkill, but cheaper than an Arduino!)
+- level shifters for the serial lines
+- USB2.0 pass-through to feed m1n1
+- stackable (a single Pico is capable of driving **two** Central Scrutinizer boards)
+- USB-C orientation detection (v2+)
+- capable of using dumb USB2.0 cables for serial, at the expense of not being able to use the pass-through feature (v3+)
+
+The KiCad project is available [here](https://git.kernel.org/pub/scm/linux/kernel/git/maz/cs-hw.git), and the corresponding firmware for the Pico is [there](https://git.kernel.org/pub/scm/linux/kernel/git/maz/cs-sw.git). The hardware side of the project is pre-configured to production at JLCPCB, so that producing it is only a few clicks away. Alternatively, you can find some pre-built boards on Tindie, but building your own should be the first port of call.
+
+If you want more information about this project, feel free to get in touch with maz.
+
+#### Flexible USB-PD Debug Interface (project name TBD)
+
+~~In the coming weeks we'll be designing an open hardware interface for interfacing to M1 serial ports, and more (supporting other debug pinsets on Apple devices, as well as UARTs on other devices such as certain Android phones, etc). Stay tuned for more information. Established kernel developers who want to get an early prototype when they become available should contact marcan.~~
+
+Note: This is indefinitely backburnered and mostly rendered obsolete by USB support in m1n1/hypervisor.
+
+# Asahi Linux (Apple Silicon): System Management Controller (SMC)
+
+The SMC is a piece of hardware handling access to such things as temperature sensors, voltage/power meters, battery status, fan status, and the LCD backlight and lid switch.
+
+It is "documented", to the extent that it is, in [https://github.com/corellium/linux-m1/blob/master/drivers/hwmon/apple-m1-smc.c](https://github.com/corellium/linux-m1/blob/master/drivers/hwmon/apple-m1-smc.c), but that's just the protocol, which essentially allows you to do three things:
+
+1. read data for each of many, many four-ASCII-character "keys". There are about 1,400 such keys on the MacBook Pro.
+2. read data for a key, supplying a payload.
+3. write data for a key.
+
+In addition to receiving the bytes of data, the SMC provides a type for that data, encoded as four ASCII characters, and a flags byte.
+
+So far, I haven't been brave enough to try (2) or (3).
+
+### SMC key types
+
+Encoded as four ASCII characters, the last of which I omit if it's a space.
+
+* `flt`: a 32-bit single-precision IEEE float. In at least one case, the byte order is actually reversed.
+* `si8`, `ui8`, `si16`, `ui16`, `si32`, `ui32`, `si64`, `ui64`: signed/unsigned 8-/16-/32-/64-bit values
+* `hex_`: random binary data
+* `flag`: 1 or 0
+* `ioft`: this appears to be a 64-bit unsigned fixed-point value (48.16, most likely).
+* `ch8*`: ASCII string
+* `{jst`: unknown. Possibly some sort of binary-encoded structured document?
+
+#### SMC flags
+
+Almost totally unknown. Keys with `0xf0` flags don't appear to return non-zero values reliably (see Quirks).
+
+#### SMC keys
+
+Many. [https://github.com/torvalds/linux/blob/master/drivers/hwmon/applesmc.c](https://github.com/torvalds/linux/blob/master/drivers/hwmon/applesmc.c) documents some, but mostly you have to guess based on the four-character name. There are more than 1,400 such keys on the MacBook Pro, with many apparently unused.
+
+Some guesses as to what they might mean:
+
+* `T???`: temperature values, in Celsius, as float. There are many of those. The question marks specify, presumably, the location (and possibly whether or not the value is averaged to provide a more meaningful reading?)
+* `TB0T`: battery temperature
+* `TCHP`: charger temperature (increases sligtly when charging)
+* `TW0P`: wireless temperature (increases slightly when wireless is turned on)
+* `Ts0P`: palm rest temperature
+* `Ts1P`: palm rest temperature
+* `V???`: voltages. Probably in volts.
+* `gP??`: "GPIO" pins. Actually output only, and there appears to be a bug preventing you from reading the level of a pin non-destructively, except it works for the very first such pin to be read.
+* `gP0d`: controls the WiFi/BT chips.  Without enabling this, the PCI devices for WiFi and BT don't show up.  Used to implement "rfkill" functionality?
+* `gP12`: on at least one system, the LCD backlight. Can be turned off, which reduces apparent power consumption, and turned back on.
+* `gp??` (note capitalization): presumably also some kind of GPIO pin?
+* `D1??`: information about the device connected to the first USB-C port
+* `D1in`: name of the connected charger
+* `D1is`: serial number of the connected charger
+* `D2??`: refer to `D1??`
+* `P???`: power meters, presumably in watts
+* `PSTR`: entire system's power consumption in W
+* `SBA?`: system battery information
+* `SBA1`: battery cell 1 voltage in mV
+* `SBA2`: battery cell 2 voltage in mV
+* `SBA3`: battery cell 3 voltage in mV
+* `SBAV`: battery voltage in mV (sum of `SBA1`, `SBA2` and `SBA3`, same as `B0AV` but as a `flt`)
+* `SBAR`: battery remaining capacity in mAh (same as `B0RM` but as a `flt`)
+* `SBAS`: battery charge in percent (same as `BRSC` but as a `flt`)
+* `RPlt`: platform name, such as "J293".
+* `a???`: highly volatile power-related measurement, so possibly current going to various device parts.
+* `F???`: fan information. Refer to https://github.com/torvalds/linux/blob/master/drivers/hwmon/applesmc.c.
+* `CL??`: various times, measured in microseconds since (possibly) manufacturing/RTC reset time
+* `CLKU`: continuously-updated current time
+* `CLBT`: SMC boot time (e.g. AC power applied)
+* `CLSP`: possibly the time the SMC last went to sleep
+* `CLWK`: possibly the time the SMC last woke up
+* `MSLD`: the lid switch, 1 for closed, 0 for open
+* `bHLD`: power button currently pressed
+* `MBSe`: power button pressed since last read, read-to-clear
+* `B0CT`: battery charge cycle count
+* `B0AV`: battery voltage in mV (same as `SBAV` but as an `si16`)
+* `BRSC`: battery charge in percent (same as `SBAS` but as a `ui16`)
+* `B0DC`: battery design capacity in mAh
+* `B0FC`: battery full capacity in mAh
+* `B0RM`: battery remaining capacity in mAh (same as `SBAR` but as a `ui16` in reverse byte order)
+* `B0TE`: battery time-to-empty in minutes
+* `B0TF`: battery time-to-full in minutes
+* `ID0R`: input current in A
+* `VD0R`: input voltage in V
+* `PDTR`: input power in W
+
+#### Quirks
+
+Or possibly quirks?
+
+* `#KEY`: contains the number of keys in the SMC, but in reversed byte order.
+* `VP3b`: apparently byte-reversed
+* `gP??`: latched in a weird way: the first time one of these keys is read, the data indicates the pin's power status. But reading any of the keys afterwards returns `0`, except after a write to one of them, which allows you to read data once more (but just once), for any of the pins. So you can read all pins by repeatedly writing 1 to a pin you know to be at high level, then reading the other pin levels one by one. Reading with a payload of 0xffffffff or 0x00000001 returns the right value.
+* `rLD0` etc. cannot be read normally, but can be read with a 0x00000001 or 0x00ffffff payload. Maybe that's related to the "flags" byte being 0xf0.
+
+#### Notifications
+
+Setting the "NTAP" (notify application processor, maybe?) flag to 1 makes the SMC send notifications when certain system events happen, such as power being connected and disconnected, the power button being pressed, or the lid being opened or
+closed. Notifications are mailbox messages apparently limited to the 64-bit payload.
+
+#### ADC
+
+In addition to the keys accessible "directly" through the SMC, there is what appears to be a muxed single-channel ADC providing access to 111 further values.  It is accessed through "aDC#" (giving the number of keys), "aDC?" (query key name using a numeric payload), and "aDCR", the actual result value.
+
+# Asahi Linux (Apple Silicon): SoC Codenames
+
+Apple likes to use many different names for the same devices.
+
+### SoCs
+
+| Marketing | Internal | Codename | SoC | P-Core | E-Core |
+| --------- | -------- | -------- | --- | ------ | ------ |
+| S1 | M7 | | S7002 | Cortex-A7
+| S1P, S2, T1 | M8 | | T8002 | Cortex-A7
+| S3 | M8P | | T8004 | Cortex-A7
+| | | | S5L8747 | Cortex-A5
+| | H2 | | | Cortex-A8
+| A4 | H3 | | S5L8930 | Cortex-A8
+| A5 | H4 | | S5L8940 | Cortex-A9
+| A5 | H4A | | S5L8942 | Cortex-A9
+| A5 | H4i | | S5L8947 | Cortex-A9
+| A6 | H5P | Bali | S5L8950 | Swift
+| A6X | H5G | Bali | S5L8955 | Swift
+| A7 | H6 | Alcatraz | S5L8960 | Cyclone
+| A8 | H7P | Fiji | T7000 | Typhoon
+| A8X | H7G | Capri | T7001 | Typhoon
+| A9 | H8P (Samsung) | Maui | S8000 | Twister
+| A9 | H8P (TSMC) | Malta | S8003 | Twister
+| A9X | H8G | Elba | S8001 | Twister
+| A10 | H9P | Cayman | T8010 | Hurricane | Zephyr (CLS)
+| A10X | H9G | Myst | T8011 | Hurricane | Zephyr (CLS)
+| T2 | H9M | Gibraltar | T8012 | Hurricane | Zephyr (CLS)
+| A11 | H10 | Skye | T8015 | Monsoon | Mistral
+| A12 | H11P | Cyprus | T8020 | Vortex | Tempest
+| S4, S5 | M9 | | T8006 | - | Tempest
+| A12X, A12Z | H11G | Aruba | T8027 | Vortex | Tempest
+| | | Tinos | T8028 | Vortex | -
+| A13 | H12 | Cebu | T8030 | Lightning | Thunder
+| S6, S7, S8 | M10 | Turks | T8301 | - | Thunder
+| A14 | H13P | Sicily | T8101 | Firestorm | Icestorm
+| M1 ("A14X") | H13G | Tonga | T8103 | Firestorm | Icestorm
+| M1 Pro | H13J | Jade Chop | T6000 | Firestorm | Icestorm
+| M1 Max | H13J | Jade 1C | T6001 | Firestorm | Icestorm
+| M1 Ultra | H13J | Jade 2C | T6002 | Firestorm | Icestorm
+| R1 | | | T6500 | |
+| A15 | H14P | Ellis | T8110 | Avalanche | Blizzard
+| M2 | H14G | Staten | T8112 | Avalanche | Blizzard
+| M2 Pro | H14J | Rhodes Chop | T6020 | Avalanche | Blizzard
+| M2 Max | H14J | Rhodes 1C | T6021 | Avalanche | Blizzard
+| M2 Ultra | H14J | Rhodes 2C | T6022 | Avalanche | Blizzard
+| A16 | H15P | Crete | T8120 | Everest | Sawtooth
+| S9 | M9| | T8310 | - | Sawtooth
+| A17 Pro | H16P | Coll | T8130 | |
+| M3     | H15G | Ibiza | T8122 | Everest | Sawtooth
+| M3 Pro | H15J | Lobos | T6030 | Everest | Sawtooth
+| M3 Max | H15J/H15S | Palma | T6031 / T6034 | Everest | Sawtooth |
+| M4     | H16G | Donan | T8132 | | |
+| M4 Pro | H16S | Brava Chop | T6040 | |
+| M4 Max | H16C | Brava | T6041 | |
+| A18 | H17A | Tupai | T8140a | |
+| A18 Pro | H17P | Tahiti | T8140 | |
+| M5 | H17G | Hidra | T8142 | |
+| M5 Pro | H17S | Sotra_S | T6050 | |
+| M5 Max | H17C | Sotra_C | T6050 | |
+| |  | Sotra_D | | |
+| A19 Pro | H18P | Thera | T8150 | |
+| A19 | H18A | Tilos | T8150 | |
+| |  | Komodo | | |
+| |  | Nevis | | |
+| |  | Borneo | | |
+
+# Asahi Linux (Apple Silicon): SPMI
+
+This block controls a single master in an SPMI bus. It allows sending SPMI commands and also acts as a 256-line interrupt controller for the bus participants. It has had several revisions, according to the ADT compatible:
+
+ - `spmi,gen1`: used in M1
+ - `spmi,gen2`: used in M2
+ - `spmi,gen3`: used in M3, M4
+
+This document is written based on gen3. The revisions seem to have backwards compatible interfaces, but some functionality may not be present on older ones.
+
+### Registers overview
+
+The first of 3 MMIO areas in the ADT holds the following 32-bit registers:
+
+ - [0x00] **STATUS** [RO]: Status of the TX and RX FIFOs
+ - [0x04] **TX_PUSH** [WO]: Writes push a 32-bit word to the TX FIFO
+ - [0x08] **RX_PULL** [RO]: Reads consume a 32-bit word from the RX FIFO
+
+ - [0x20..0x3F] **BUS_IRQ_MASK** [RW]: IRQ mask area for bus-asserted interrupt lines
+ - [0x40] **IRQ_MASK** [RW]: IRQ mask area for controller-asserted interrupt lines
+
+ - [0x60..0x7F] **BUS_IRQ_ACK** [RW]: IRQ ACK area for bus-asserted interrupt lines
+ - [0x80] **IRQ_ACK** [RW]: IRQ ACK area for controller-asserted interrupt lines
+
+ - [0xA0] **CONFIG1** [RW]: Bits 0..2 settable, initialized by iBoot to 6 (`nub-spmi-aN`) or 7 (others). Master address?
+ - [0xA4] **ACTION1** [WO]: Writing 1 to some of the bits triggers some actions
+
+ - [0xB0] **CURSORS** [RO]: Read/write cursor positions for the TX and RX FIFOs
+ - [0xB4] **PEEK_POS** [RW]: FIFO and buffer position to peek
+ - [0xB8] **PEEK_VALUE** [RO]: Word at the position described by PEEK_POS
+ - [0xBC] **STATUS1** [RO]: Only bit 0 seen, seems to indicate inability to talk on the bus?
+
+### General operation
+
+To send an SPMI command on the bus, a batch of 32-bit words is pushed to the TX FIFO. When all of the following conditions are fulfilled:
+
+- a complete, valid batch is next in the TX FIFO
+- there is enough free space in the RX FIFO
+- the bus is free
+- CONFIG1 holds a nonzero value (?)
+
+the SPMI master side consumes the batch from the TX FIFO, sends the corresponding frames on the bus, and writes a batch of words to the RX FIFO. The general structure of a batch of words in either FIFO is as follows:
+
+ 1. a command word (TX FIFO) or reply word (RX FIFO).
+ 2. 0 to 16 data bytes, which are packed into words in little-endian order, resulting in 0 to 4 words (as many as needed)
+    - if the amount of bytes isn't divisible by 4, trailing bytes are added as needed; thus the last word may have its higher 0..3 bytes unused (TX FIFO) or set to 0 (RX FIFO)
+
+For example, a batch with 5 data bytes consists of these 3 words:
+
+~~~
++------------------------+  +--------+--------+--------+--------+  +--------------------+--------+
+|   command/reply word   |  | byte 3 | byte 2 | byte 1 | byte 0 |  |     unused/zero    | byte 4 |
++------------------------+  +--------+--------+--------+--------+  +--------------------+--------+
+~~~
+
+The amount of data bytes is fully determined by the OPCODE field in the command/reply word. For RX FIFO batches (replies) the amount of data bytes always matches the amount of SPMI input frames, e.g. amount of bytes requested in a register read. For TX FIFO batches (commands) however, the relationship is more complicated, see below.
+
+The general structure of a command word is as follows:
+
+ - [Bits 0..7] **OPCODE**: 8-bit SPMI command opcode. Note that this isn't always the exact opcode that will be sent through the bus, sometimes it just identifies the general command type (e.g. register 0 write, read register), see SPMI commands below
+ - [Bits 8..11] **SLAVE_ID**: 4-bit slave address
+ - [Bit 15] **NOTIFY**: If set, the NOTIFY interrupt line is asserted when this command completes (see interrupts below)
+ - [Bits 16..31] **PARAM**: 16-bit space for extra opcode-dependent parameters that aren't carried in the data bytes
+
+The general structure of a reply word is as follows:
+
+ - [Bits 0..7] **OPCODE**: 8-bit SPMI opcode that was actually transmitted in the command frame (as stated above, this may not always exactly match the OPCODE field in the command word)
+ - [Bits 8..11] **SLAVE_ID**: 4-bit slave address (always matches command word)
+ - [Bit 15] **ACK**: If the SPMI command includes an acknowledgment frame (basically all commands except reads) this bit carries its value (1 if acknowledged by the slave), otherwise 0
+ - [Bits 16..31] **PARITY**: The N lower bits of this field (where N is the amount of input frames included in the SPMI command, and thus the amount of data bytes following this word) hold the result of the parity check for each of those frames (1 if the check succeeded), the rest are zero
+
+Entire batches of words are consumed and pushed from/to the FIFOs atomically; once the first word of a batch is available, there's no need to wait for the other words.
+
+### SPMI commands
+
+Additional requirements for the command / reply word batches depend on the particular kind of command being issued:
+
+#### Simple commands
+
+For power state management commands (reset, sleep, shutdown, wakeup) since they carry no additional parameters, the PARAM field is unused. No data bytes follow the command or reply.
+
+#### Basic register access
+
+For commands that read or write a single register (read register, write register, register 0 write) the PARAM field is structured as follows:
+
+ - [Bits 0..7] **ADDRESS**: Register address, 0..0x1F (unused for the register 0 write command)
+ - [Bits 8..15] **VALUE**: Written register value (unused for the read register command)
+
+In the command's OPCODE field, any bits specifying this info are ignored and replaced with the relevant bits from PARAM. No data bytes follow the command, and 0 (writes) or 1 (reads) data bytes follow the reply.
+
+#### Extended register access
+
+For commands that can operate on multiple registers at once, and also allow accessing an extended register address space (extended read, extended write, extended read long, extended write long) the PARAM field holds the register address (0..0xFF for extended read/write, 0..0xFFFF for extended read/write long).
+
+The amount of data bytes following the command (writes) or reply (reads) is the amount of registers/bytes being read/written, as encoded in OPCODE.
+
+### FIFOs
+
+Each of the FIFOs has a capacity of 64 words. Because all known batches can be at most 5 words, the controller can in the worst case hold up to 12 outstanding SPMI commands.
+
+STATUS and CURSORS return information about the TX FIFO in the low half-word, and the RX FIFO in the high half-word. A half-word in STATUS is structured as follows:
+
+ - [Bits 0..7] **COUNT**: Amount of words in the FIFO, 0..0x40
+ - [Bit 8] **EMPTY**: Set if the FIFO is empty, e.g. COUNT == 0
+ - [Bit 9] **FULL**: Set if the FIFO is full, e.g. COUNT == 0x40
+
+A half-word in CURSORS is structured as follows:
+
+ - [Bits 0..7] **WRITE_CURSOR**: Buffer position of the next word to push, 0..0x3F
+ - [Bits 8..15] **READ_CURSOR**: Buffer position of the next word to consume, 0..0x3F
+
+When both cursors are equal, the FIFO may be either empty or full; STATUS may be used to disambiguate.
+
+Writing a 1 to bit 0 of the ACTION1 register clears both FIFOs.
+
+There is a debug mechanism to read arbitrary words from the buffer of a FIFO. PEEK_POS selects which word:
+
+ - [Bit 8] **FIFO_IDX**: FIFO to select (0 = TX, 1 = RX)
+ - [Bits 16..24] **CURSOR**: Buffer position to read, 0..0x3F
+
+And PEEK_VALUE returns the current value at the selection.
+
+### Interrupts
+
+The ADT lists several AIC interrupt lines, but only the second one seems to be of interest, since the other ones appear to be shared across all other SPMI controllers.
+
+The mask area is at 0x20..0x5F; each bit is set to 1 if the corresponding line is unmasked, 0 if masked.
+
+The ACK area is shifted by +0x40, at 0x60..0x9F; each bit is set to 1 when the corresponding line triggers; writing a 1 to the bit clears it.
+
+The AIC line is asserted if at least one bit is set in both areas. The first 256 lines (first half of each area) appear to be triggered by participants in the bus (the SPMI spec doesn't specify a command for this, could be a master write command?). The rest are triggered by the controller itself when certain events occur. Note that masking a line doesn't prevent it from being triggered (and the corresponding bit set to 1 in the ACK area).
+
+At M3, only the following controller-triggered lines are unmaskable:
+
+ - [Bit 0] **NOTIFY**: Triggered when a command with the NOTIFY flag completes and its reply has been pushed to the RX FIFO
+
+ - [Bit 4]
+ - [Bit 5]
+ - [Bit 6] **READ_FAIL_1**: Triggered when a read command completes with parity check failures
+ - [Bit 7] **ACK_FAIL**: Triggered when a (non-read) command completes and wasn't acknowledged by the slave
+ - [Bit 8]
+ - [Bit 9]
+ - [Bit 10]
+ - [Bit 11] **READ_FAIL_2**: Triggered when a read command completes with parity check failures
+ - [Bit 12]
+ - [Bit 13]
+
+ - [Bit 16]
+ - [Bit 17]
+
+ - [Bit 23] (only on `nub-spmiN`)
+ - [Bit 24] (only on `nub-spmiN`)
+ - [Bit 25] (only on `nub-spmiN`)
+ - [Bit 26] (only on `nub-spmiN`)
+ - [Bit 27] **FAIL**: Triggered when attempting to consume a word from the RX FIFO while empty. Unlike the rest this one seems to be level-triggered and I can't find the way to clear it (short of a PMGR reset)
+ - [Bit 28] (only on `nub-spmiN`)
+ - [Bit 29] (only on `nub-spmiN`)
+
+# Asahi Linux (Apple Silicon): USB-PD Debugging Interface
+
+This seems to be a built-in debugging USB interface.
+
+Commands via EP 0x01, replies via 0x81, 0x82 unknown
+
+RE notes trying to send it random stuff:
+
+```
+First 3 bytes are ignored? Fourth byte matters.
+First 5 bytes are echoed at the beginning of replies
+Replies seem to follow a uniform format
+
+> 00000000 000c8000 00000000 00000000
+             OOLLLL
+
+Reads LLLL bytes (rounded to dword) starting from dword register OO.
+
+Returns:
+00000000 00000000 <u32:payload len> <data words>* <u32:data size> <u32:status=4?>
+
+> 00000000 02000000 00000000 00000000 00000000 00
+
+Returns:
+    00000000 02000000 08458400
+
+And then keeps flooding [a0030000] repeated forever
+
+Seems to be an insane length. Bug?
+```
+
+Register dump:
+
+```
+00000000  a0 03 00 00 91 00 06 10  91 00 81 08 09 22 00 00  |............."..|
+00000010  03 10 00 00 00 00 30 3d  02 00 00 00 0f 0f 00 00  |......0=........|
+00000020  15 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000030  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000040  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000050  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000060  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000070  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000080  00 01 00 04 01 01 0b 08  02 06 fe 40 00 00 00 00  |...........@....|
+00000090  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000000a0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000000b0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000000c0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000000d0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000000e0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000000f0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000100  00 0a 00 00 01 03 00 00  02 04 00 00 03 08 00 00  |................|
+00000110  04 00 00 00 05 00 00 00  06 00 00 00 07 00 00 00  |................|
+00000120  08 00 00 00 09 00 00 00  0a 00 00 00 0b 00 00 00  |................|
+00000130  0c 00 00 00 0d 00 00 00  0e 00 00 00 0f 00 00 00  |................|
+00000140  10 00 00 00 11 00 00 00  12 00 00 00 13 00 00 00  |................|
+00000150  14 00 00 00 15 00 00 00  16 00 00 00 17 00 00 00  |................|
+00000160  18 00 00 00 19 00 00 00  1a 00 00 00 1b 00 00 00  |................|
+00000170  1c 00 00 00 1d 00 00 00  1e 00 00 00 1f 20 00 00  |............. ..|
+00000180  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+00000190  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000001a0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000001b0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000001c0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000001d0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000001e0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+000001f0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|
+```
+
+# Asahi Linux (Apple Silicon): USB-PD
+
+### Introduction
+
+Apple uses custom USB-PD messages to control pin muxing on their Type-C ports for debug and other purposes. USB-PD communication takes place over the CCx line of the port (CC1 or CC2 depending on port orientation)
+
+Thanks to the t8012dev folks for providing info. See https://web.archive.org/web/20211023034503/https://blog.t8012.dev/ace-part-1/ for reference. The controller on Apple M1 Macs (2020) is the CD3217 "Ace2".
+
+You should reference the [USB-PD spec](https://www.usb.org/document-library/usb-power-delivery) for background information.
+
+Apple uses vendor-specific structured VDM(Vendor Define Message) messages with their USB ID (0x5AC), but they require messages to use the SOP'DEBUG (if originating from the UFP) or SOP''DEBUG (if originating from the DFP) packet start tokens (which are unused in the standard, and some controllers may not be able to send them). The VDM header is of the form 0x5ac8000 | (command).
+
+It is recommended to run this protocol acting as a DFP (i.e. a power source), because the Macs will only act as a DFP themselves after the OS has been booted.
+
+The following commands are in hex-encoded comma-separated format for easy pasting into [vdmtool](https://github.com/AsahiLinux/vdmtool)'s serial console. The protocol makes heavy use of 16-bit data units, packed high to low in the 32-bit VDM words, and zero terminated.
+
+Command replies use the request command ID | 0x40. The reply to command 0x10 is command 0x50, etc.
+
+### Chips
+
+* CD3215C00 "ACE1" - this seems to be a TPS65983 with different ROM/OTP code.
+* CD3217B12 "ACE2" - this is probably actual new silicon with some differences, though this is uncertain. Might be equivalent to another TI part. The initial M1 devices all use this part. Firmware organization is somewhat different.
+
+### Ports
+
+Each port on a Mac may have different VDM support. Debug stuff is usually only supported on one port
+
+#### 2020 MacBook Air (M1)
+
+The port closest to the edge has all debug stuff.
+
+#### 2020 Mac Mini (M1)
+
+The leftmost port (closest to the power input) has all the debug stuff.
+
+#### 2019 16" MacBook Pro (MacBookPro16,1 - Titan Ridge)
+
+The front and rear left ports each report 7 actions.  The rear right port reports 4 actions.  The front right port reports 3 actions.
+
+#### 2019 13" MacBook Pro (MacBookPro15,2 - Titan Ridge)
+
+The front left port reports 8 actions.  The rear left port reports 5 actions.  The rear right port reports 4 actions.  The front right port reports 3 actions.
+
+#### 2017 13" MacBook Pro (MacBookPro14,2 - Alpine Ridge)
+
+The rear left port reports 4 actions.  The front left and front right ports each report 3 actions.  The rear right port reports 2 actions.
+
+### Commands
+
+#### 0x10 Get Action List
+
+```5ac8010```
+
+Each "action" is either a thing to do or a signal to mux.
+
+Sample response from M1 Mac Mini (2020) left side port:
+
+```
+5ac8010
+>VDM 5AC8010
+<VDM RX SOP'DEBUG (7) [704F] 5AC8050 46060606 2060301 3060106 1050303 8030809 1030000
+                             ^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                             vdm hdr action list
+```
+
+This indicates support for actions 0x4606, 0x606, 0x206, 0x301, 0x306, 0x106, 0x105, 0x303, 0x803, 0x809, 0x103.
+
+The MacBookPro16,1 supports actions 0x602, 0x606, 0x601, 0x403, 0x302, 0x501 and 0x301 on the front left port, actions 0x205, 0x206, 0x103, 0x602, 0x302, 0x501 and 0x301 on the rear left port, actions 0xE04, 0x501, 0x301 and 0x302 on the rear right port and actions 0x302, 0x501 and 0x301 on the front right port.
+
+The MacBookPro15,2 supports actions 0x207, 0x205, 0x602, 0x606, 0x501, 0x601, 0x301 and 0x302 on the front left port, actions 0x403, 0x602, 0x302, 0x501 and 0x301 on the rear left port, actions 0x501, 0x103, 0x301 and 0x302 on the rear right port and actions 0x302, 0x501 and 0x301 on the front right port.
+
+The MacBookPro14,2 supports actions 0x403, 0x602, 0x301 and 0x302 on the rear left port, actions 0x302, 0x205 and 0x301 on the front left port, actions 0x302, 0x802 and 0x301 on the front right port and actions 0x301 and 0x302 on the rear right port.
+
+### 0x11 Get action Info
+
+```5ac8011,<actionid>```
+
+This returns information on a specific action, in 16-bit short units (zero terminated).
+
+For the M1 Mac Mini the following information is returned for each action:
+
+```
+Action  Info reply
+4606    0183
+0606    0183
+0206    0187 020C 0318 8001
+0301    0187 020C 0303
+0306    0187 020C 800C
+0106    8001
+0105    8000
+0303    0187 0221 0303 809E 0030 6030 000C
+0803    0187 0221 8001
+0809    0187 0221 8001
+0103    8000
+```
+
+### 0x12: Perform Action
+
+```5ac8012,<actionid>[,args]```
+
+Performs or maps a given action to a set of pins.
+
+`actionid` contains the action ID in the lower 16 bits, and fields as follows:
+
+```
+Bits  Description
+25    If 1 exits the mode, instead of entering it
+24    Persist through soft reset. Seems to do something in DFP mode.
+23    If 1 attempts to exit conflicting modes before entering this one
+22-16 Bit mask of lines to map to this action
+15-0  Action ID
+```
+
+Sample response:
+
+```
+5ac8012,40306
+>VDM 5AC8012 40306
+<VDM RX SOP'DEBUG (5) [504F] 5AC8052 44740000 306 0 0
+                             ^^^^^^^ ^^^^\------------ pin states
+                             vdm hdr connection/line state
+```
+
+* Connection/line state: A 16-bit header short (`(ConnectionState << 14) | (LineState[i] << (2 * i))` for i between 0 and 7, exclusive) followed by 7 shorts indicating which action is muxed out of each pin set. ConnectionState can be 0 for disconnected, 1 or 2 for a standard connected device depending on the orientation and 3 for audio and debug connections. LineState is a 2 bit value, which significance is not well known at the moment.
+* Pin states: one action ID per pin pair, in 16-bit shorts.
+
+In this case action 306 is mapped to pin set 2 (the third pin set).
+
+## Pin sets
+
+From 2020 Mac Mini (M1):
+
+* 0: Secondary D+,D- (USB2 data pair on VCONN side of connector)
+* 1: Primary D+,D- (USB2 data pair on CC side of connector). These are not bridged host-side and can bring out different signals, which is a feature unique to debug ports. Cables only have one pair on the CC side!
+* 2: SBU1,SBU2
+* 3-6: unknown (SSTX/SSRX pairs?)
+
+The pins are automatically adjusted for connector orientation at the Mac side, so the pins will always be the same from the cable side. The device on the other end is responsible for adjusting for orientation on that end.
+
+## Actions
+
+### 103: PD reset
+
+This needs a 0x8000 argument (taken from the get action info reply).
+
+```
+5AC8012,0103,80000000
+>VDM(D) 5AC8012 103 80000000
+Disconnect: cc1=0 cc2=0
+VBUS OFF
+Disconnected
+(PD renegotiation occurs)
+```
+
+### 105: Reboot
+
+This needs a 0x8000 argument (taken from the get action info reply).
+
+```
+5AC8012,0105,80000000
+>VDM(D) 5AC8012 105 80000000
+<VDM RX SOP"DEBUG (5) [524F] 5AC8052 44740000 306 0 0
+Disconnect: cc1=0 cc2=0
+VBUS OFF
+Disconnected
+S: DISCONNECTED
+IRQ: VBUSOK (VBUS=OFF)
+(device reboots and PD renegotiates)
+```
+#### about reboot command
+the command "5AC8012,0105,80000000" is sent through the Serial Monitor of Arduino IDE. if you want to reboot Mac more conveniently,
+you can try the following commands:
+```
+Option 1:
+echo "5AC8012,0105,80000000" | picocom -c -b 500000 --imap lfcrlf -qrx 1000 /dev/<your Arduino Serial device>
+
+Option 2:
+stty 500000 </dev/<your Arduino Serial device>
+echo > /dev/<your Arduino Serial device>
+echo 5AC8012,0105,80000000 > /dev/<your Arduino Serial device>
+```
+However due to the [default Arduino operations on Serial port](https://forum.arduino.cc/t/solved-problem-with-serial-communication-on-leonardo/139614), the above cmds probably will fail, and succeed randomly.
+It turns out that the following python code works fine by manually reseting Arduino before sending cmd data:
+```
+import serial
+import time
+ser = serial.Serial("/dev/<your Arduino Serial device>", 500000, dsrdtr=True)
+ser.dtr = True
+ser.dtr = False
+time.sleep(0.5)
+ser.dtr = True
+time.sleep(2)
+ser.write(b'5AC8012,0105,80000000\n')
+ser.close()
+```
+
+### 106: DFU / hold mode
+
+This needs a 0x8001 argument (taken from the get action info reply). It only works properly in DFP mode (Mac acting as UFP).
+
+```
+5AC8012,0106,80010000
+>VDM(D) 5AC8012 106 80010000
+<VDM RX SOP"DEBUG (5) [544F] 5AC8052 44740000 306 0 0
+(device reboots in DFU mode, no PD renegotiation occurs)
+```
+
+This mode is special. On the Mac Mini, a hard shutdown normally disables PD communications and UFP mode (Rd open). However, a hard shutdown from this mode (e.g. holding down the power button) will power down the machine while PD communications remain active. The machine can also be rebooted via 105 into normal mode, and again PD is not reset and existing modes remain active. This can be used to maintain debug connectivity through a machine reset.
+
+FIXME: or maybe it's just the persist bit in the header. Needs more tests.
+
+### 306: Debug UART
+
+Pin order: TX, RX
+
+This can be mapped to pin sets 0-2 (D+/D- B, D+/D- A, or SBU1/2). The UART uses 1.2V voltage levels.
+
+```
+5AC8012,840306
+>VDM 5AC8012 840306
+<VDM RX SOP'DEBUG (5) [584F] 5AC8052 44740000 306 0 0
+(UART is now mapped to SBU1/2)
+```
+
+pin 1 is TX and pin 2 is RX, orientation-aware (for CC=CC2 they are flipped). In other words, the SBU pin on the same side of the connector (A or B) as your CC pin is TX.
+
+### 606: DFU USB
+
+Pin order: D+, D- (of course)
+
+This is automatically mapped to pin set 1 (D+/D- primary) in DFU mode, but can be moved.
+
+To move DFU to the other D+/D- set:
+```
+5AC8012,2020606
+>VDM(D) 5AC8012 2020606
+<VDM RX SOP"DEBUG (5) [5E4F] 5AC8052 44400000 0 0 0
+5AC8012,810606
+>VDM(D) 5AC8012 810606
+<VDM RX SOP"DEBUG (5) [504F] 5AC8052 44430606 0 0 0
+(DFU is now on secondary D+/D- pair (pin set 0))
+```
+
+### 4606: Debug USB
+
+Interesting. This is not main-CPU-driven, it enumerates even when the system is off (in persistent mode). It re-enumerates on power transitions.
+
+```
+[277048.498917] usb 1-4.4.3: New USB device found, idVendor=05ac, idProduct=1881, bcdDevice= 1.20
+[277048.498920] usb 1-4.4.3: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[277048.498921] usb 1-4.4.3: Product: Debug USB
+[277048.498921] usb 1-4.4.3: Manufacturer: Apple Inc.
+```
+
+<details>
+<summary>lsusb</summary>
+
+```
+Bus 001 Device 097: ID 05ac:1881 Apple, Inc. Debug USB
+Device Descriptor:
+  bLength                18
+  bDescriptorType         1
+  bcdUSB               2.00
+  bDeviceClass          255 Vendor Specific Class
+  bDeviceSubClass       255 Vendor Specific Subclass
+  bDeviceProtocol       255 Vendor Specific Protocol
+  bMaxPacketSize0        64
+  idVendor           0x05ac Apple, Inc.
+  idProduct          0x1881
+  bcdDevice            1.20
+  iManufacturer           1 Apple Inc.
+  iProduct                2 Debug USB
+  iSerial                 0
+  bNumConfigurations      1
+  Configuration Descriptor:
+    bLength                 9
+    bDescriptorType         2
+    wTotalLength       0x0027
+    bNumInterfaces          1
+    bConfigurationValue     1
+    iConfiguration          0
+    bmAttributes         0xc0
+      Self Powered
+    MaxPower              100mA
+    Interface Descriptor:
+      bLength                 9
+      bDescriptorType         4
+      bInterfaceNumber        0
+      bAlternateSetting       0
+      bNumEndpoints           3
+      bInterfaceClass       255 Vendor Specific Class
+      bInterfaceSubClass    255 Vendor Specific Subclass
+      bInterfaceProtocol    255 Vendor Specific Protocol
+      iInterface              0
+      Endpoint Descriptor:
+        bLength                 7
+        bDescriptorType         5
+        bEndpointAddress     0x01  EP 1 OUT
+        bmAttributes            2
+          Transfer Type            Bulk
+          Synch Type               None
+          Usage Type               Data
+        wMaxPacketSize     0x0200  1x 512 bytes
+        bInterval               4
+      Endpoint Descriptor:
+        bLength                 7
+        bDescriptorType         5
+        bEndpointAddress     0x81  EP 1 IN
+        bmAttributes            2
+          Transfer Type            Bulk
+          Synch Type               None
+          Usage Type               Data
+        wMaxPacketSize     0x0200  1x 512 bytes
+        bInterval               4
+      Endpoint Descriptor:
+        bLength                 7
+        bDescriptorType         5
+        bEndpointAddress     0x82  EP 2 IN
+        bmAttributes            2
+          Transfer Type            Bulk
+          Synch Type               None
+          Usage Type               Data
+        wMaxPacketSize     0x0200  1x 512 bytes
+        bInterval               4
+Device Qualifier (for other device speed):
+  bLength                10
+  bDescriptorType         6
+  bcdUSB               2.00
+  bDeviceClass          255 Vendor Specific Class
+  bDeviceSubClass       255 Vendor Specific Subclass
+  bDeviceProtocol       255 Vendor Specific Protocol
+  bMaxPacketSize0        64
+  bNumConfigurations      1
+can't get debug descriptor: Resource temporarily unavailable
+Device Status:     0x0001
+  Self Powered
+```
+</details>
+
+### 0803: An I²C bus (3.3V)
+
+Pin order: SCL, SDA
+
+Device addresses seen (unshifted): 0x38, 0x3f
+
+It doesn't do anything interesting during normal boot, but does in macOS.
+
+Also, sometimes it just sends START 00 STOP (no ACK cycle) at slower speed (?)
+
+### 0809: Another I²C bus (3.3V)
+
+Pin order: SCL, SDA
+
+Device addresses seen (unshifted): 0x6b, 0x38, 0x3f,
+
+### TBD
+
+* 0206    weak (30kΩ) pull to 1.2V, no reaction to gnd, no transitions. Good chance this is SWD.
+* 0301    1.2V, one pin drives high, the other no drive. Another UART? high-z in DFU mode, no activity except high pin tracking power/boots.
+* 0303    Only maps to pinsets 1-2? Seems to be GND? No transitions seen. Unused UART mode?
+```
+
+# Asahi Linux (Apple Silicon): Watchdog Timer (WDT)
+
+The M1 includes a watchdog timer which can reboot the system automatically in case the kernel fails to boot or run properly. It can also be (ab)used to trigger an immediate or delayed reboot in other circumstances.
+
+The initial macho (usually m1n1) is booted with the watchdog timer enabled, so if it does nothing to it, the system will automatically reboot after a while.
+
+There's a 24MHz 32-bit timer at 0x23d2b0000+0x10, a compare value at 0x23d2b0000+0x14 (initially set to 120 seconds), and a control register at 0x23d2b0000+0x1c. When the timer exceeds or equals the compare value, and bit 0x04 in the control register is set, a reboot is triggered.
+
+The WDT is disabled by writing 0 to +0x1c, and enabled by writing 4 to +0x1c.
+
+Since the counters are 32-bit values and wrap, that means the maximum timeout is just short of three minutes.
+
+Registers 0x23d2b0000+0x0/0x4/0xc and 0x23d2b0000+0x20/0x24/0x2c seem to work like +0x10,+0x14,0x1c, but trigger a reboot into recovery mode instead.
+
+# Asahi Linux (Apple Silicon): Developer Quickstart Guide
+
+## THIS GUIDE IS LARGELY OBSOLETE
+
+This guide documents a manual installation process that is only required for kernel developers doing reverse engineering of macOS drivers using the m1n1 hypervisor.
+
+If you are a more typical developer and you want to help work on the kernel or just experiment with the platform, and are happy doing tethered boots via USB (uploading the kernel from another machine), have a look over here.
+
+If you are an end user or you would otherwise like to set up a stand-alone install, stop now. It isn't ready yet. It will be soon. Just hang tight.
+
+## Developer Quick Start Guide
+
+So you want to help us bring Linux to M1 Macs? Read on! This guide describes the recommended set-up for developing for Linux on an M1.
+
+This guide is meant for developers who want to hack on Asahi Linux. It is not representative of what the install process for end-users will look like. It is meant for experienced Linux developers who may not know anything about Macs or M1 machines.
+
+It is extremely unlikely that you will damage your computer by following these steps, but we can make no guarantees at this time. Please proceed at your own risk.
+
+For a quick idea of the steps that might be involved see this very [succinct summary](https://tg.st/u/asahi.txt) of steps. Obviously things are moving quickly so details will have changed in practise
+
+### Introduction
+
+#### Objective
+
+We will be setting up a dual-boot M1 computer with two OSes: a vanilla macOS install (optionally with reduced/permissive security), and a "stub" macOS install with permissive security that will serve as a boot wrapper for Linux (or anything else we want to run through m1n1). You will also learn about what options are available to get a hardware serial console.
+
+#### Prerequisites
+
+* An Apple M1 machine
+    We recommend the Mac Mini as a baseline target.
+    * Mac Mini: Does not require Type C power, has additional on-board PCIe hardware (Ethernet & xHCI for type A ports). Requires an HDMI monitor.
+    * MacBook Air: USB via DWC3/Type-C only. Built-in screen. SPI keyboard. Requires Type C power for charging.
+    * MacBook Pro: Like the Air, but with a Touch Bar replacing the F keys, which means your keyboard will be crippled until the drivers for that are written.
+
+* macOS installed on the machine (we assume you will start from a stock configuration with a single macOS partition)
+    * No FileVault (encryption). This will complicate things and is not tested.
+
+* A Linux development machine (any architecture)
+    * If not arm64: an `aarch64-linux-gnu` gcc crosscompiler/toolchain (clang is also supported to build m1n1 but less tested).
+
+Highly recommended:
+
+* A serial port solution. Read on for that.
+
+#### TL;DR on M1 Mac Boot
+
+Storage: the internal SSD is a GPT partitioned disk containing (initially) APFS containers, each of which contains multiple APFS volumes.
+
+The boot process:
+
+1. SecureROM (Boot ROM) in M1 silicon starts
+    * Either enters DFU mode (USB recovery) or
+    * Boots iBoot1 from NOR (SPI) flash
+2. iBoot1 (global) looks for boot policies in iSC Preboot and tries to boot the active one from its OS APFS Preboot volume (as defined in NVRAM)
+    * If the power button is held down, boots 1TR instead
+    * This is what initializes the screen and shows the Apple logo
+3. iBoot2 (per-OS copy; ~= OS loader) boots the OS
+    * Loads auxiliary CPU engine firmwares from OS APFS Preboot partition
+    * Then loads a mach-o kernel wrapped in an img4 container from the Preboot partition
+    * This is in charge of adjusting and passing in the ADT (Apple Device Tree)
+4. The OS kernel (XNU/Darwin) boots
+    * Mounts the root filesystem, etc
+
+Read Boot and PC Boot Process Differences for more info.
+
+Mini glossary:
+
+* 1TR: One True Recovery: trusted system-level recovery, includes all boot user interaction too (boot picker). Lives in its own APFS container (last partition).
+* APFS: Apple's fancypants filesystem
+    * APFS Container: ~= ZFS pool (usually backed by a GPT partition)
+    * APFS Volume: ~= ZFS dataset
+    * APFS Snapshot: ~= ZFS snapshot
+* AP Ticket: signed blob from Apple that allows you to run a given macOS version on a specific machine. "macOS version" ~= iBoot2 & firmware bundles. "Generic" ones available for use with reduced-security modes (i.e. no phone home requirement in that case).
+* Boot Policy: declares an OS bootable on a given machine. Signed and validated by SEP (locally). Stored in iSC.
+* iBoot1: First stage bootloader, finds an OS to boot
+* iBoot2: Second stage bootloader, spins up on-die auxiliary core firmwares and boots the XNU kernel (or m1n1)
+* iSC: iBoot System Container, APFS container with boot configs/stuff
+* kernelcache: kernel + kexts blob (~=linux + initramfs containing modules)
+* kext: kernel module
+* NOR: SPI NOR Flash on board containing iBoot1, product customization data, nvram
+* SecureROM: Boot ROM on the M1 silicon die
+* SEP: Secure Enclave Processor ~= TPM or Secure Monitor in other platforms (it's a separate core here).
+* SFR: System Firmware and Recovery (iBoot1 + iSC partition + 1TR partition). Downgrade protected.
+* Startup Security modes
+    * Full Security: Full secureboot, no non-Apple software can run except for signed & ad-hoc userspace binaries under macOS if allowed by the user, enforces AP tickets (no macOS downgrades).
+    * Reduced Security: Allows third-party kexts, management, etc.
+    * Permissive Security: Allows unsigned kernels (this is what we want).
+* XNU: the base of Darwin, the macOS kernel
+
+Notes:
+
+* M1 machines do not support *any* bootloader-level user interaction or keyboard shortcuts or anything.
+    * The only thing iBoot1 can see is whether you're holding down the power button or not.
+    * The "boot picker" is a macOS application running under 1TR. Yes, really.
+* M1 machines *cannot* boot from external storage.
+    * Picking an external disk in the boot picker will *copy its entire Preboot partition to the iSC* and generate a boot policy. This is morally equivalent to having the entire /boot on Linux on internal storage. **These machines cannot boot macOS kernels from external storage, ever**, at least using current firmware.
+
+#### Further Reading
+
+* Glossary
+* Boot
+* PC Boot Process Differences
+* NVRAM
+* Stock Partition Layout
+
+#### If things go wrong
+
+M1 Macs are effectively unbrickable as long as you do not write to SPI Flash (we highly discourage declaring the NOR Flash in the Linux devicetree: we are not aware of any reason to touch it at this point, so all it does is massively increase the risk of catastrophe; we will proceed with caution and safeguards if it ever becomes necessary to access directly). However, they do rely on software installed on the internal SSD storage to boot normally and into 1TR.
+
+If you end up with your Mac in an unbootable state, follow [apple's DFU recovery instructions](https://support.apple.com/en-in/guide/apple-configurator-2/apdd5f3c75ad/mac). You will need another Mac running macOS to perform this process (Intel ones are fine). This should not happen if you follow the steps on this guide normally, but may happen if you end up accidentally writing to internal storage incorrectly (e.g. wiping the entire block device or screwing up the GPT partition table).
+
+Eventually, it should be possible to use [idevicerestore](https://github.com/libimobiledevice/idevicerestore) to perform this same process from a Linux machine, but this isn't ready yet.
+
+While DFU boot works with a totally corrupted NOR flash, vital product identification and calibration data is stored there and you cannot restore this without Apple's help; you will have to send the machine in for repairs so they can re-provision its identity and run manufacturing testing and calibration. So, stay away from touching NOR flash.
+
+### Setup
+
+#### Step 0: Upgrade macOS
+
+You need at least macOS 11.2. Don't bother with older versions, they won't work.
+
+You will need to have gone through the macOS first-setup, including having created an administrator user with a password.
+
+#### Step 1: Partitioning
+
+You are starting here:
+
+* disk0s1: iBoot System Container
+* disk0s2: Macintosh HD (OS #1 APFS container)
+* disk0s3: 1TR (One True Recovery OS)
+
+We want to get here:
+
+* disk0s1: iBoot System Container
+* disk0s2: Macintosh HD (OS #1 macOS APFS container)
+* disk0s3: Linux (OS #2 "fake macOS" APFS container)
+* disk0s4: Linux /boot (FAT32)
+* disk0s5: Linux / (ext4)
+* disk0s6: 1TR (One True Recovery OS)
+
+Note that storage is not yet supported in our tree or bootloader, but we are targeting this partition layout _a priori_. disk0s3 will be our "stub" macOS, which at this time will be used to hold a full macOS install (eventually we will provide tooling to allow this to be a minimal partition containing only boot files, to avoid wasted space, but this is not ready yet).
+
+Assuming you have a 500GB model, follow these commands (note that your machine may freeze for several minutes while these commands are running):
+
+```shell
+# diskutil apfs resizeContainer disk0s2 200GB
+# diskutil addPartition disk0s2 APFS Linux 80GB
+# diskutil addPartition disk0s5 FAT32 LB 1GB
+# diskutil addPartition disk0s4 FAT32 LR 0
+```
+
+You need at least 80GB for the stub partition, because the macOS install/update process is very inefficient. This will not be necessary in the future, once we have our own setup process.
+
+Shrinking the OS APFS partition can be done on-line.
+
+Each invocation of `diskutil addPartition` needs to be passed the partition node
+of the partition *prior* to the new partition to be created. This can vary, so
+run `diskutil list` prior to every instance and pick the device name of the last
+created partition. In the example above, `Linux` ended up as disk0s5 and `LB`
+ended up as disk0s4. Go figure. This gets reset after a reboot.
+
+The volume name of the stub partition will determine the OS name in the boot picker, so call it "Linux".
+
+We can change the FS and GPT type of the true Linux root and boot partitions later.
+
+#### Step 2: Install macOS in the stub partition
+
+Shut down the machine. Boot with the power button held down, until "Loading startup options..." appears. This enters 1TR, the OS recovery environment.
+
+Select "Options" in the boot picker. You may be prompted to enter your credentials.
+These are the login credential for the main macOS installation.
+
+In the main recovery menu, select "Reinstall macOS Big Sur".
+
+Follow the prompts, and select "Linux" as the target volume.
+
+Wait a while. This will reboot the machine into the new OS automatically.
+
+#### Step 3: Go through initial setup
+
+Go through OS first-time setup. Create an administrator user and password.
+
+Check the OS version. If it is not 11.2, you should update to at least this version.
+
+Shut down the machine again.
+
+#### Step 4: Downgrade security
+
+Boot into 1TR again ("Options" entry in the boot picker).
+
+In the top menu bar, go to Utilities → Terminal. This brings up a root shell.
+
+Find the volume group ID of your stub partition:
+
+```shell
+# diskutil apfs listVolumeGroups | grep -B3 Linux | grep Group
+```
+
+Then downgrade security:
+
+```shell
+# bputil -nkcas
+```
+
+Select the matching OS install ID, and follow the prompts. You will need to enter the credentials that you created in step 3.
+
+Further disable SIP for good measure. This one is nice enough to ask you to pick the OS by name:
+
+```shell
+# csrutil disable
+```
+Note: If you get strange permission errors such as `Failed to create local policy` you may have to reset the system security policy first via
+```shell
+# csrutil clear
+```
+At this point you are ready to use custom kernels. Congrats!
+
+### Getting a serial console
+
+Having a serial console is indispensable for a fast development cycle and to debug low-level issues.
+
+M1 Macs expose their debug serial port over one of their Type C ports (the same one used for DFU). On MacBooks, this is the rear left port. On the Mac Mini, this is the port closest to the power plug.
+
+The target machine can also be hard-rebooted using USB-PD VDM commands, making for a quick test cycle (no holding down power buttons).
+
+See USB-PD for details on the USB-PD VDM commands and what you can do with them.
+
+The serial port is a UART using 1.2V logic levels, and requires vendor-specific USB-PD VDM commands to enable. Thus, making a compatible cable is nontrivial. You have the following options.
+
+#### Using an M1 machine
+
+If you have two M1 boxes, this is the simplest solution. Just grab [macvdmtool](https://github.com/AsahiLinux/macvdmtool/), connect both machines with a standard Type C SuperSpeed cable using the DFU port on *both* machines, and that's it!
+
+**IMPORTANT NOTE:** The cable needs to be the USB 3 / SuperSpeed type. USB 2 only cables won't work, **the charging cable that comes with the MacBook/MacBook Air will not work** and neither will most other cheap cables or cables marketed for their charging capacity. If it doesn't say "SuperSpeed" or "USB3.0" in the package it almost certainly won't work. If it's thin and bendy it is almost certainly *not* a SuperSpeed cable. Cables that work need to have upwards of **15** wires inside them; if it doesn't feel like it could possibly have that many wires inside, it is not the cable you need. If you are sure your cable is SuperSpeed capable (i.e. devices do enumerate as SuperSpeed through it) and it still doesn't work, then it is non-compliant and the manufacturer deserves to be shamed on their Amazon reviews page, because it means they didn't connect the SBU1/2 pins.
+
+```shell
+$ xcode-select --install
+$ git clone https://github.com/AsahiLinux/macvdmtool
+$ cd macvdmtool
+$ make
+$ sudo ./macvdmtool reboot serial
+```
+
+You should see something like this:
+
+```
+Mac type: J313AP
+Looking for HPM devices...
+Found: IOService:/AppleARMPE/arm-io@10F00000/AppleT810xIO/i2c0@35010000/AppleS5L8940XI2CController/hpmBusManager@6B/AppleHPMBusController/hpm0/AppleHPMARM
+Connection: Sink
+Status: APP
+Unlocking... OK
+Entering DBMa mode... Status: DBMa
+Rebooting target into normal mode... OK
+Waiting for connection........ Connected
+Putting target into serial mode... OK
+Putting local end into serial mode... OK
+Exiting DBMa mode... OK
+```
+
+See the macvdmtool page or just run it without arguments for a list of supported commands. Your serial port device is `/dev/cu.debug-console`. You can try picocom with: `sudo picocom -q --omap crlf --imap lfcrlf -b 115200 /dev/tty.debug-console`.
+
+NOTE: if you have enabled serial debug output on your host machine (via nvram settings), the serial port device will be in use by the kernel. You need to turn that off to use it as a generic serial port.
+
+#### DIY Arduino-based USB-PD interface
+
+You can build a DIY USB-PD interface with the following parts:
+
+* An Arduino or clone
+* An FUSB302 chip, either stand-alone or on a breakout board
+* A USB Type C breakout board (get a male one, plugging in directly into the target, for the most flexibility)
+* A 1.2V compatible UART interface
+
+Note that most FUSB302 breakout boards will not usefully break out the Type C pins you need, so it's best to use a separate full breakout board.
+
+Go to the [vdmtool](https://github.com/AsahiLinux/vdmtool) repository for more information and a wiring list. Documentation is a bit sparse at the moment. You can ask us on IRC (OFTC/#asahi) if you need help.
+
+1.2V compatible UART interfaces are relatively rare. 1.8V ones will usually work for input (RX); you can use a resistor divider to step down the TX voltage (`TX -- 470Ω -+- 220Ω -- GND` will step down 1.8V TX to 1.22V at the `+` point).
+
+The default `vdmtool` code will put serial on the SBU1/SBU2 pins. At the device side connector (no cable), TX (output from the Mac) will be on the SBU1 pin on the connector side that has the active CC line (you should only connect one), and RX (input to the Mac) will be directly opposite the CC line.
+
+This is all rather rudimentary because it's a stop-gap for the proper solution, which is...
+
+#### Flexible USB-PD Debug Interface (project name TBD)
+
+In the coming weeks we'll be designing an open hardware interface for interfacing to M1 serial ports, and more (supporting other debug pinsets on Apple devices, as well as UARTs on other devices such as certain Android phones, etc). Stay tuned for more information. Established kernel developers who want to get an early prototype when they become available should contact marcan.
+
+#### USB gadget mode using a standard USB cable
+
+m1n1 now supports exposing its debug console and proxy interface via a standard USB [CDC-ACM](https://en.wikipedia.org/wiki/USB_communications_device_class) device. All you need is a standard USB cable (C to C or A to C, as appropriate for your host machine).
+
+This interface is much faster than a serial port, and is the preferred way of using m1n1 remotely. However, a serial console is still recommended in addition to this for low-level debugging and development.
+
+After booting m1n1, you will now see two CDC-ACM device appear (e.g. as `/dev/ttyACM0` and `/dev/ttyACM1` on Linux or `/dev/tty.usbmodemP_01` and `/dev/tty.usbmodemP_03` on macOS):
+```
+[977820.091168] usb 2-2: USB disconnect, device number 95
+[977820.832569] usb 2-2: new high-speed USB device number 96 using xhci_hcd
+[977821.069287] usb 2-2: New USB device found, idVendor=1209, idProduct=316d, bcdDevice= 1.00
+[977821.069296] usb 2-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[977821.069300] usb 2-2: Product: m1n1 uartproxy da44067
+[977821.069303] usb 2-2: Manufacturer: Asahi Linux
+[977821.069305] usb 2-2: SerialNumber: P-0
+[977821.070574] cdc_acm 2-2:1.0: ttyACM0: USB ACM device
+[977821.070825] probe of 2-2:1.0 returned 1 after 323 usecs
+[977821.071036] cdc_acm 2-2:1.2: ttyACM1: USB ACM device
+[977821.071099] probe of 0000:00:02.0 returned 0 after 19 usecs
+[977821.071262] probe of 2-2:1.2 returned 1 after 284 usecs
+[977821.071375] probe of 2-2 returned 1 after 1838 usecs
+[977821.071428] probe of 0000:00:02.0 returned 0 after 9 usecs
+```
+
+When running the python proxyclient commands `proxyclient/tools/{shell,chainload,linux}.py` as described below (N.B.: see below for python version and installation requirements) you must specify the USB ACM serial device. e.g. for `shell.py`:
+```shell
+$ M1N1DEVICE=/dev/ttyACM0
+$ export M1N1DEVICE
+$ python3 proxyclient/tools/shell.py
+```
+    * Can start up a terminal program on the 2nd tty which linux console output can be made to go to
+```
+picocom /dev/ttyACM1
+```
+
+Note that this method cannot (yet) be used as an earlycon for Linux, and USB gadget support is not yet in our main Linux tree either.
+
+### Using m1n1
+
+m1n1 is our initial bootloader, which is in charge of pretending to be a XNU kernel and performing Apple-specific initialization.
+
+Currently, m1n1 works as a serial "proxy" server, controlled via Python scripts from a host. In this way, you can load kernels via serial or USB and also explore the hardware interactively, with a Python console.
+
+#### Debian build dependencies
+```shell
+$ sudo apt install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross device-tree-compiler imagemagick
+```
+To run the python proxy clients you need a newer version of python3 than default - 3.9 works
+* Download latest stable (3.9.5) [16-May-2021] and build [Building latest python on Debian 10](https://linuxize.com/post/how-to-install-python-3-9-on-debian-10/)
+* Install the various packages required as user a normal user
+```shell
+python3.9 -m pip install pyserial construct serial.tool
+```
+#### Building
+
+You need an `aarch64-linux-gnu-gcc` cross-compiler toolchain (or a native one, if running on ARM64). You also need `dtc` (the devicetree compiler) and `convert` (from ImageMagick) for the boot logos.
+
+```shell
+$ git clone --recursive https://github.com/AsahiLinux/m1n1.git
+$ cd m1n1
+$ make
+```
+
+The output will be in `build/m1n1.macho`.
+
+#### Installation
+
+Boot your Mac into 1TR, then pull up the terminal. You can use the network to copy files over - either SSH from the Mac or just use curl.
+
+For example, on your build machine:
+
+```shell
+$ cd m1n1/build
+$ python3 -m http.server
+```
+
+And on your target machine:
+
+```shell
+# curl buildmachine.lan:8000/m1n1.macho > m1n1.macho
+```
+
+To install m1n1 into the stub partition as a custom kernelcache:
+
+```shell
+# kmutil configure-boot -c m1n1.macho -C -v /Volumes/Linux
+```
+
+Type in your credentials. If everything went well, you can restart and boot into m1n1!
+
+If you ever need to boot the stub partition back into macOS afterwards, enter 1TR again, open the Terminal, get the partition ID, and run:
+```
+# bputil -n
+```
+
+#### Direct payload booting
+
+m1n1 supports running payloads embedded directly in the binary. This allows you to boot Linux (or a subsequent bootloader stage) without the need for serial interaction. Currently, debug output is over serial only; framebuffer debug console support is coming soon.
+
+To merge m1n1 with payloads, just concatenate them:
+
+```shell
+$ cat build/m1n1.macho Image.gz build/dtb/apple-j274.dtb initramfs.cpio.gz > m1n1-payload.macho
+```
+**Note:** M1N1 is now checking the model read from the Hw versus the one in the device tree(dtb file) and will not execute the payload if they are not matching. See payload_run in src/payload.c. j274 stands for MacMini Hw model.
+
+The maximum cumulative payload size is currently 64 MiB. You can change this at the top of `m1n1.ld` if you need more. Bear in mind this incurs a fixed runtime memory cost when using m1n1 interactively, even with no payload (though this memory can be reclaimed by the next stage), and chainloading m1n1 will currently "waste" this memory (the next iteration is loaded above this region and cannot use memory "under" it).
+
+Supported payload file formats:
+
+* Linux ARM64 kernel images (or compatible). Must be compressed or last payload.
+* Devicetree blobs (FDT). May be uncompressed or compressed.
+* Initramfs cpio images. Must be compressed.
+
+Supported compression formats:
+
+* gzip
+* xz
+
+#### Host setup
+
+m1n1 currently requires a serial console for interactive usage or to get debug info. Go to the getting a serial console section to learn more about available options.
+
+**NOTE(2021-02-06)**: we will add a framebuffer console to make debugging easier without serial soon. USB OTG support is also planned in the future, so you will be able to interact with m1n1 with a standard USB C cable and load kernels faster.
+
+To use the m1n1 proxyclient, you need the Python packages `pyserial` and `construct`. If your distribution does not provide them for you, you can use:
+
+```shell
+$ pip install --user pyserial construct
+```
+
+If you are on macOS, install python3.9 using Homebrew. The OS version of Python has problems with readline history files (?):
+
+```shell
+$ arch -x86_64 brew install python
+$ pip3.9 install --user pyserial construct
+```
+
+You can also use macports to install python and pip and then install the dependencies using pip as root. Macports has a native build for M1.
+
+```shell
+$ sudo su -
+$ port install python39 py39-pip
+$ pip install pyserial construct
+```
+
+#### Usage
+
+To use the proxyclient scripts, you need to set the envar `M1N1DEVICE` to your serial port device. When using another M1 mac as the host, use `export M1N1DEVICE=/dev/cu.debug-console`. For a Linux host connecting via USB, use something like `export M1N1DEVICE=/dev/ttyACM0`.
+
+Things to do:
+
+##### Playground shell
+
+Run `python shell.py` for an interactive debug shell.
+
+```python
+>>> read32(0x800000000) # Read the first word of RAM
+0x484f6666
+>>> memset32(fb, 0x000003ff, 1920 * 1080 * 4) # turn the framebuffer blue
+>>> mrs(HCR_EL2) # only some registers supported, feel free to add more in utils.py
+0x30488000000
+>>> d = readmem(base, 0x10) # read and hexdump the first 16 bytes of m1n1 (mach-o header)
+>>> chexdump(d)
+00000000  cf fa ed fe 0c 00 00 01  02 00 00 00 0c 00 00 00  |................|
+# allocate a buffer, read the AIC registers, and dump them
+# using a buffer is recommended for registers because `readmem` will read
+# byte-by-byte twice and complain if the data changes (checksum).
+>>> AIC = 0x23b100000
+>>> data = malloc(0x8000) # this is python-side malloc, allocs vanish when the script exits
+>>> memcpy32(data, AIC, 0x8000)
+>>> chexdump32(d)
+00000000  00000007 000a0380 00180018 00000000 e0477971 00000000 000000f0 00000000
+00000020  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+00000040  *
+00003320  00000000 00000000 00000000 00000001 00000000 00000000 00000000 00000000
+[...]
+>>> u.msr(DAIF, u.mrs(DAIF) & ~0x3c0) # Enable IRQs
+>>> mon.add(AIC, 0x8000) # Monitor the AIC registers
+[...]
+>>> write32(AIC + 0x2008, 1) # Fire off an IPI to ourselves
+TTY> Exception: IRQ          # These debug messages are from m1n1's IRQ handler
+TTY>  type: 4 num: 1
+# Then the register monitor prints changed registers automatically,
+# with color coding we can't show here
+000000023b100020 00000000 00000000 00000000 00000000 00000001 00000000 00000000 00000000
+000000023b102000 00000000 00000000 00000001 00000001 00000000 00000000 00000000 00000000
+000000023b102020 00000000 00000001 00000001 00000000 00000000 00000000 00000000 00000000
+000000023b105000 00000000 00000000 00000001 00000001 00000000 00000000 00000000 00000000
+[...]
+# There is support for recovering from simple faults
+>>> read64(0)
+TTY> Exception: SYNC
+TTY> Running in EL2
+TTY> MPIDR: 0x80000000
+TTY> Registers: (@0x81368bde0)
+TTY>   x0-x3: 0000000000000000 000000081360c004 0000000000000002 000000081360c004
+TTY>   x4-x7: 000000081368bfa8 0000000000007a69 000000081360c004 0000000000000000
+TTY>  x8-x11: 0000000000000000 0000000000000000 0000000000000000 00000000aaaaaaab
+TTY> x12-x15: 000000000000002c 00000008135b5488 000000081368bb80 0000000000000000
+TTY> x16-x19: 00000008135aaabc 0000000000000000 0000000000000000 000000081368bf88
+TTY> x20-x23: 000000081368bfb0 0000000813608000 0000000000000000 0000000002aa55ff
+TTY> x24-x27: 0000000003aa55ff 000000081360c000 0000000001aa55ff 000000081368bfb0
+TTY> x28-x30: 0000000000000000 000000081368bee0 00000008135abb98
+TTY> PC:       0x8135aaa9c (rel: 0xaa9c)
+TTY> SPSEL:    0x1
+TTY> SP:       0x81368bee0
+TTY> SPSR_EL2: 0x80000009
+TTY> FAR_EL2:  0x0
+TTY> ESR_EL2:  0x96000018 (data abort (current))
+TTY> L2C_ERR_STS: 0x11000ffc00000080
+TTY> L2C_ERR_ADR: 0x300000000000000
+TTY> L2C_ERR_INF: 0x1
+TTY> SYS_E_LSU_ERR_STS: 0x0
+TTY> SYS_E_FED_ERR_STS: 0x0
+TTY> SYS_E_MMU_ERR_STS: 0x0
+TTY> Recovering from exception (ELR=0x8135aaaa0)
+0xacce5515abad1dea
+```
+Note: If you get an error that says ```proxy.ProxyCommandError: Reply error: Bad Command``` you most
+likely need to upgrade the m1n1 on the M1. A quick way around this is to just upload the newest m1n1.macho via the chainload.py as described below:
+##### Loading another m1n1
+
+Useful to test changes without using `kmutil` again.
+
+```shell
+$ python chainload.py ../build/m1n1.macho
+Base at: 0x803c5c000
+FB at: 0x9e0df8000
+Loading 442368 bytes to 0x812ce0000
+....................................................
+Jumping to 0x812ce4800
+TTY> m1n1
+TTY> sc: Initializing
+TTY> CPU init... CPU: M1 Icestorm
+[...]
+TTY> m1n1 vf14489f
+TTY> Copyright (C) 2021 The Asahi Linux Contributors
+TTY> Licensed under the MIT license
+[...]
+Proxy is alive again
+```
+
+##### Boot a Linux kernel
+
+This is what you're here for, right? :-).
+
+```shell
+$ python linux.py -b 'earlycon console=ttySAC0,1500000 console=tty0 debug' Image.gz apple-j274.dtb initramfs.cpio.gz
+```
+
+If you are using USB to talk to m1n1 but would like to get a serial console to Linux, use the `--tty` argument. For example, to use `/dev/ttyACM0` for m1n1 and `/dev/ttyUSB0` for Linux, use:
+
+```shell
+$ export M1N1DEVICE=/dev/ttyACM0
+$ python linux.py --tty /dev/ttyUSB0 -b 'earlycon console=ttySAC0,1500000 console=tty0 debug' Image.gz apple-j274.dtb initramfs.cpio.gz
+```
+
+<details>
+ <summary>sample boot log</summary>
+
+```
+Base at: 0x815300000
+FB at: 0x9e0df8000
+Loading 2046483 bytes to 0x8214fc000..0x8216efa13...
+..........................................................................................................................................................................................................................................................
+Loading DTB to 0x8216efa40...
+Kernel_base: 0x821800000
+Loading 953623 initramfs bytes to 0x821700000...
+.....................................................................................................................
+TTY> Starting secondary CPUs...
+TTY> Starting CPU 1 (0:1)... OK
+TTY>   Stack base: 0x8153ac040
+TTY>   MPIDR: 0x80000001
+TTY>   CPU: M1 Icestorm
+TTY>   Index: 1 (table: 0x8153c4080)
+TTY>
+TTY> Starting CPU 2 (0:2)... OK
+TTY>   Stack base: 0x8153b0040
+TTY>   MPIDR: 0x80000002
+TTY>   CPU: M1 Icestorm
+TTY>   Index: 2 (table: 0x8153c40c0)
+TTY>
+TTY> Starting CPU 3 (0:3)... OK
+TTY>   Stack base: 0x8153b4040
+TTY>   MPIDR: 0x80000003
+TTY>   CPU: M1 Icestorm
+TTY>   Index: 3 (table: 0x8153c4100)
+TTY>
+TTY> Starting CPU 4 (1:0)... OK
+TTY>   Stack base: 0x8153b8040
+TTY>   MPIDR: 0x80010100
+TTY>   CPU: M1 Firestorm
+TTY>   Index: 4 (table: 0x8153c4140)
+TTY>
+TTY> Starting CPU 5 (1:1)... OK
+TTY>   Stack base: 0x8153bc040
+TTY>   MPIDR: 0x80010101
+TTY>   CPU: M1 Firestorm
+TTY>   Index: 5 (table: 0x8153c4180)
+TTY>
+TTY> Starting CPU 6 (1:2)... OK
+TTY>   Stack base: 0x8153c0040
+TTY>   MPIDR: 0x80010102
+TTY>   CPU: M1 Firestorm
+TTY>   Index: 6 (table: 0x8153c41c0)
+TTY>
+TTY> Starting CPU 7 (1:3)... OK
+TTY>   Stack base: 0x8153c4040
+TTY>   MPIDR: 0x80010103
+TTY>   CPU: M1 Firestorm
+TTY>   Index: 7 (table: 0x8153c4200)
+TTY>
+TTY> FDT: initrd at 0x821700000 size 0xe8d17
+TTY> FDT: framebuffer@9e0df8000 base 0x9e0df8000 size 0x7e9000
+TTY> FDT: DRAM at 0x800000000 size 0x200000000
+TTY> FDT: Usable memory is 0x80134c000..0x9db5e0000 (0x1da294000)
+TTY> FDT: CPU 0 MPIDR=0x0 release-addr=0x8153c4050
+TTY> FDT: CPU 1 MPIDR=0x1 release-addr=0x8153c4090
+TTY> FDT: CPU 2 MPIDR=0x2 release-addr=0x8153c40d0
+TTY> FDT: CPU 3 MPIDR=0x3 release-addr=0x8153c4110
+TTY> FDT: CPU 4 MPIDR=0x10100 release-addr=0x8153c4150
+TTY> FDT: CPU 5 MPIDR=0x10101 release-addr=0x8153c4190
+TTY> FDT: CPU 6 MPIDR=0x10102 release-addr=0x8153c41d0
+TTY> FDT: CPU 7 MPIDR=0x10103 release-addr=0x8153c4210
+TTY> FDT prepared at 0x8193f0000
+Uncompressing...
+5758984
+Decompress OK...
+Ready to boot
+DAIF: 3c0
+MMU: shutting down...
+MMU: shutdown successful, clearing caches
+Booting kernel at 0x821800000 with fdt at 0x8193f0000
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x611f0221]
+[    0.000000] Linux version 5.11.0-rc6-00015-gdc1ce163506d (marcan@raider) (aarch64-linux-gnu-gcc (Gentoo 10.2.0-r5 p6) 10.2.0, GNU ld (Gentoo 2.35.1 p2) 2.35.1) #201 SMP PREEMPT Fri Feb 5 03:15:40 JST 2021
+[    0.000000] Machine model: Apple Mac Mini M1 2020
+[    0.000000] earlycon: s5l0 at MMIO32 0x0000000235200000 (options '1500000')
+[    0.000000] printk: bootconsole [s5l0] enabled
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x000000080134c000-0x00000009db5dffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x000000080134c000-0x00000009db5dffff]
+[    0.000000] Zeroed struct page in unavailable ranges: 648 pages
+[    0.000000] Initmem setup node 0 [mem 0x000000080134c000-0x00000009db5dffff]
+[    0.000000] On node 0 totalpages: 485541
+[    0.000000]   DMA zone: 1897 pages used for memmap
+[    0.000000]   DMA zone: 0 pages reserved
+[    0.000000]   DMA zone: 485541 pages, LIFO batch:15
+[    0.000000] percpu: Embedded 6 pages/cpu s57888 r0 d40416 u98304
+[    0.000000] pcpu-alloc: s57888 r0 d40416 u98304 alloc=6*16384
+[    0.000000] pcpu-alloc: [0] 0 [0] 1 [0] 2 [0] 3 [0] 4 [0] 5 [0] 6 [0] 7
+[    0.000000] Detected VIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Virtualization Host Extensions
+[    0.000000] CPU features: kernel page table isolation disabled by kernel configuration
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Address authentication (IMP DEF algorithm)
+[    0.000000] CPU features: detected: FIQs
+[    0.000000] alternatives: patching kernel code
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 483644
+[    0.000000] Kernel command line: earlycon debug
+[    0.000000] Dentry cache hash table entries: 1048576 (order: 9, 8388608 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 524288 (order: 8, 4194304 bytes, linear)
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] Memory: 7715584K/7768656K available (3136K kernel code, 1144K rwdata, 640K rodata, 512K init, 455K bss, 53072K reserved, 0K cma-reserved)
+[    0.000000] random: get_random_u64 called from __kmem_cache_create+0x30/0x4b4 with crng_init=0
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu:     RCU restricting CPUs from NR_CPUS=16 to nr_cpu_ids=8.
+[    0.000000]  Trampoline variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=8
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] aic_of_ic_init: AIC: initialized with 896 IRQs, 2 FIQs, 2 IPIs, 32 vIPIs
+[    0.000000] arch_timer: cp15 timer(s) running at 24.00MHz (phys).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x588fe9dc0, max_idle_ns: 440795202592 ns
+[    0.000000] sched_clock: 56 bits at 24MHz, resolution 41ns, wraps every 4398046511097ns
+[    0.000650] Console: colour dummy device 80x25
+[    0.000958] printk: console [tty0] enabled
+[    0.001273] printk: bootconsole [s5l0] disabled
+
+BusyBox v1.30.1 (Debian 1:1.30.1-6+b1) built-in shell (ash)
+Enter 'help' for a list of built-in commands.
+
+/bin/sh: can't access tty; job control turned off
+/ #
+```
+
+</details>
+
+The script currently supports input and output for the TTY passthrough.
+
+# Asahi Linux (Apple Silicon): Introduction to Apple Silicon
+
+### Foreword
+
+This document attempts to explain the Apple Silicon (i.e. M1 and later) Mac boot ecosystem (henceforth "AS Macs"), as it pertains for how open OSes interoperate with the platform.
+
+It is intended for developers and maintainers of Linux, BSD and other OS distributions and boot-related components, as well as users interested in the platform, and its goal is to cover the overall picture without delving into excessive technical detail. Specifics should be left to other pages. It also omits details that only pertain to macOS (such as how kernel extensions work and how they are loaded).
+
+The information here is based on how things work in system firmware and macOS versions 12.0 (Monterey) and later. A number of rapid design changes took place in the first year after the initial M1 Mac announcement; although older 11.x firmwares are usable, they are obsolete and buggy in various ways, and attempting to cover these changes would make things too confusing. We expect users wishing to run open OSes to run system firmware corresponding to macOS 12.1 or later, for practical reasons (though they may have older versions of macOS itself installed).
+
+Please drop by #asahi on OFTC if you have general questions or feedback, or ping us on #asahi-dev if you are a developer and would like to discuss technical aspects ([further info](https://asahilinux.org/community/)).
+
+### Design goals
+
+AS Macs have the following design goals:
+
+* Made for macOS
+* Open to other OSes
+* Mandatory secure boot (with user control)
+* Secure even against attackers with physical access
+* Resistant to supply-chain attacks
+* Defense in depth (no blind trust in coprocessors/firmware)
+* Native dual/multiboot with backwards compatibility
+* Brick-proof
+* Recoverable security (can be restored to known-good state by users)
+
+Keep these design goals in mind as you read through this document, as they explain a lot of the decisions that went into the system architecture. Apple's approach to third-party OSes is essentially "have fun". We do not have any expectations of direct support, documentation, or additional development effort from them, nor do we expect them to attempt to hinder third-party OSes in any deliberate way. They have explicitly developed the ability to securely run third-party OSes and bootloaders on these machines, and left the rest to us.
+
+Apple documents much of their security design in their [platform security guide](https://support.apple.com/guide/security/welcome/web), which should be considered the authoritative reference for these platforms. Nonetheless, the guide does not go into the fine technical points of the system, and we have learned about many further details through experimentation and reverse engineering.
+
+These systems are engineered to run macOS, and make no explicit concessions for supporting other OSes; the ability to boot custom kernels can be viewed as official support for self-compiled builds of the [macOS kernel](https://github.com/apple-oss-distributions/xnu.git), and non-macOS OSes need to behave like macOS does as far as their interactions with the rest of the platform. In other words, the ABI specification for every aspect of boot and firmware interaction is "whatever macOS does". There is no attempt to enforce actual usage of macOS (no evil checks or anything of that sort), so the system is open to any OS as long as it follows the macOS boot ABI.
+
+#### On secure boot, user control, and licensing
+
+It would be remiss not to briefly cover where these machines stand in terms of user control and trustability. Apple Silicon machines are designed first and foremost to provide a secure environment for typical end-users running macOS as signed by Apple; they prioritize user security against third-party attackers, but also attempt to limit Apple's own control over the machines in order to reduce their responsibility when faced with government requests, to some extent. In addition, the design preserves security even when a third-party OS is installed. The entire architecture is complicated and the details subtle, but to summarize a few key points:
+
+* Boot components are signed and opaque (encrypted)
+* Runtime components (e.g. firmware and macOS itself) are signed and transparent (plaintext)
+    * With the exception of the SEP (Secure Enclave Processor, a TPM equivalent), which is optional and disabled by default
+    * And two small blobs (SMC and PMU) which are merely incidentally encrypted; it would be nice to get Apple to disclose these, but they have a rather small I/O surface.
+* Brick recovery / total system flash (DFU) requires phoning home
+* Normal operation, including OS installs, can be performed off-line with physical user presence. It is possible to take an out-of-the-box Mac and install Linux on it without ever connecting it to a network.
+* Owner control is asserted on first boot (you become machine owner by going through the macOS setup flow and creating the first admin user).
+* The normal bootloader flow is minimal and has a small attack surface (no USB, network, etc.)
+* No runtime blobs are designed to have total system access (no ME, no PSP, no TrustZone, nothing of that sort). Almost all blobs are running behind IOMMUs or similar firewalls, with the sole exception of the GPU firmware\*. All code running on the main CPUs is under the control of the OS.
+
+This puts them somewhere between x86 PCs and a libre-first system like the [Talos II](https://www.raptorcs.com/TALOSII/) in terms of freedom to replace firmware and boot components; while a number of blobs are required in order to boot the system, none of those have the ability to take over the OS or compromise it post-boot (unlike, say, Intel ME and AMD PSP on recent systems, or the DMA-capable chips on the LPC bus running opaque blobs that exist on even [old ThinkPads](https://ryf.fsf.org/products/TET-X200)).
+
+AS machines use a large number of auxiliary firmware blobs, each dedicated to a specific purpose and running on a separate CPU core. This is better than having a smaller number of kitchen sink blobs (like Intel ME), since each blob can only affect a particular subsystem (e.g. display, storage, camera), which makes it harder for multiple blobs to collude in order to compromise the user in a meaningful way. For example, the blob running inside the keyboard controller has no mechanism to communicate with the blob running on the WiFi card, and thus cannot implement a keylogger surreptitiously; the blob running on the display controller similarly has no way to communicate with the network, and thus can't implement a secret screen scraper.
+
+From a security perspective, these machines may possibly qualify as the most secure general purpose computers available to the public which support third-party OSes, in terms of resistance to attack by non-owners. This is, of course, predicated on some level of trust in Apple, but some level of trust in the manufacturer is required for any system (there is no way to prove the non-existence of hardware backdoors on any machine, so this is not as much of a sticking point as it might initially seem).
+
+This design does make it somewhat more awkward for users to install a third-party OS than we're used to on other platforms (this is standard fare in order to protect against malware and users being misled into compromising their machines), and this is covered in the rest of this guide.
+
+On the licensing front:
+
+* You *do* have to click through Apple's EULA in order to use the machines at all.
+* Apple gives users explicit permission to run their own OS in their EULA.
+* Apple does not give users permission to redistribute system firmware, but
+* Apple provides all current and past versions of complete system images (firmware and macOS) on a well-known, unauthenticated HTTPS CDN, and
+* Apple's EULA grants all Mac owners a license to use these images.
+
+As with all EULAs, there are some nonsensical points in Apple's (lawyers always seem to be out of sync with actual product direction and design), but reading between the lines we believe everything we're doing is kosher for practical purposes.
+
+\* There is one exceptional blob that does have privileged access to the system (although it does not explicitly do anything questionable): the GPU firmware. This is because it is in charge of managing parts of the GPU page tables (which are also its own), and there is no separate upstream IOMMU in front of the GPU coprocessor like there is with other coprocessors. While this does extend the surface of system compromise to it, it's worth pointing out that this firmware is not particularly large, is shipped in plain text and even with some symbols, does not have any functionality to talk via questionable interfaces (network, etc.), and is optional and not running when the OS boots (the OS must explicitly start it). Therefore, users willing to forgo GPU functionality can choose not to use it. The firmware also implements a mitigation similar to the [PPL](http://newosxbook.com/articles/CasaDePPL.html) in order to protect the GPU page tables even if it is compromised via exploitation (e.g. through GPU commands), ~~although we do not believe this mechanism is currently hardened enough to be an effective mitigation; we look forward to further auditing the GPU firmware and hope Apple will work with us on issues found, so that we can reach a point where we can confidently say that it would be difficult or impossible to use a runtime vulnerability in it to escalate to full system memory access~~. Update: As of macOS 13.0, the GPU firmware is significantly hardened (in part thanks to Lina's discovery and report of CVE-2022-32947). ~~We are not yet shipping 13.0+ firmware for Asahi, but we will soon~~ Asahi now ships with firmware 13.5, which significantly increases our confidence in this part of the system. Nonetheless, at this time, we have no reason to believe that there are any backdoors in the existing 12.3/12.4 firmwares we use, or that exploiting them is possible from Linux.
+
+### Storage
+
+AS platforms have two main kinds of storage: NOR Flash and NVMe.
+
+NOR is formatted as raw regions and contains:
+
+* 1st stage bootloader (iBoot1/LLB)
+* System-global firmware
+* Platform configuration data (syscfg, read-only)
+* Factory test logs
+* NVRAM (config variables, read-write)
+
+NVMe is a GPT volume and contains:
+
+* System-global storage (iBoot System Container; iSC) including:
+    * Boot policies (think boot configs, but secure) (Preboot)
+    * SEP secure storage (xARTS)
+    * Misc system config data
+* One or more APFS container partitions
+    * Each containing one or more bootable OSes sharing a container, each comprising
+        * Preboot volume subfolder
+            * 2nd stage bootloader (iBoot2)
+            * Apple Device Tree
+            * OS-paired firmware
+            * OS kernel (XNU)
+        * OS-paired recoveryOS image (in Recovery volume)
+        * Per-OS root & data filesystem volumes (may be empty)
+* System-global recoveryOS image (+ optional fallback)
+
+There are no restrictions on additional partitions and types; they are ignored by Apple's tooling.
+
+Note that the system does not use an EFI system partition (and does not run EFI). OS selection is designed around APFS containers and subvolumes containing files in a specific layout.
+
+AS Macs are designed to be brick-proof. They can be recovered from another machine by using a USB cable and booting from ROM, even if all NOR and NVMe contents are destroyed (\* NOR destruction untested). This is [officially documented](https://support.apple.com/en-us/108900) using another Mac. We have alternative [open source tooling](https://github.com/libimobiledevice/idevicerestore) for this that works on Linux/etc.
+
+One notable point of this design is that each installed OS also brings along with it a large subset of system firmware running on coprocessors, as well as the OS loader. This makes it easier to maintain backwards compatibility with older OSes; conversely, it also means the firmware ABI for these coprocessors has no stability guarantees whatsoever.
+
+Terminology note: "OS kernel" here refers to a XNU kernel image, or an equivalent analog. In this section, we use this term to describe anything loaded by iBoot2. When booting third-party OSes, this would normally be a subsequent bootloader stage, such as [m1n1](https://github.com/AsahiLinux/m1n1).
+
+### Boot flow
+
+The platform-mandated boot flow can be summarized as follows:
+
+* SecureROM:
+    * Reads/validates iBoot1 from NOR
+    * Enters USB DFU mode on failure
+* iBoot1:
+    * Reads/validates system-global firmware from NOR
+    * Bootstraps some coprocessors
+    * Shows the Apple logo and plays the boot chime
+    * Picks and validates a boot policy
+    * Reads/validates iBoot2 from the chosen OS container on NVMe
+* iBoot2:
+    * Reads/validates OS-paired firmware from NVMe
+    * Loads and locks some of that firmware, re-bootstraps display coprocessor
+    * Reads/validates the Apple Device Tree from NVMe
+    * Reads/validates the OS kernel from NVMe
+    * Puts some coprocessors to sleep
+    * Jumps to OS kernel
+
+The OS kernel is the first point in the boot flow where we can run non-Apple-signed code.
+
+Notably, at no point in this process is any I/O initialized other than the screen, the speakers, and checking for power button presses or (on laptops) specific keys. There is *no* external storage boot support in the bootloader flow on these machines. Behind the scenes, booting macOS from an external drive involves the moral equivalent of copying `/boot` to internal storage, and only the root/data filesystems truly live on external storage. There is also no boot menu (but keep reading).
+
+### recoveryOS and 1TR
+
+recoveryOS is a macOS image that is used to provide an environment for users to perform recovery and installation tasks on these machines. In addition, it also serves as the boot picker menu on these machines.
+
+recoveryOS can be requested via NVRAM variables on reboot, or can automatically be invoked after a certain number of boot failures. It is a minimal macOS image that presents the user with a recovery menu that allows them to change system security settings, partition disks, launch a web browser, launch a root terminal, reinstall macOS, etc. Network access is supported.
+
+In addition, there is a "special" boot flow that grants additional capabilities. When the user powers up the machine by holding down the power button, this loads the recoveryOS paired with the currently active default boot OS volume (falling back to the system one), and first shows a boot picker to allow the user to choose an OS to boot (and optionally make the default):
+
+If the user chooses "Options", they will be presented with the recoveryOS menu, as above. When booted this way, it is called "One True recoveryOS" (1TR), and it has additional powers granted to it by SEP (secure enclave) firmware. Additionally, this recoveryOS will be considered "paired" with the OS container it belongs to, and be able to perform specific operations on that OS. In particular, this mode is required in order to install a custom OS kernel.
+
+### SEP (Secure Enclave Processor)
+
+The SEP is the Mac's equivalent of a TPM, and is in charge of all security-critical operations such as validating the creation and modification of Boot Policies. It has knowledge of the security state of the system, including whether it is in 1TR, plain recoveryOS, or regular OS boot.
+
+The SEP is used during the boot process, but is put to sleep before the OS kernel is booted. The OS must re-load the SEP firmware and re-bootstrap it to be able to use it (the encrypted firmware blob is provided in a memory region to the OS by iBoot). This means that the SEP is completely optional for a third-party OS, and can be ignored if not needed nor desired.
+
+Useful features provided by the SEP include user authentication, Touch ID, secure key storage / usage, U2F support, etc. For example, it can be used to provide bruteforce-resistant password/touch login and full disk encryption, or to hold SSH keys and require a password or touch to use them.
+
+The SEP is designed to be mutually isolated from the main CPU (AP); neither can compromise the other. It is supposedly also hardened against physical attacks (e.g. glitching and other environmental attacks).
+
+### Security modes, Boot Policies, and machine ownership
+
+Each installed OS on an AS Mac has an associated Boot Policy. The Boot Policy describes the security state of the OS. These Boot Policies are created via the SEP and signed by an internal machine key, so they cannot be modified externally.
+
+The top-level security mode can be in one of three states per OS:
+
+* Full Security
+* Reduced Security
+* Permissive security
+
+Full Security is the default, and implies that the OS is fully Apple-signed and all security features are enabled. In order to install an OS in Full Security mode, the system must phone home to Apple to validate that the OS is trustworthy (this prevents attackers from installing a known vulnerable, old OS and using it to compromise the system).
+
+Reduced Security allows for certain security features to be disabled, and any Apple-signed OS version to be installed. No phoning home is required to install an OS in this mode, but downgrading or creating a Boot Policy to this mode requires being in recoveryOS and authenticating using machine owner credentials.
+
+Permissive Security allows for ~all security features to be disabled, and third-party kernels to be installed. No phoning home is required. Downgrading to Permissive Security requires booting in 1TR paired to the specific OS involved, and authenticating using machine owner credentials.
+
+The SEP maintains a database of machine owner users. The first such user is created when the user goes through the macOS boot flow on first startup from a factory-fresh state (or after a full DFU wipe). Subsequent machine owners can only be created by authenticating with an existing owner's credentials.
+
+The ability to have a security state per OS is unique to these machines, and allows for things like dual-booting a full-secure macOS (including DRM support, i.e. Netflix in 4K and running iOS apps) and Linux (contrast this to unlocking the bootloader on an Android device or disabling secure boot or changing the signing keys on a UEFI system, which are global operations).
+
+Lower security levels unlock the ability to specify finer-grained security settings in the Boot Policy, such as whether OS boot-args filtering will take place and whether the kernel code will be locked read-only in RAM.
+
+Boot policies can be managed using the `bputil` command from macOS/recoveryOS/1TR (subject to the restrictions of each mode).
+
+### Fully Untrusted OS (fuOS)
+
+fuOS is Apple's term for a third-party OS kernel. In order to configure fuOS boot, an existing OS has to first be downgraded to Permissive Security, and then a custom kernel image can be installed. The image is installed using the `kmutil` command and it will modify the Boot Policy to insert its hash into it, thereby preserving the secure boot chain. iBoot2 will only load this specific fuOS image; replacing or upgrading it requires booting into 1TR and running `kmutil` again. This operation requires machine owner credentials.
+
+Custom kernel images can be flat ARM64 executable images; the entrypoint and (virtual; mostly meaningless) load address are specified when the image is configured. Previously Mach-O binaries were required, but it seems Apple added this feature in 12.1 in order to make life easier for us (as the Mach-O file format requirements changed in that version, breaking our existing tooling).
+
+### Boot Picker
+
+The built-in boot picker is a macOS application running under recoveryOS, and it scans internal and external volumes for bootable OSes. There are two things that can show up on the list: OS installs, and OS installers. OS installs exist in APFS containers following the expected OS layout (multiple OSes can be present in one APFS container).
+
+Since iBoot has no mechanism for booting from external devices, upon selecting an external OS to boot, the boot picker will copy that OS's Preboot structure into NVMe, create a Boot Policy for it, and then configure iBoot1 to boot from that instead. The copied parts include everything up to the XNU kernel itself, including iBoot2 and firmware. This means that external storage is only initialized once XNU is already running, and it will merely mount its root filesystem from there, having been booted from NVMe. Note that, since this process requires the creation of a new Boot Policy (that will not be in the appropriate security state, nor can it be put into it at that point due to pairing requirements), it cannot be used to boot fuOS kernels installed on external drives in this manner (at least not without further manual action, but it's unclear whether this would be possible at all).
+
+OS installers are identified by a magic `.IAPhysicalMedia` plist at the root of the volume, and may exist on volumes of any supported filesystem (APFS and FAT32 both work). That plist specifies a macOS application bundle present in the volume to launch. When the volume is selected, boot proceeds into the main recoveryOS environment (including authentication mandated by FileVault, if enabled), and then automatically launches the application bundle. This happens in 1TR mode if the boot picker was invoked via the appropriate power button hold gesture. This feature is currently used in the Asahi Linux installer to launch its second stage in a more user-friendly manner, and could be used to ship third-party installers as USB install images (but not ones usable as-is completely offline, as they would still require non-redistributable Apple components).
+
+One consequence of the boot picker being implemented as a macOS application behind the scenes is that is has full accessibility support (including VoiceOver), which is rather unique.
+
+### ARM64 XNU boot protocol
+
+The boot protocol is fairly simple; there are no bootloader services (e.g. EFI services) or anything of that sort. The OS image is loaded and jumped to by iBoot. The kernel image receives the following information, via various pointer chains:
+
+* Boot-time framebuffer information (incl. verbose boot flag)
+* Command line arguments (`boot-args` from NVRAM), filtered by Boot Policy flag
+* RAM base/size info
+* Apple Device Tree
+* SEP firmware blob
+
+Images are always loaded at a randomized offset in low RAM (KASLR), so they must be relocatable. Image text is optionally locked as read-only in the memory controller, for security reasons. In addition, the CPU0 reset vector is locked at a computed offset within the image, so resuming from sleep mode requires code to be present at that address.
+
+### Apple Device Tree
+
+Apple uses a bespoke Device Tree format (simpler than FDT), with a similar data model to the Open Firmware device trees that are standard in embedded Linux/BSD systems. The device tree is built by iBoot2 from a template, system configuration information, and dynamic data. The schema for the device tree is not strictly stable from OS version to OS version, but major changes are rare.
+
+OSes must parse the ADT to extract vital machine- and boot-specific information.
+
+### Firmware overview
+
+Brief overview of known firmware blobs (note: some details here are unverified):
+
+| Name     | Chip     | Description                         | Encrypted | Storage            | Loaded by    | Started by  | Size (approx.)            |
+| -------- | -------- | ----------------------------------- | --------- | ------------------ | ------------ | ----------- | ------------------------- |
+| iBoot1   | SoC (AP) | First stage bootloader              | No \*2   | NOR                | SecureROM    | SecureROM   | ~600-1000 KB (comp.)
+| iBoot2   | SoC (AP) | Second stage bootloader             | No \*2   | Preboot            | iBoot1       | iBoot1      | ~450-800 KB (comp.)
+| SMC      | SoC\*1   | System Management Controller        | No \*2   | Embedded in iBoot1 | iBoot1       | iBoot1      | ~200 KB (comp.)
+| PMU      | PMU      | Power Management Unit               | No \*2   | Embedded in iBoot1 | iBoot1       | iBoot1      | ~10 KB
+| SEP      | SoC      | Secure Enclave Processor            | Yes       | iSC                | iBoot1+OS    | iBoot1+OS   | ~7.5 MB
+| ANS      | SoC      | NVMe controller                     | No        | NOR                | iBoot1       | iBoot1+2+OS | ~800 KB (comp.)
+| CIO      | SoC      | Type-C/Thunderbolt I/O              | No        | NOR                | iBoot1       | OS          | ~170 KB
+| TMU      | SoC      | Thunderbolt related                 | No        | NOR                | iBoot1       | OS          | ~10 KB
+| DCP      | SoC      | Display Controller Processor        | No        | NOR & Preboot      | iBoot1+2     | iBoot1+2+OS | ~9.5 MB (~2.5 MB comp.)
+| ANE      | SoC      | Apple Neural Engine                 | No        | Preboot            | iBoot2       | OS          | ~5 MB (~180 KB comp.)
+| AGX      | SoC      | Apple Graphics (GPU)                | No        | Preboot            | iBoot2       | OS          | ~2.5 MB (~150 KB comp.)
+| ISP      | SoC      | Image Signal Processor (Camera) \*3 | No        | Preboot            | iBoot2       | OS          | ~12 MB (~2.5 MB comp.)
+| SIO      | SoC      | Smart I/O (UART/I2C/SPI DMA)        | No        | Preboot            | iBoot2       | OS          | ~1 MB (~50 KB comp.)
+| AOP      | SoC      | Always-On Processor \*4             | No        | Preboot            | iBoot2       | OS          | ~1.2 MB (~300 KB comp.)
+| PMP      | SoC      | Power Measurement Processor         | No        | Preboot            | iBoot2       | OS          | ~400-920 KB (~100 KB comp.)
+| AVE      | SoC      | Apple Video Encoder                 | No        | Preboot            | iBoot2       | OS          | ~1.2 MB (~300 KB comp.)
+| AVD      | SoC      | Apple Video Decoder                 | No        | Embedded in XNU    | OS           | OS          | ~40 KB
+| SECDIS   | SECDIS   | Secure Mic/Cam Disable FPGA \*5     | No        | On-chip flash      | Self         | Self        | Not upgradable by design
+| IPD      | IPD      | InputDevice (Touchpad/Keyboard) \*5 | No        | Preboot/Flash \*6  | Self         | Self        | ~900 KB (~384 KB comp.)
+| MT       | DFR      | Touch Bar (DFR) Multitouch \*7      | No        | Preboot            | OS           | OS          | ~60 KB
+| XHCI     | ASM3142  | PCI xHCI USB controller \*8         | No        | Embedded in XNU    | OS           | OS          | ~128 KB
+| WLAN     | WLBT     | Wi-Fi (Broadcom FullMAC)            | No        | OS filesystem      | OS           | OS          | ~1.4 MB (~700 KB comp.)
+| BT       | WLBT     | Bluetooth (Broadcom)                | No        | OS filesystem      | OS           | OS          | ~470 KB (~280 KB comp.)
+| SE       | SE       | Secure Element                      | Yes       | On-chip flash      | Self         | Self / SEP? | ~4.5 MB
+| S5E      | S5E      | NAND (SSD) Controller               | No        | On-chip flash      | On-chip ROM? | ANS         | ~700 KB (~300 KB comp.)
+| ACE2     | ACE2     | USB-PD Controller                   | No        | Dedicated flash    | On-chip ROM  | OS?         | ~500 KB (~170 KB comp.)
+| TCON     | TCON     | Display Timing Controller \*9       | No        | On-chip flash      | Self         | DCP         | ~1.3 MB (~20 KB comp.)
+| DP2HDMI  | MCDP29XX | DisplayPort to HDMI bridge \*10     | No        | Dedicated flash    | Self         | DCP         | ~500 KB (~280 KB comp.)
+
+Notes:
+
+1. "SoC" location means part of the main System-on-Chip; otherwise it is an external chip.
+2. Plaintext since macOS Sequoia.
+3. Coprocessor is present but unused on machines without a camera.
+4. Terrible name, not actually always-on (not even on when the OS boots).
+5. Laptops only
+6. Boots from Flash, but firmware lives in Preboot and is upgraded by OS FUD daemon if necessary
+7. J293 only (MBP 13" M1)
+8. J456 (4-port iMac) only
+9. Machines with embedded display only
+10. Machines with HDMI port only
+
+Many firmware sizes are compressed (many firmwares have large amounts of padding, making uncompressed sizes not very useful to gauge how much code there is). Where large firmwares are stored uncompressed, compressed sizes are also given for better comparison. The sizes should be taken as a rough guide only.
+
+# Asahi Linux (Apple Silicon): Mac keyboard layout issues
+
+Long story short, Mac keyboard layouts on Linux are a complete mess. We want to fix it. Please help us figure out what is wrong for *your* layout!
+
+Note: This is only for MacBook internal keyboards and also possibly external Apple keyboards. Please do not report issues with third-party keyboards.
+
+## How to help
+
+Before getting started, [identify](https://support.apple.com/en-us/HT201794) your keyboard layout according to Apple's official documentation. We need to know two things:
+
+* The keyboard type (ANSI, ISO, or Japanese)
+* The specific country layout
+
+Next, make sure you have your keyboard model correctly selected. In your keyboard settings (KDE: System Settings → Input Devices → Keyboard → Hardware), you should select the correct keyboard model:
+
+* For ANSI layouts: **Apple | Apple Aluminium (ANSI)**
+* For ISO layouts: **Apple | Apple Aluminium (ISO)**
+* For Japanese (JIS) layouts: **Apple | Apple Aluminium (JIS)**
+
+Finally, choose the layout that looks right for your language. This *should* be just the plain language type, since Mac-specific customizations should be applied based on the keyboard model. However, please do try multiple options (e.g. some languages may have a *Macintosh* variant, though this may make things worse).
+
+Then add a report using the template below ([send a PR](https://github.com/AsahiLinux/docs) following the template section). If your layout is already listed but you have a different experience (e.g. on another machine), add a new *System configuration* subsection and note any differences you see in it.
+
+Please add as much detail as you can about what works, what is different from what's printed on the keycaps, any language- or region-specific quirks or issues we need to be aware of, anything special that macOS does, hidden combinations that are *not* printed on the keycaps that should work, how this might differ from your experience on Windows and generic Linux desktops on non-Apple keyboards, etc. We need as much information as possible in order to do the right thing in the future.
+
+Note that this is *not* about the differences between macOS and Linux regarding shortcut keys (e.g. Option vs. Ctrl). That is expected: we can't (correctly) make the Linux desktop emulate macOS via keyboard layout changes. We're interested in regional keyboard layout issues, not general differences between macOS and Linux.
+
+Known issue: on M2 MacBook Air machines, currently the default behavior of the `iso_layout` quirk of the `hid_apple` driver may be different from what it is on other machines, which can swap the keys right of shift and left of "1". However, neither of the options is appropriate for all layouts, so this may be a good thing or a bad thing for your particular layout (this is one thing we want to fix). Just be aware of the existing machine-dependent inconsistency. This will be fixed in the next stable kernel release to at least be consistent across machines.
+
+## Reports
+
+### (ANSI|ISO|JIS) - (layout) - (machine)
+* Best XKB keyboard layout/variant: (Your layout)
+
+(Your notes here)
+
+#### System configuration
+```
+# Output of running:
+cd /sys/module/hid_apple/parameters/; grep . *; rpm -q xkeyboard-config; uname -r; cat /proc/device-tree/model; echo; find /sys/devices -name country | xargs cat; dmesg | grep "Keyboard type"
+```
+
+### ISO - International English - M1 Macbook Air 2020
+* UK, Macintosh, intl.
+
+In the first row: All symbols are correct except 3, it only has a hashtag on my layout, not the currency symbol
+In the second row:  All symbols are correct, except e does not have a currency symbol.
+In the third row: All good
+In the fourth row: The only symbols that are wrong is that my ~key only has ~and `, not the other pipe and broken pipe character.
+
+#### System configuration
+```
+# Output of running:
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+6.14.2-401.asahi.fc42.aarch64+16k
+Apple MacBook Air (M1, 2020)
+00
+0d
+```
+
+### JIS - Japanese
+* Best XKB keyboard layout/variant: `Japanese/Japanese`
+
+The correct layout type is simply *Japanese* (default variant). Do **not** choose *Japanese (Macintosh)*: this is a useless kana layout that will make typing in your password impossible.
+
+All keys are mapped correctly as printed on the keycaps.
+
+If you use an IME (fcitx5 + mozc recommended), the IME key mappings will probably not be what you expect by default. You'll probably want to go into your IME settings and map 「英数」(*Eisu toggle*) to *Deactivate Input Method* and 「かな」(*Hiragana Katakana*) to *Activate Input Method*.
+
+Japanese Mac keyboards have no *\\* (backslash) key. You have two options under *Advanced* → *Configure keyboard options* → *Compatibility options*:
+
+* *Japanese Apple Keyboards emulate OADG109A backslash*: Puts the backslash on the unshifted "_" key, like common PC OADG109A layouts.
+* *Japanese Apple Keyboards emulate PC106 backslash*: Turns the '¥' key into backslash. \*
+
+\* In theory, but this option seems like it might be broken right now. That's the intended behavior anyway...
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.2.0-asahi-6-1-edge-ARCH
+Apple MacBook Pro (14-inch, M1 Pro, 2021)
+0f
+00
+```
+
+### ANSI - Korean - M2 MBA
+* Best XKB keyboard layout/variant: `Korean`
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.2.0-asahi-11-1-edge-ARCH
+Apple MacBook Air (13-inch, M2, 2022)
+21
+00
+00
+```
+### ISO - Swiss - M1 Pro MBP
+* Best XKB keyboard layout/variant: "German (Switzerland)"
+
+There's also "German (Switzerland, Macintosh)", but it fails to preview. Since I didn't find any issues with the above, I don't know the benefits of the Macintosh variant.
+
+Note that in Switzerland, there are four national languages: German, French, Italian and Rumantsch. German and French have their own XKB keyboard layout variants ("French (Switzerland)") but identical physical layouts. The above applies to the German variant, I don't know much about the French variant.
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.2.0-rc3-asahi-7-1-edge-ARCH
+Apple MacBook Pro (14-inch, M1 Pro, 2021)
+00
+00
+0d
+00
+```
+
+### ISO - German / Austrian - M1 Air 2020
+* Best XKB keyboard layout/variant: "German (Austria)"
+
+No issues found so far, everything works as expected.
+
+#### System configuration
+```
+fnmode:2
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:1
+swap_opt_cmd:1
+xkeyboard-config-asahi 2.35.1_3-1
+6.5.0-asahi-15-1-edge-ARCH
+Apple MacBook Air (M1, 2020)
+00
+0d
+```
+
+### ISO - Italian - MBP 16-inch M1 Pro
+* Best XKB keyboard layout/variant: **Italian**
+
+I'm on Gnome, an Italian (Machinintosh) is present, but is completely wrong, use a strange qzerty layout.
+With Italian layout I don't have alt gr function, it seems that the right command is acting as left alt, so I can't type @, #, €, ecc
+
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.2.0-asahi-11-1-edge-ARCH
+Apple MacBook Pro (16-inch, M1 Pro, 2021)
+0d
+00
+```
+
+### ISO - Italian - MBP 14-inch M2 Pro
+* Best Hardware model: **Apple|Apple**
+* Best XKB keyboard layout/variant: **Italian**
+
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+```
+
+### ISO - French - M1 Pro MBP
+* Best XKB keyboard layout/variant: **Apple | Apple Aluminium (ISO)** with no variant
+
+Selecting a variant will give a wrong mapping.
+
+This test was done using KDE, Wayland, xkeyboard-config-asahi, on Apple MacBook Pro (14-inch, M1 Pro, 2021)
+
+### ISO - Greek - M1 Max MBP
+* Best XKB keyboard layout/variant: **US** and **Greek**
+
+The §± key functions as `~ (in both layouts)
+
+The `~ key functions as «» (in both layouts)
+
+```
+fmode:3
+iso_layout:-1
+swap_fn_leftctrl:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.1.0-asahi-2-2-edge-ARCH
+Apple Macbook Pro (14-inch, M1 Max, 2021)
+0d
+00
+```
+
+### ISO - Turkish Q - M2 MBP
+* Best XKB keyboard layout/variant: Turkish or tr
+
+The keyboard mostly works like it should on a non-Mac keyboard. Combinations that require Alt Gr (right Alt) only work with right Option, which is not how it works on macOS but it's the way it works normally. One caveat is that `Alt Gr + A` outputs â, when it normally should output æ.
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.2.0-asahi-11-1-edge-ARCH
+Apple MacBook Pro (13-inch, M2, 2022)
+00
+00
+0d
+```
+### ANSI US - Polish - M1 Max MBP 2021
+
+* Best XKB keyboard layout/variant: pl
+
+Keyboard model on startup defaulted to Generic.
+
+Letters with diacritics (ąćęłóćżź) work with the right option key: correct
+Special characters (digits + shift): correct
+Special characters right to letters: correct
+backtick / tilde left to digits: correct
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.1.0-rc6-asahi-4-1-ARCH
+Apple MacBook Pro (16-inch, M1 Max, 2021)
+21
+00
+```
+
+### ANSI US - with mainland Chinese punctuations - physically remapped to dvorak - M1 Pro MBP 2021
+
+* Best XKB keyboard layout/variant: zh-tw(Zhuyin/Chewing), en-us, ee, fi, dvorak variant for languages that using latin alphabets.
+
+System layout as English(Macintosh), when trying to select layout to English(Dvorak, Macinstoh), it automatically fallbacks to English(Macintosh), fcitx5
+
+English(US) - Englsh(Dvorak, Macintosh): behaves normally.
+
+Chewing(Chinese Taiwan): Select layout as dvorak, no problem, punctuation are also mapped to corresponding dvorak positions.
+
+Estonian(Dvorak): äõöü with right opt + aoeu, normal ANSI dvorak punctuation.
+
+Finnish(Dvorak): öÖ = ;: on ANSI, å = opt + o, can't type ä without using dead key. opt + ; = ¨ super weird.
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-asahi 2.35.1_3-1
+6.2.0-asahi-11-1-edge-ARCH
+Apple MacBook Pro (14-inch, M1 Pro, 2021)
+00
+21
+00
+```
+
+### ISO - International English - M1 Air
+* Best Hardware model: **Apple|Apple Aluminum (ISO)**
+* Best XKB keyboard layout/variant: **English (US)**
+
+* My original keyboard is ISO German with stickers for International English. Working correctly in Mac OS.
+* Looks like <https://www.apple.com/uk/shop/product/MK2A3Z/A/magic-keyboard-international-english>
+* Preview works for "English (US)", not for any of the English international variants.
+* Difference 1 with English (US): Key between Shift and Z is ~` on physical keyboard but types < > in Fedora.
+* Difference 2 with English (US): Key in top left next to 1 is +- § on physical keyboard but types ~` in Fedora.
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+6.10.6-401.asahi.fc40.aarch64+16k
+Apple MacBook Air (M1, 2020)
+00
+0d
+```
+
+### ISO - Russian - M1 MBP 2020
+* Best XKB keyboard layout/variant: **Russian (RU)**
+
+I start counting the rows from the row of numbers. Difference (Asahi to macOS).
+
+*(Without shift):*
+
+* In the row 1, key 1:   ё to >
+* In the row 3, last key:   \ to ё
+* In the row 4, key 1:   / to ]
+* In the row 4, last key:   . to /
+
+*(With shift):*
+
+* In the row 1, key 1:   Ё to <
+* In the row 1, key 5:   ; to %
+* In the row 1, key 6:   % to :
+* In the row 1, key 7:   : to ,
+* In the row 1, key 8:   ? to .
+* In the row 1, key 9:   * to ;
+* In the row 3, last key:   / to Ё
+* In the row 4, key 1:   | to [
+* In the row 4, lasy key:   , to ?
+
+#### System configuration
+```
+fnmode:3
+iso_layout:-1
+swap_ctrl_cmd:0
+swap_fn_leftctrl:0
+swap_opt_cmd:0
+xkeyboard-config-2.48-4.fc45.noarch
+7.3.4-401.asahi.fc45.aarch64+16k
+Apple MacBook Pro (13-inch, M1, 2020)
+00
+0d
+```
+
+# Asahi Linux (Apple Silicon): Open OS Platform Interoperability (Old Version)
+
+### Foreword
+
+This document presents our vision for how open OSes should interoperate on Apple Silicon (i.e. M1 and later) Macs. We recommend first reading Introduction to Apple Silicon to first learn how the platform is designed from Apple's perspective.
+
+The ideas in this document are not intended to set hard requirements or rules; anyone is of course free (and encouraged) to go their own way if they so choose. Rather, we would like to agree on a set of standards that make it easier for different OSes to co-exist and be installed by end users, aiming to make the process as simple, seamless, and future-proof as possible.
+
+This document is a draft, and we welcome all commentary and discussion in order to help shape the future of how to build an open OS ecosystem on these platforms. Please drop by #asahi on OFTC if you have general questions or feedback, or ping us on #asahi-dev if you are a developer and would like to discuss technical aspects ([further info](https://asahilinux.org/community/)).
+
+### OS layout & boot
+
+An OS on an Apple Silicon machine, as seen by Apple's tooling, means a portion of an APFS container partition. As the machines natively support multi-boot, and in order to fit within the security design of the platform (e.g. the SEP should know what OS was booted), we recommend a 1:1 mapping between an installed OS and an OS as seen by the platform.
+
+For third-party OSes, we propose the following GPT partition structure per OS:
+
+1. APFS container partition ("stub macOS") (~2.5GB) with:
+    * iBoot2, firmware, XNU kernel, RecoveryOS (all required by the platform)
+    * m1n1 as fuOS kernel, with chainloading config pointing to the EFI partition
+    * ~empty root/data filesystem subvolumes
+2. EFI system partition (FAT32) (~512MB) with:
+    * m1n1 stage 2 + device trees + U-Boot
+    * GRUB or another UEFI OS loader boot the target kernel
+3. root/boot/etc. partitions (OS-specific)
+
+Rationale: this arrangement pairs together a third-party OS with an APFS-resident OS as seen by Apple's tooling, and allows users to use the native boot picker (with a11y support). It avoids potential trouble down the road which could come from having multiple OSes attempt to manage the SEP under a shared OS context. It also lets us have independent secure-boot chains for OSes (once that is implemented), with the fuOS image containing the root of trust for subsequent boot stages, bridged to the machine chain of trust by the user with their machine owner credentials during installation.
+
+While it would be possible to share one APFS container between multiple OSes (and even macOS), there isn't much point to this other than saving a small amount of disk space per OS. Using a separate container partition for each installed OS makes it easier to wipe and start over, which would otherwise require a more complicated cleanup process where certain APFS subvolumes are deleted and certain directory trees in others are wiped.
+
+This design, unconventionally, provides an EFI system partition for each installed OS. There are two reasons for this: first, each OS is logically a "container" and includes the EFI implementation itself, so it makes sense to isolate the ESP from that of other OSes. Second, due to the absence of EFI variable runtime services (see below), it would be difficult for multiple co-existing OSes to share an ESP and configure their respective EFI boot entries. Having separate ESPs allows us to just use the default boot path (`\EFI\BOOT\BOOTAA64.EFI`) and avoid having to persist boot configurations. It also allows the ESP to be directly used as the `/boot` partition for an OS, without having multiple OSes colliding with each other (if desired).
+
+In the future, once open APFS drivers are deemed stable enough to use as a root filesystem, we would like to support full space-sharing coexistence with macOS; at that point only the EFI system partition would be required on top of an existing APFS macOS container.
+
+Due to the presence of multiple ESPs, OSes will need a way to figure out which is theirs. For typical mounts and boot purposes, that can be done with partition/FS IDs; this should mostly be a concern for OS installers which need to determine what ESP to install their bootloader into at installation time. For this purpose, m1n1 stage 1 is normally configured at installation time to provide (and forward) a Device Tree `/chosen` property named `asahi,efi-system-partition`, which contains the EFI system partition PARTUUID value.
+
+#### Boot overview
+
+A typical boot of a reference Linux system will go as follows, continuing on from the Boot Flow section above:
+
+* iBoot2 loads the custom kernel, which is a build of m1n1
+* m1n1 stage 1 runs and
+    * Parses the Apple Device Tree (ADT) to obtain machine-specific information
+    * Performs additional hardware initialization (machine-specific)
+    * E.g. memory controller details, USB-C charging, HDMI display (on Mac Mini)
+    * Displays its logo on the screen (replacing the Apple logo)
+    * Loads its embedded configuration, which directs it to chainload from a FAT32 partition
+    * Initializes the NVMe controller
+    * Searches the GPT for the partition configured for chainloading, by PARTUUID.
+    * Mounts the partition as FAT32
+    * Searches for the filename configured for chainloading and loads it
+    * Shuts down the NVMe controller
+    * Chainloads to the loaded instance of m1n1 (as a raw binary blob), including forwarding any /chosen property configurations found in its embedded config.
+* m1n1 stage 2 runs and
+    * Parses the Apple Device Tree (ADT) to obtain machine-specific information
+    * Re-initializes hardware, including anything stage 1 did not do (e.g. due to it being older)
+    * Searches its embedded payloads to find Device Trees and an embedded U-Boot image
+    * Selects an embedded Device Tree (FDT) appropriate for the current platform
+    * Personalizes the FDT with dynamic information transplanted from the ADT
+    * Performs any other hardware initialization to prepare the machine environment for Linux
+    * Loads the embedded U-Boot image and jumps to it
+* U-Boot runs and
+    * Parses the FDT
+    * Initializes the keyboard for input
+    * Initializes NVMe
+    * Prompts the user to break into a shell if requested
+    * Mounts the appropriate EFI System Partition
+    * Brings up basic EFI services
+    * Locates the default EFI bootloader in the ESP, e.g. GRUB, and boots it
+* GRUB runs and
+    * Uses EFI disk access services to mount the /boot filesystem (could be the ESP itself, could be something else)
+    * Locates its configuration file and additional components
+    * Presents the user with a boot menu, using EFI console/input services
+    * Loads the kernel and initramfs from /boot
+    * Jumps to the kernel
+* The Linux kernel boots as it would on any other UEFI+FDT platform
+
+This boot chain is designed to progressively bring the system closer to a "typical" ARM64 machine, so that subsequent layers have to worry less about the particulars of Apple Silicon machines.
+
+#### m1n1
+
+m1n1 is our first-stage bootstrap for Apple Silicon systems. Its purpose is to bridge between the XNU boot protocol and the Device Tree / ARM64 Linux boot protocol, and do low-level bring-up so that subsequent boot stages do not have to be concerned with it. See the m1n1 User Guide for more details on how it works.
+
+m1n1 can also be puppeteered via USB for development and reverse engineering purposes, including loading kernels to allow for a very fast build-test cycle. It also features a bare-metal hypervisor that can boot Linux or macOS and provide a virtualized UART over USB, and includes advanced Python-based event tracing framework. These features are not intended for end users, but we hope they make OS development and testing on these platforms as enjoyable as possible.
+
+m1n1 can be installed as a single stage, but on production systems it should be split into two versions, with the stage 1 build chainloading a second stage from the EFI system partition. This is important because stage 1 can only be modified by the user via booting in 1TR, which precludes it from being updated by another OS directly. By loading a second stage from NVMe, we can have it be updatable, along with its payloads.
+
+In the future, we intend to allow for the stage 2 chainload to maintain a secureboot chain, via signed m1n1 images. For this reason, the current chainloading code to load stage 2 from FAT32 is written in Rust, as it is part of the secureboot attack surface. This essentially eliminates the possibility of exploitable memory-safety bugs in that part of the code. The signature verification will also be implemented in Rust for this reason. The public key for verification will be configured at stage 1 installation time, and will be that of the entity expected to provide stage 2 builds for that particular OS container.
+
+#### U-Boot
+
+U-Boot provides the first point of local (keyboard) user interaction, and support for booting from USB or other external devices. It also implements EFI services that hide the specifics of the platform, making it look like a typical UEFI machine.
+
+Notably, U-Boot cannot provide particularly useful EFI runtime services. As the platform does not have an EFI variable store, and it is not practical to e.g. share NVMe access with a running OS, it won't be possible to make modifications to EFI boot configs from a running OS. Instead, those modifications would have to be made by changing configuration files directly. This shouldn't be an issue if different OSes use different ESPs.
+
+#### GRUB
+
+GRUB does the final Linux loading and provides users with the familiar kernel selection and option editing menu. GRUB does not need any patches to work on Apple Silicon machines, as it relies entirely on EFI services to do its job. It is up to the OS distribution to decide what to use here; GRUB is merely an example.
+
+#### Boot schemes
+
+Installed OSes are in control of the boot chain starting from m1n1 stage 2, and thus are free to manage it however they wish. For example, a Linux distro could append Linux kernels directly to m1n1 stage 2, or use U-Boot directly to boot kernels, or use the Linux EFI stub, or GRUB.
+
+OS installers booted via USB must use the standard UEFI boot protocol from a FAT32 EFI System Partition if they want to work with the UEFI-only setup mode of the Asahi Linux Installer (which installs m1n1 stage 2 + U-Boot set up like that). The installer may overwrite this with another mechanism as part of the installation, if desired, although this is not recommended without a good reason: keeping the second stage blob installed by the Asahi Linux Installer may allow for booting on machines not yet supported by a given OS release, by providing new device trees, if those platforms are sufficiently backwards compatible.
+
+For OSes that use the typical m1n1+U-Boot approach, it is recommended that they check the existing version in the ESP and refuse to downgrade automatically it if the package provided by the OS is older. This, again, allows for future hardware to be partially supported with only an installer update. TODO: specify how this version check should work (we need to start tagging m1n1 builds properly).
+
+### Initial installation
+
+On these machines, there is a mismatch between the point where a third-party kernel boots (after iBoot2), and the required per-OS boot components (including iBoot2 itself, firmware, and other files, as well as the recoveryOS image and XNU kernel for it). In addition, Apple's tooling requires these files to be laid out in a certain way in the Preboot partition in order to work properly in the OS selection menus, beyond the requirements imposed by iBoot1/2 themselves. In effect, creating a new OS container requires, essentially, installing macOS minus the root filesystem.
+
+Thankfully, all the required components can be fetched from the restore images (IPSW files) which are publicly available at [well-known](https://ipsw.me/), stable URLs. We have implemented this process in [asahi-installer](https://github.com/AsahiLinux/asahi-installer), a Python-based installation framework that is intended to run from 1TR. It streams the required bits of the IPSW file, avoiding a complete download, and sets up the partitions and contents as required to boot recoveryOS and subsequently a custom kernel.
+
+We don't expect OSes to want to reinvent this particular wheel (trust us, you don't want to), so we'd like to make the installer flexible enough to support bootstrapping different installation flows.
+
+#### Launching the installer
+
+At this time, the Asahi Linux installer is supported as a purely online installer (`curl | sh` style), which can be launched from macOS or from recoveryOS. OSes to be installed are downloaded on demand (streamed directly to the target disk without any intermediate storage). Alternatively, users may choose to install only a UEFI boot environment, which can then boot any OS from USB using the standard mechanisms, leaving unpartitioned space for e.g. an OS installer to use.
+
+Future installation options could include:
+
+* USB netinstall images/bundles, setting up the installer as "bootable install media". This can be set up by just unpacking some files to a FAT32 partition on a USB drive, so it is easy for users to use, and will allow them to select the installer from the boot picker (more info on how this magic works). It would still fetch the OS to be installed from the internet.
+* USB local install images/bundles, which can also serve as UEFI install media for later or for other platforms. This will install the target OS from USB, but will still hit Apple's CDN for the Apple components, making the install not truly offline.
+    * An option for end users to add the Apple components, e.g. by running a script from the USB drive, making it fully offline
+    * An option for end users to add the Apple components when creating the USB installer, e.g. by running a script that downloads them and provisions the installer in one go, instead of a pre-baked image.
+    * We want to add this as a feature to the online installer, e.g. "create a bootable USB installer" instead of actually doing the install.
+* Packaging as a macOS app (this would already be part of USB install modes anyway)
+    * Though this runs into GateKeeper issues with unsigned downloads if downloaded "normally" by users from a browser...
+
+### Firmware provisioning
+
+Apple Silicon machines rely on a large number of firmware blobs to work. While the majority of these are already loaded by the time a third-party OS boots, there is a small subset that isn't. Since these blobs do not have a redistributable license, this presents an issue for those OSes that need to have access to the blobs. Thankfully, the blobs are available in the IPSW files created by the initial installer. We propose a "vendor-firmware" mechanism to pass those blobs onto the booted/installed OS.
+
+Note: There is currently a hack in the installer to dump out all firmware raw to another place in the ESP, so we can provide a script for users to extract the rest of it into a form compliant with this specification. This will go away once all the extractors are done, and is intended as a temporary ad-hoc thing.
+
+#### Packaged blobs
+
+Currently, Broadcom FullMAC WiFi firmware is packaged. These blobs have also been identified as necessary, but are not yet packaged:
+
+* Broadcom Bluetooth firmware
+* AVD (Apple Video Decoder) Cortex-M3 firmware
+* USB xHCI firmware (only needed for iMac models with 4 USB-C ports).
+
+Details on Broadcom FullMAC WiFi firmware naming: <https://lore.kernel.org/all/20220104072658.69756-10-marcan@marcan.st/>
+
+#### VendorFW package
+
+The stub OS installer collects available platform firmware from the IPSW, and packages it as two files:
+
+* firmware.tar: Tarball containing the firmware, in a structure compatible with the `/lib/firmware` hierarchy (e.g. `brcm/foo.bin`).
+* manifest.txt: A text file containing lines of the following two forms:
+    * `LINK <src> <tgt>` : hard link
+    * `FILE <name> SHA256 <hash>`: file
+
+These files are then placed in the EFI system partition under the `vendorfw` directory.
+
+#### OS handling
+
+A booted OS shall mount the ESP and inspect the `manifest.txt` file. If it is found to be different from the existing vendor firmware installed in the OS partition (if any), it shall update it by extracting `firmware.tar` into `/lib/firmware`, and then comparing both manifest files and removing any files that are no longer present in the ESP manifest. This should be done before any drivers requiring firmware are loaded.
+
+Alternatively, an OS that supports a more complex dynamic firmware loading mechanism could read the `firmware.tar` file directly as firmware is requested.
+
+An example implementation of this process is available in the asahi-scripts repo [here](https://github.com/AsahiLinux/asahi-scripts/blob/main/update-vendor-firmware).
+
+The firmware package should be checked on every boot, to pick up changes from users who upgrade their stub OS by re-running the installer. This will be rare, but it's worth supporting properly.
+
+# Asahi Linux (Apple Silicon): Open OS Platform Interoperability
+
+### Foreword
+
+This document presents our vision for how open OSes should interoperate on Apple Silicon (i.e. M1 and later) Macs. We recommend first reading Introduction to Apple Silicon to first learn how the platform is designed from Apple's perspective.
+
+The ideas in this document are not intended to set hard requirements or rules; anyone is of course free (and encouraged) to go their own way if they so choose. Rather, we would like to agree on a set of standards that make it easier for different OSes to co-exist and be installed by end users, aiming to make the process as simple, seamless, and future-proof as possible.
+
+This document is a draft, and we welcome all commentary and discussion in order to help shape the future of how to build an open OS ecosystem on these platforms. Please drop by #asahi on OFTC if you have general questions or feedback, or ping us on #asahi-dev if you are a developer and would like to discuss technical aspects ([further info](https://asahilinux.org/community/)).
+
+### OS layout & boot
+
+An OS on an Apple Silicon machine, as seen by Apple's tooling, means a portion of an APFS container partition. As the machines natively support multi-boot, and in order to fit within the security design of the platform (e.g. the SEP should know what OS was booted), we recommend a 1:1 mapping between an installed OS and an OS as seen by the platform.
+
+For third-party OSes, we propose the following GPT partition structure per OS:
+
+1. APFS container partition ("stub macOS") (~2.5GB) with:
+    * iBoot2, firmware, XNU kernel, RecoveryOS (all required by the platform)
+    * m1n1 as fuOS kernel, with chainloading config pointing to the EFI partition
+    * ~empty root/data filesystem subvolumes
+2. EFI system partition (FAT32) (~512MB) with:
+    * m1n1 stage 2 + device trees + U-Boot
+    * GRUB or another UEFI OS loader boot the target kernel
+3. root/boot/etc. partitions (OS-specific)
+
+Rationale: this arrangement pairs together a third-party OS with an APFS-resident OS as seen by Apple's tooling, and allows users to use the native boot picker (with a11y support). It avoids potential trouble down the road which could come from having multiple OSes attempt to manage the SEP under a shared OS context. It also lets us have independent secure-boot chains for OSes (once that is implemented), with the fuOS image containing the root of trust for subsequent boot stages, bridged to the machine chain of trust by the user with their machine owner credentials during installation.
+
+While it would be possible to share one APFS container between multiple OSes (and even macOS), there isn't much point to this other than saving a small amount of disk space per OS. Using a separate container partition for each installed OS makes it easier to wipe and start over, which would otherwise require a more complicated cleanup process where certain APFS subvolumes are deleted and certain directory trees in others are wiped.
+
+This design, unconventionally, provides an EFI system partition for each installed OS. There are two reasons for this: first, each OS is logically a "container" and includes the EFI implementation itself, so it makes sense to isolate the ESP from that of other OSes. Second, due to the absence of EFI variable runtime services (see below), it would be difficult for multiple co-existing OSes to share an ESP and configure their respective EFI boot entries. Having separate ESPs allows us to just use the default boot path (`\EFI\BOOT\BOOTAA64.EFI`) and avoid having to persist boot configurations. It also allows the ESP to be directly used as the `/boot` partition for an OS, without having multiple OSes colliding with each other (if desired).
+
+In the future, once open APFS drivers are deemed stable enough to use as a root filesystem, we would like to support full space-sharing coexistence with macOS; at that point only the EFI system partition would be required on top of an existing APFS macOS container.
+
+Due to the presence of multiple ESPs, OSes will need a way to figure out which is theirs. For typical mounts and boot purposes, that can be done with partition/FS IDs; this should mostly be a concern for OS installers which need to determine what ESP to install their bootloader into at installation time. For this purpose, m1n1 stage 1 is normally configured at installation time to provide (and forward) a Device Tree `/chosen` property named `asahi,efi-system-partition`, which contains the EFI system partition PARTUUID value.
+
+#### Boot overview
+
+A typical boot of a reference Linux system will go as follows, continuing on from the Boot Flow section:
+
+* iBoot2 loads the custom kernel, which is a build of m1n1
+* m1n1 stage 1 runs and
+    * Parses the Apple Device Tree (ADT) to obtain machine-specific information
+    * Performs additional hardware initialization (machine-specific)
+    * E.g. memory controller details, USB-C charging, HDMI display (on Mac Mini)
+    * Displays its logo on the screen (replacing the Apple logo)
+    * Loads its embedded configuration, which directs it to chainload from a FAT32 partition
+    * Initializes the NVMe controller
+    * Searches the GPT for the partition configured for chainloading, by PARTUUID.
+    * Mounts the partition as FAT32
+    * Searches for the filename configured for chainloading and loads it
+    * Shuts down the NVMe controller
+    * Chainloads to the loaded instance of m1n1 (as a raw binary blob), including forwarding any /chosen property configurations found in its embedded config.
+* m1n1 stage 2 runs and
+    * Parses the Apple Device Tree (ADT) to obtain machine-specific information
+    * Re-initializes hardware, including anything stage 1 did not do (e.g. due to it being older)
+    * Searches its embedded payloads to find Device Trees and an embedded U-Boot image
+    * Selects an embedded Device Tree (FDT) appropriate for the current platform
+    * Personalizes the FDT with dynamic information transplanted from the ADT
+    * Performs any other hardware initialization to prepare the machine environment for Linux
+    * Loads the embedded U-Boot image and jumps to it
+* U-Boot runs and
+    * Parses the FDT
+    * Initializes the keyboard for input
+    * Initializes NVMe
+    * Prompts the user to break into a shell if requested
+    * Mounts the appropriate EFI System Partition
+    * Brings up basic EFI services
+    * Locates the default EFI bootloader in the ESP, e.g. GRUB, and boots it
+* GRUB runs and
+    * Uses EFI disk access services to mount the /boot filesystem (could be the ESP itself, could be something else)
+    * Locates its configuration file and additional components
+    * Presents the user with a boot menu, using EFI console/input services
+    * Loads the kernel and initramfs from /boot
+    * Jumps to the kernel
+* The Linux kernel boots as it would on any other UEFI+FDT platform
+
+This boot chain is designed to progressively bring the system closer to a "typical" ARM64 machine, so that subsequent layers have to worry less about the particulars of Apple Silicon machines.
+
+#### m1n1
+
+m1n1 is our first-stage bootstrap for Apple Silicon systems. Its purpose is to bridge between the XNU boot protocol and the Device Tree / ARM64 Linux boot protocol, and do low-level bring-up so that subsequent boot stages do not have to be concerned with it. See the m1n1 User Guide for more details on how it works.
+
+m1n1 can also be puppeteered via USB for development and reverse engineering purposes, including loading kernels to allow for a very fast build-test cycle. It also features a bare-metal hypervisor that can boot Linux or macOS and provide a virtualized UART over USB, and includes advanced Python-based event tracing framework. These features are not intended for end users, but we hope they make OS development and testing on these platforms as enjoyable as possible.
+
+m1n1 can be installed as a single stage, but on production systems it should be split into two versions, with the stage 1 build chainloading a second stage from the EFI system partition. This is important because stage 1 can only be modified by the user via booting in 1TR, which precludes it from being updated by another OS directly. By loading a second stage from NVMe, we can have it be updatable, along with its payloads.
+
+In the future, we intend to allow for the stage 2 chainload to maintain a secureboot chain, via signed m1n1 images. For this reason, the current chainloading code to load stage 2 from FAT32 is written in Rust, as it is part of the secureboot attack surface. This essentially eliminates the possibility of exploitable memory-safety bugs in that part of the code. The signature verification will also be implemented in Rust for this reason. The public key for verification will be configured at stage 1 installation time, and will be that of the entity expected to provide stage 2 builds for that particular OS container.
+
+#### U-Boot
+
+U-Boot provides the first point of local (keyboard) user interaction, and support for booting from USB or other external devices. It also implements EFI services that hide the specifics of the platform, making it look like a typical UEFI machine.
+
+Notably, U-Boot cannot provide particularly useful EFI runtime services. As the platform does not have an EFI variable store, and it is not practical to e.g. share NVMe access with a running OS, it won't be possible to make modifications to EFI boot configs from a running OS. Instead, those modifications would have to be made by changing configuration files directly. This shouldn't be an issue if different OSes use different ESPs.
+
+#### GRUB
+
+GRUB does the final Linux loading and provides users with the familiar kernel selection and option editing menu. GRUB does not need any patches to work on Apple Silicon machines, as it relies entirely on EFI services to do its job. It is up to the OS distribution to decide what to use here; GRUB is merely an example.
+
+#### Boot schemes
+
+Installed OSes are in control of the boot chain starting from m1n1 stage 2, and thus are free to manage it however they wish. For example, a Linux distro could append Linux kernels directly to m1n1 stage 2, or use U-Boot directly to boot kernels, or use the Linux EFI stub, or GRUB.
+
+OS installers booted via USB must use the standard UEFI boot protocol from a FAT32 EFI System Partition if they want to work with the UEFI-only setup mode of the Asahi Linux Installer (which installs m1n1 stage 2 + U-Boot set up like that). The installer may overwrite this with another mechanism as part of the installation, if desired, although this is not recommended without a good reason: keeping the second stage blob installed by the Asahi Linux Installer may allow for booting on machines not yet supported by a given OS release, by providing new device trees, if those platforms are sufficiently backwards compatible.
+
+For OSes that use the typical m1n1+U-Boot approach, it is recommended that they check the existing version in the ESP and refuse to downgrade automatically it if the package provided by the OS is older. This, again, allows for future hardware to be partially supported with only an installer update. TODO: specify how this version check should work (we need to start tagging m1n1 builds properly).
+
+### Initial installation
+
+On these machines, there is a mismatch between the point where a third-party kernel boots (after iBoot2), and the required per-OS boot components (including iBoot2 itself, firmware, and other files, as well as the recoveryOS image and XNU kernel for it). In addition, Apple's tooling requires these files to be laid out in a certain way in the Preboot partition in order to work properly in the OS selection menus, beyond the requirements imposed by iBoot1/2 themselves. In effect, creating a new OS container requires, essentially, installing macOS minus the root filesystem.
+
+Thankfully, all the required components can be fetched from the restore images (IPSW files) which are publicly available at [well-known](https://ipsw.me/), stable URLs. We have implemented this process in [asahi-installer](https://github.com/AsahiLinux/asahi-installer), a Python-based installation framework that is intended to run from 1TR. It streams the required bits of the IPSW file, avoiding a complete download, and sets up the partitions and contents as required to boot recoveryOS and subsequently a custom kernel.
+
+We don't expect OSes to want to reinvent this particular wheel (trust us, you don't want to), so we'd like to make the installer flexible enough to support bootstrapping different installation flows.
+
+#### Launching the installer
+
+At this time, the Asahi Linux installer is supported as a purely online installer (`curl | sh` style), which can be launched from macOS or from recoveryOS. OSes to be installed are downloaded on demand (streamed directly to the target disk without any intermediate storage). Alternatively, users may choose to install only a UEFI boot environment, which can then boot any OS from USB using the standard mechanisms, leaving unpartitioned space for e.g. an OS installer to use.
+
+Future installation options could include:
+
+* USB netinstall images/bundles, setting up the installer as "bootable install media". This can be set up by just unpacking some files to a FAT32 partition on a USB drive, so it is easy for users to use, and will allow them to select the installer from the boot picker (more info on how this magic works). It would still fetch the OS to be installed from the internet.
+* USB local install images/bundles, which can also serve as UEFI install media for later or for other platforms. This will install the target OS from USB, but will still hit Apple's CDN for the Apple components, making the install not truly offline.
+    * An option for end users to add the Apple components, e.g. by running a script from the USB drive, making it fully offline
+    * An option for end users to add the Apple components when creating the USB installer, e.g. by running a script that downloads them and provisions the installer in one go, instead of a pre-baked image.
+    * We want to add this as a feature to the online installer, e.g. "create a bootable USB installer" instead of actually doing the install.
+* Packaging as a macOS app (this would already be part of USB install modes anyway)
+    * Though this runs into GateKeeper issues with unsigned downloads if downloaded "normally" by users from a browser...
+
+### Firmware provisioning
+
+Apple Silicon machines rely on a large number of firmware blobs to work. While the majority of these are already loaded by the time a third-party OS boots, there is a small subset that isn't. Since these blobs do not have a redistributable license, this presents an issue for those OSes that need to have access to the blobs. Thankfully, the blobs are available in the IPSW files created by the initial installer. We propose a "vendor-firmware" mechanism to pass those blobs onto the booted/installed OS.
+
+Note: There is currently a hack in the installer to dump out all firmware raw to another place in the ESP, so we can provide a script for users to extract the rest of it into a form compliant with this specification. This will go away once all the extractors are done, and is intended as a temporary ad-hoc thing.
+
+#### Packaged blobs
+
+Currently, these blobs are packaged:
+
+* Broadcom FullMAC WiFi firmware
+* Broadcom Bluetooth firmware
+* ASMedia xHCI firmware
+* Apple MTP multitouch firmware (M2 machines)
+
+And these blobs aren't yet packaged:
+
+* AVD (Apple Video Decoder) Cortex-M3 firmware
+
+Details on Broadcom FullMAC WiFi firmware naming: <https://lore.kernel.org/all/20220104072658.69756-10-marcan@marcan.st/>
+
+#### VendorFW package
+
+The stub OS installer collects available platform firmware from the IPSW, and packages it as as cpio archive. The cpio file contains:
+
+* The firmwares in `/lib/firmware` hierarchy format, under the `vendorfw` subdirectory (e.g. `/vendorfw/brcm/foo.bin`).
+* `/vendorfw/.vendorfw.manifest`: A text file containing lines of the following two forms:
+    * `LINK <src> <tgt>` : hard link
+    * `FILE <name> SHA256 <hash>`: file
+
+This cpio is named `firmware.cpio` and placed in the EFI system partition under the `vendorfw` directory.
+
+#### OS handling
+
+Ideally, the bootloader should load the `firmware.cpio` archive directly as an early initrd, which allows the booted OS to access firmware without any race conditions or complications. However, this mechanism may only be practical for booting directly-installed OSes, not booting installers from USB, and it may not work with all bootloaders.
+
+OSes should check whether the initrd was loaded by the bootloader. If it wasn't, they should use the following algorithm to locate and load it:
+
+* Look for the `asahi,efi-system-partition` /chosen Device Tree property, to find the ESP UUID (see above). If not found, abort.
+* Load the internal NVMe drivers and wait for the device to be available.
+* Locate the ESP using the UUID obtained above.
+* Mount the ESP (read-only is fine)
+* Find the /vendorfw/firmware.cpio file
+* Extract it or make it available as necessary
+
+The OS should then ensure that the loaded firmware is persisted in memory throughout the current boot.
+
+##### Linux-specific
+
+For Linux, we propose a patch to add `/lib/firmware/vendor` to the Linux kernel firmware loading path list. This allows us to keep vendor firmware segregated from distro-managed firmware (e.g. linux-firmware), and means it can live in a tmpfs or other mount, separate from the root filesystem (which could then be immutable). It can also override linux-firmware installed firmwares, if necessary (while we do not anticipate this, it is useful to have the option should the need arise).
+
+Distros should then ship an initramfs with a `/lib/firmware/vendor -> /vendorfw` symlink, to allow the kernel to load early-loaded firmware directly. Where possible, they should have their bootloader directly load the CPIO. However, this might be difficult for external boot scenarios, or when /boot isn't directly the ESP. To support the fallback scenario, there are a few requirements:
+
+* All drivers requiring firmware must be built as modules
+* Firmware must be located and loaded *before* udev starts up. This is because udev can arbitrarily cause modules to load and devices to probe (even if not triggered directly, the kernel can e.g. discover PCI devices while the initramfs is already running), and this creates race conditions where firmware might not be available when it is needed.
+
+The initramfs must then forward this firmware into the final root filesystem. The recommended mechanism for this is to mount a tmpfs on `/lib/firmware/vendor` under the target root filesystem tree, and the copy the firmware there.
+
+An example implementation for Linux can be found in the [asahi-scripts](https://github.com/AsahiLinux/asahi-scripts/tree/main/dracut/modules.d/99asahi-firmware) repository.
+
+Direct CPIO load can be accomplished with stock GRUB if `/boot` is the ESP mountpoint (i.e. GRUB and the kernels are directly installed in the ESP), using `GRUB_EARLY_INITRD_LINUX_STOCK=vendorfw/firmware.cpio` in `/etc/default/grub`.
+
+Note: an older version of this document proposed an alternate mechanism with a tarball and incremental updates of firmware on the root filesystem. This was found to be error-prone, insufficient when the initramfs is not involved, and incompatible with immutable-root setups, and is now deprecated.
+
+# Asahi Linux (Apple Silicon): Boot flow deviations from the AMD64 PC platform
+
+The M1 machines use a boot process that on the surface looks very different from how a regular PC or older Intel Mac boots. However, there is logic to the madness. This document gives you a way of thinking that you can use to better visualize how things work on Apple Silicon machines.
+
+## SSD
+
+The SSD on M1 machines contains both boot components and the OS that is installed on the machine. This is different from UEFI machines. Think of the SSD on Apple Silicon as being *both* parts of UEFI firmware flash memory (in particular, configuration is stored on the SSD), *and* the main OS NVMe device you boot from, including the OS loader, combined. If you're familiar with Android devices, those use a similar model.
+
+The SSD uses GPT, just like disks under most UEFI systems. The first partition is used for boot-related stuff, configuration, and sometimes firmware, kind of like the UEFI variable firmware volume and other bits. The OS is installed in a container that includes a volume that contains the OS bootloader, some firmware, and the OS kernel. Think of this as similar to the EFI System Partition (ESP).
+
+iBoot can only understand APFS, and all three partitions on the GPT disk are APFS containers themselves containing multiple APFS volumes.
+
+## NOR Flash
+
+There is also a separate flash chip, called a NOR flash. This is the same kind of chip that contains the UEFI firmware on PCs. It only contains product information and the first stage of iBoot. You can think of it as the early portion of the UEFI firmware, enough to boot the OS bootloader from internal storage but *not* including a huge amount of drivers like UEFI does.
+
+## SecureROM
+
+This is a ROM embedded in the M1 and is truly the first code that runs. Its job is to load the first stage of iBoot from NOR and run it.
+
+Intel/AMD PCs also have various ROMs and a complicated boot process, but we never hear about those parts because they are proprietary. The idea that modern Intel PCs directly start executing code from the firmware in Flash without any initialization is an illusion, but we like to pretend that that's still how it works.
+
+## iBoot
+
+iBoot is the main bootloader on M1 machines. It is small. It cannot understand external storage. It does not support USB. It does not have a UI. All it can do is boot from internal storage, and show an Apple logo and a few error messages.
+
+iBoot is like the lower level components of UEFI firmware on a PC. Enough to boot from internal NVMe, but without any USB drivers.
+
+There are two stages to iBoot. One of them lives in NOR Flash, and its job is to understand APFS and load the second stage from the SSD. This is like system firmware, and it is persistent. The second stage is effectively a macOS bootloader, and boots the macOS kernel. This is like boot.efi on Intel Macs.
+
+## Recovery Mode
+
+Recovery Mode is a macOS instance that is built in to a separate partition. It is a secure environment where you can select which OS to boot, or go into a recovery shell/environment. When you hold down the power button on an Apple Silicon machine, you actually boot macOS. The boot options screen is already a full-screen macOS application. Once you go into recovery mode, you can pull up a terminal and you get a root shell. You can use the network, curl, sh, perl, and other tools that come with the installation. You can run arbitrary scripts and the environment has commands useful for configuring boot. You can run your own ad-hoc signed binaries (as of 11.2). However, SIP and AMFI (entitlement) restrictions apply, so you cannot grant your own binaries e.g. permission to interact with the boot policy/SEP.
+
+Recovery mode is like a supercharged UEFI shell and UEFI setup menu combined into one. It should be powerful enough for us to build a Linux installer off of. Think of it as the rest of the UEFI firmware, and more.
+
+## macOS
+
+macOS boots from the second GPT partition. It is the real OS. It starts with the Darwin kernel and goes from there.
+
+Asahi Linux replaces or complements macOS. This point is where we are allowed to replace things and boot our own code.
+
+The concept of an "OS" for Apple Silicon macs includes both the OS loader (the second stage of iBoot) and the Darwin kernel and filesystem. We can replace the kernel, but not the second stage of iBoot - the kernel is the point in the boot process where Apple has developed the ability to downgrade security and run our own code. We also need to keep the overall structure looking like macOS. This means that, effectively, Linux will bootstrap off of a "shell" of macOS, a volume with just iBoot and a few files to convince Apple's boot infrastructure that it is a legitimate OS that can be booted. Think of this whole thing as a somewhat complicated EFI System Partition.
+
+Since there are special requirements on how the first boot stage that replaces macOS is installed, it is inconvenient to update from Linux. Therefore, what we will do is insert our own bootloader chain at this point. You can think of this as the UEFI secureboot "shim" used to install Linux on UEFI environments that use the Microsoft secureboot keys. The signing is different; we won't be needing nor using any Apple developer certificates for this; instead what will happen is that the install process will "sign" the first stage for use on a single machine only - but the concept is similar. After this stage, we can chainload to anything we want from filesystems more standard in Linux land, such as ext4 or FAT32.
+
+## DFU
+
+DFU is a recovery mode built in to the SecureROM of the M1 that allows flashing the device from scratch, if iBoot and/or recovery mode are gone. DFU works even if the data in the NOR Flash is gone.
+
+DFU does not exist on most PCs. If the UEFI flash is corrupted, the PC is bricked. DFU mode is a unique feature of Apple Silicon devices.
+
+Some PC motherboards implement a similar feature as part of a separate chip, which can flash the UEFI firmware from a USB stick without actually turning on the motherboard normally, but this is only common in higher-end stand alone motherboards.
+
+Thanks to DFU mode, it is just about impossible to brick an Apple Silicon machine in such a way that it cannot be recovered externally. The worst case scenario is that the product information (serial number, calibration, etc) in NOR is erased. If that happens, in theory, the DFU process should pull that information from Apple during the phone-home steps of the recovery process. Even then, this happening by accident is vanishingly unlikely.
+
+# Asahi Linux (Apple Silicon): Apple Silicon Platform Quirks
+
+This page is basically a TL;DR of Open OS Ecosystem on Apple Silicon Macs. It is written for general Linux power users who are used to the boot process on other platforms. Read that page for the full details.
+
+### This is not a typical UEFI platform
+
+On typical UEFI systems, UEFI is the native boot firmware and expected to manage any and all installed OSes. **This is not the case on Apple Silicon**. We only use the U-Boot UEFI layer as a bridge layer to allow you to use existing/familiar bootloaders and remain compatible with typical systems. This has a few implications:
+
+* There is no UEFI variable storage, because the platform has no native UEFI support that could accommodate it. This means you cannot configure UEFI boot. U-Boot will *always* boot from the default UEFI executable (`\EFI\BOOT\BOOTAA64.EFI`).
+* You can have *multiple* UEFI instances and each instance is intended to boot *only one* OS. Multi-boot is achieved at the native OS install layer and the native boot picker, *not* via UEFI. Installing multiple OSes under one UEFI subsystem is *not supported* and liable to breaking in the future for multiple reasons.
+* That means there can be *multiple EFI System Partitions*, which means that finding the ESP by type UUID *is not reliable*. Any tools that attempt to do so will be broken for some subset of users.
+
+When you boot an OS on an Apple Silicon platform, there are two concepts of an ESP:
+
+* The ESP that the OS was booted from, which could be on a USB drive if you told U-Boot to boot from USB.
+* The System ESP which is where U-Boot itself and m1n1 stage 2 are installed, along with vendor firmware. This is always on the internal NVMe.
+
+The System ESP can be identified by looking up the `asahi,efi-system-partition` chosen variable in the device tree, which you can find at `/proc/device-tree/chosen/asahi,efi-system-partition`. This variable always contains the PARTUUID of the System ESP, regardless of where you told U-Boot to boot from.
+
+The OS ESP is usually configured in `/etc/fstab` by UUID or PARTUUID and mounted at `/boot/efi` or `/boot`.
+
+On standard internal NVMe installs, there is a single ESP which fulfills both roles.
+
+### Firmware is loaded and provided on boot
+
+We do not ship native platform firmware in `linux-firmware` or any other separate firmware package. Instead, there are three kinds of firmware:
+
+* *System-global* firmware that is updated by macOS together with macOS updates. This only ever goes forward in version, never backwards (unless you do a full DFU erase), and is intended to be backwards-compatible. It is loaded on boot by iBoot.
+* *OS-paired* firmware that is installed by the Asahi Linux installer into the stub APFS partition and directly loaded by iBoot. This is *not* backwards-compatible and whatever OS you install *must* support the specific firmware version used. This is why going into expert mode in the installer and picking a non-default version (despite all the warnings) will break your system. There is currently no way to upgrade this, but there will be in the future once there's a good reason to upgrade it.
+* *Extracted* vendor firmware that is collected by the Asahi Linux installer and placed in `\vendorfw\vendorfw.cpio` in your System ESP. This is loaded into memory by either your bootloader (as an initramfs) or by your initramfs, and extracted into a tmpfs mounted on `/lib/firmware/vendor` on every boot so the kernel can load it. This *should* match your OS-paired firmware version. The `asahi-fwextract` package contains the same extraction script as the Asahi Linux installer and is used to upgrade `vendorfw.cpio` when new kinds of firmware are added, to avoid having to go back to macOS and run the Asahi Linux installer.
+
+### OSes should be considered paired to their UEFI environment and ESP
+
+The Linux kernel ships with device trees, and on typical setups with our Asahi enablement scripts, these device trees are installed alongside m1n1 and u-boot into the *System ESP* and updated when you update your kernel. U-Boot and m1n1 themselves are also installed as packages and updated that way. That means that **there can only be one OS installed that owns the System ESP and manages the bootloader there**.
+
+Nothing stops you from booting other OSes from such a UEFI environment, such as temporarily booting into a USB drive for recovery purposes, but *there is no absolute guarantee that mismatched kernels will work with foreign device trees*. In the past, changes have broken booting entirely. This is less likely these days, but could still happen. More likely, you may experience missing features or broken drivers. In general, all device tree bindings which are already upstream should remain backwards-compatible, but all bets are off with any drivers not yet upstream.
+
+If you nonetheless want to boot more than one OS from the same UEFI partition (which should really only be done for experimental or recovery purposes or if you intend to manage this all yourself manually, not as a long-term setup, and is not supported by us), you should make sure that *only one OS* owns your System ESP and will update the `/m1n1/boot.bin` file there. That means you need to edit/create `/etc/default/update-m1n1` file on *all but one* of the OS installs you intend to run, and add the `M1N1_UPDATE_DISABLED=1` variable there. This will stop the standard m1n1 update script from running, and therefore disable m1n1, u-boot, and device tree updates.
+
+Future features, like SEP support for encryption and secret storage, may further depend on this pairing and are not expected to work with multiple OSes sharing one ESP/UEFI container.
+
+On the other hand, it is perfectly acceptable to have one single external USB install that you always boot (e.g. from a "UEFI only" install with the Asahi Linux installer, which only sets up the APFS stub and System ESP), and to allow that install to manage your System ESP on the internal disk. In that case, OS tooling needs to use `/boot/efi` or `/boot` (depending on the setup) when it wants to update its own EFI bootloader (e.g. GRUB), and locate the System ESP by using the UUID in `/proc/device-tree/chosen/asahi,efi-system-partition` when it needs to update m1n1/u-boot/device trees or locate `vendorfw.cpio`. This is already the case in our reference implementation in asahi-scripts.
+
+# Asahi Linux (Apple Silicon): Apple Silicon Platform Security
+
+### Introduction
+The Apple Silicon platform has been designed from the ground up to offer properly configured systems
+an extremely secure operating environment that is resilient to multiple forms of attack. The security
+model is based on the Swiss Cheese Model - no single security mechanism can guarantee an acceptable
+level of security on its own, so mechanisms are layered to cover each others' holes.
+
+Platform security features are orchestrated by the Secure Enclave Processor (SEP). An overview of the SEP's
+features, the different boot policies, and the boot picker itself is available at Introduction to Apple Silicon.
+This page instead attempts to extrapolate upon and clarify the concepts which may be of interest to
+users and system maintainers.
+
+At a high level, the Apple Silicon security model in Full Security mode is comprised of six key concepts:
+
+1. The integrity of system and boot-critical data is guaranteed at all times
+2. Security policies are configurable on a per-container basis
+3. The hardware and user together form the trust root for all security operations
+4. The security and boot policy of one container shall not affect any other containers
+5. All data is transparently encrypted at rest
+6. Decryption of user data can be gated behind authentication
+
+This document covers the implementation of the security model on a standard macOS container in Full Security
+mode, and how the system has been engineered to allow a user to execute arbitrary code (i.e. third party operating
+systems) without compromising on the guarantees Apple makes of macOS in Full Security mode. This is a unique
+selling point of the platform, as it departs from the all-or-nothing approach of the PC's Secure Boot in
+some very clever ways. It is the perfect way to illustrate why one must exercise caution when attempting
+to make equivalencies between the PC and Apple Silicon.
+
+### Table of Contents
+* Introduction
+* System data integrity
+* Per-container security policies
+* The user trust root
+* Paired recovery
+* Disk encryption
+* Apple's unspoken agreement
+  - How we uphold this agreement
+
+### System data integrity
+The platform goes to great lengths to verify and maintain the integrity of system data. All system files are,
+at minimum, signed and hashed by Apple. Critical firmware components, such as sepOS (and in older versions, iBoot) are also encrypted.
+The system verifies the integrity of all of these components before they are allowed to execute. If any of these
+components fail verification for any reason, the system will fail to boot and direct the user to restore
+their machine.
+
+This model extends from the firmware and bootloader up into macOS itself. The SEP maintains a Boot Policy
+for each APFS container, which enrolls a macOS kernelcache and system data volume allowed to be booted.
+The kernelcache is signed by Apple, and its hash is recorded in the SEP's Boot Policy. If the hash of the provided
+kernelcache is mismatched with the one in the SEP's Boot Policy or it has not been signed by Apple, the system will
+refuse to boot that APFS container.
+
+The OS snapshot itself is a hashed disk image. Every file inside it is also hashed, and the Merkle tree of these hashes
+is used to compute a final hash known as the Volume Seal which is used to sign the volume. If the hash
+of the image itself or the seal does not match the SEP's Boot Policy, then the system will not boot.
+Mutable user data is stored on an entirely different volume on the container, and is unioned with the snapshot to
+be presented as a single filesystem to the user only after the snapshot has been verified. No file may intersect the
+OS snapshot and the user data volume, and it is impossible to mutate the snapshot at all in Full Security mode. This
+feature is known as Sealed System Volume (SSV).
+
+An enrolled kernelcache can also not be used to pivot to an untrusted root. A kernelcache can only be used
+to mount and boot the OS snapshot that it is enrolled for in the Boot Policy. The SEP will halt booting
+if a kernelcache is attempting to mount an OS snapshot it is not authorised to mount. This prevents the
+capturing of the entire system from one compromised container.
+
+### Per-container security policies
+Apple knows that this level of lockdown is not suitable in all cases for all users. What if someone wants
+to develop and test a kernel extension, for example? On Intel Macs, tampering with the system files could
+be achieved by disabling System Integrity Protection. On Apple Silicon, Apple have taken a more granular approach,
+with the SEP able to track security policies on a per-container level. This allows users to maintain a
+fully secure macOS installation while also experimenting with a more permissive environment.
+
+Apple have stated publicly that the intention for this feature is to allow third-party OS installation without
+Apple having to compromise on their security guarantees for macOS, and have even stated that they would
+welcome Microsoft porting Windows to the platform.
+
+An APFS container recognised as a valid macOS system (certain filesystem structures must be present) can
+be placed into Permissive Security mode. This is often billed as allowing users to "run" arbitrary code,
+however there is some nuance here. What is _actually_ being allowed is the enrollment of macOS kernelcaches
+that are not signed by Apple into a Boot Policy for the container, and the disabling of SSV. The user
+provides a kernelcache to the SEP which hashes it, signs it, and creates a Boot Policy for the container.
+
+Other system integrity guarantees still apply to Permissive Mode containers. The system will still refuse
+to boot if the firmware or bootloader has been compromised, likewise if the user-provided kernelcache is
+tampered with after being enrolled in the SEP. The paired recoveryOS snapshot must also still be signed by Apple
+for reasons we will get into soon. If the user wishes to change the kernelcache again after enrolling it, they must
+enroll another. This ensures the platform that you trust the binary.
+
+But what if a bad actor gets into your Permissive Security container? Wouldn't they be able to enroll a
+new kernelcache and silently capture the container from under your nose? Unsurprisingly, Apple thought of this
+and have a very simple way to mitigate this attack vector.
+
+### The user trust root
+While the SEP is the hardware trust root for cryptographic operations, there is in fact another component
+which forms a trust root for operations that alter a container's security or boot settings. You.
+
+The user's interaction with the SEP forms the ultimate trust root for the platform's security model.
+Upon initial setup of an Apple Silicon machine, the SEP enrolls a set of "Machine Owner" credentials,
+which are the credentials of the first macOS account set up on the machine in a Full Security container.
+This set of Machine Owner credentials is used to authenticate and sign any operations that alter the state
+of a container's security or boot policy. This alone does not create a "true" hardware trust root out of
+the user, since someone _may_ capture the Machine Owner credentials, but the SEP is smart enough to
+do one more check to make sure the Machine Owner is who they say they are.
+
+Apple Silicon machines can be booted in various states, which are controlled by the SEP and iBoot. One of these
+states, 1TR, can only ever be entered from a cold boot by holding the physical power button, and authenticating
+with Machine Owner credentials. If the SEP is not satisfied that _both_ these conditions have been intentionally
+met (e.g. the power button is released prematurely), then it will not register a 1TR boot. Security operations
+such as demoting a container to Permissive Security can **only** be done from 1TR. The SEP will simply refuse
+to complete the transaction if it is not satisfied that the request originated from a valid 1TR environment.
+Some operations, such as installing a custom boot object, require the Machine Owner credentials to be entered
+a second time.
+
+This allows the SEP to form a hardware trust root out of the user themself with which to sign security policy
+transactions, guaranteeing to itself that the owner of the machine explicitly trusts the operation being requested.
+This is sufficient to mitigate most classes of attack that could compromise the boot process on any container,
+whether locally or remotely executed.
+
+### Paired recovery
+This one is very simple. Starting with macOS 12, booting into 1TR takes you to the paired
+recovery snapshot of the blessed APFS container. The SEP will only let you make changes to the blessed container,
+which helps to limit the spread of damage if a container is somehow compromised to the point where a malicious
+actor has somehow managed to bypass both the physical presence and Machine Owner checks.
+
+### Disk encryption
+Since the introduction of the T2, Macs have had quite robust and transparent per-volume encryption. It is for this reason
+that Apple cannot replace faulty SSDs in post-T2 Macs without total data loss. The default state for this system
+is data encrypted at rest - the machine will transparently decrypt the data in flight with its own keys, while it
+remains encrypted on the disk. There is almost no performance penalty for this. On Apple Silicon machines, the SEP
+generates a Volume Encryption Key (VEK) and eXtended Anti-Replay Token (xART) for each APFS volume. The xART prevents
+replay attacks from capturing the VEK, which is stored in the SEP's own airgapped memory and can never be read by
+the application cores to further harden it against capture.
+
+Data on the volume is encrypted/decrypted in flight. sepOS passes the keys directly to the NVMe controller,
+bypassing the application cores to harden against key capture. It is important to be aware that once the machine
+has powered on and the SEP is satisfied with the state of iBoot and the system firmware, the keys are unwrapped and
+**all data is accessible** in the clear across all partitions. This is where FileVault comes in for macOS.
+
+When FileVault is enabled for an APFS volume, the VEK and xART are wrapped with a Key Encryption Key (KEK), which is backed
+by user credentials from the macOS container in question. The machine will be unable to read the user data volume of the
+protected container until these credentials are provided at startup. Enabling this is instantaneous on Apple Silicon machines, since
+the only required operation is generating the KEK and a recovery key. The system snapshot, Preboot, and
+recovery volumes are not protected by FileVault. These partitions are immutable, backed by the SEP, and contain no user data
+and therefore do not particularly benefit from FileVault. All encryption keys are destroyed by the SEP
+when the Machine Owner requests the machine to be wiped, guaranteeing that any residual data is indecipherable even to data recovery
+programs.
+
+We can very emulate this with LUKS on top of LVM and achieve effective full disk encryption. We have the luxury of disregarding the
+APFS stub since the only things we care about there are m1n1 and recoveryOS, both of which are verified, signed and tamper-proof.
+An existing weakness is that `/boot` must be stored in the clear, and there is currently no
+Secure Boot or Measured Boot analogue with which we can guarantee the integrity of the kernel or initramfs. Users may choose
+to point their bootloader to removeable media once this is better supported to mitigate this. Beyond that, any bootloader which supports LUKS
+and LVM will work with a standard `cryptsetup` workflow once the user has set up their partitions to their liking.
+
+### Apple's unspoken agreement
+When documenting the security model, Apple use the example of an XNU kernel developer wishing to test
+their changes on a second macOS installation. It is apparent however that the platform security model
+was engineered to allow third party operating systems to coexist with macOS in a way that
+does not compromise any of Apple's security guarantees for macOS itself. Rumours circulating that Apple
+are actively hostile towards efforts such as Asahi, or that their security must be bypassed or jailbroken to run
+untrusted code are unfounded and false. In fact, Apple have expended effort and time on _improving_ their
+security tooling in ways that _only_ improve the execution of non-macOS binaries. An example of this is
+giving their Boot Policy configuration tool the ability to wrap raw AArch64 code in a proper Mach-O format
+starting with macOS 12.1. This is only ever required for enrolling a boot object that is not already
+a macOS kernelcache.
+
+That said, an agreement necessarily cuts two ways. Given that Apple Silicon Macs are essentially scaled up
+iDevices, Apple went out of their way to alter that security model to be more flexible and it is not hard to
+infer why. At some level in the company, someone would have been well aware that a project like Asahi would
+be inevitable, whether that be with their consent or not. Rather than risk the jailbreaking community
+embarrassing their privacy and security marketing guarantees trying to get arbitrary code to run,
+they have given us the tools to easily do it without needing to touch their sandbox. Thus, we take this
+functionality as coming with one simple condition - do not, under any circumstances, attempt to poison the
+macOS container.
+
+#### How we uphold this agreement
+Asahi Linux creates a small APFS container and volume set with the correct file structure to be recognised as a valid OS,
+then uses Apple's tooling to set its security to Permissive and enroll m1n1 as its signed boot object. We do
+not - and never will - alter the security settings of _any other_ OS volume, nor will Apple's security
+policies for those containers affect the Asahi volume. More details can be found at Open OS Ecosystem on Apple Silicon Macs.
+
+# Asahi Linux (Apple Silicon): Stock SSD Partition Layout
+
+## Summary
+
+* **disk0**: main SSD
+    * **disk0s1 = disk1**: "iBootSystemContainer" - system-wide boot data
+    * **disk1s1**: "iSCPreboot" - boot policies, system firmware (NOR) version metadata, SEP firmware (sometimes), AP tickets
+    * **disk1s2**: "xARTS" - SEP trusted storage
+    * **disk1s3**: "Hardware" - logs, factory data cache, activation-related files
+    * **disk1s4**: "Recovery" - empty
+    * **disk0s2 = disk3**: "Container" - macOS install
+    * **disk3s1**: "System" - OS (root filesystem, sealed)
+    * **disk3s2**: "Preboot" - iBoot2 (OS loader), iBoot-loaded firmwares, Darwin kernelcache, firmwares, devicetree, other preboot stuff
+    * **disk3s3**: "Recovery" - OS-paired RecoveryOS: iBoot2, firmwares, Darwin kernelcache, ramdisk image
+    * **disk3s4**: "Update" - macOS update temp storage and logs
+    * **disk3s5**: "Data" - user data (root filesystem, merged). This volume's UUID defines the identity of the OS install.
+    * **disk3s6**: "VM" - swap partition (when needed)
+    * **disk0s3 = disk2**: "RecoveryOSContainer" - System RecoveryOS
+    * **disk2s1**: "Recovery" - one or more sets of {iBoot2 (OS loader), Darwin kernelcache, firmwares, devicetree, other preboot stuff}
+    * **disk2s2**: "Update" - system firmware update temp storage and logs
+
+## Partitioning
+<details>
+  <summary>gdisk dump</summary>
+
+```
+Disk /dev/disk0: 61279344 sectors, 233.8 GiB
+Sector size (logical): 4096 bytes
+Disk identifier (GUID): 284E6CE4-CABA-4B49-8106-CE39AB7B5CD9
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 5
+First usable sector is 6, last usable sector is 61279338
+Partitions will be aligned on 2-sector boundaries
+Total free space is 0 sectors (0 bytes)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1               6          128005   500.0 MiB   FFFF  iBootSystemContainer
+   2          128006        59968629   228.3 GiB   AF0A  Container
+   3        59968630        61279338   5.0 GiB     FFFF  RecoveryOSContainer
+```
+</details>
+
+The raw disk contains a GUID partition table with a standard protective MBR and three partitions. These correspond to /dev/disk0s1, /dev/disk0s2, /dev/disk0s3 on macOS.
+
+Each of the 3 partitions is an APFS container, containing several subvolumes. The type GUIDs are as follows:
+
+* 69646961-6700-11AA-AA11-00306543ECAC: iBoot System Container (ASCII: "idiag", diskutil: `Apple_APFS_ISC`)
+* 7C3457EF-0000-11AA-AA11-00306543ECAC: APFS (diskutil: `Apple_APFS`)
+* 52637672-7900-11AA-AA11-00306543ECAC: Recovery OS (ASCII reads: "Rcvry", diskutil: `Apple_APFS_Recovery`)
+
+Note that most the unique (not type) GUIDs shown on this page will be unique for each user.
+
+### disk0s1 / disk1: iBoot System Container
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil apfs list /dev/disk1
+|
++-- Container disk5 E0718E49-1903-4793-B427-FCFEC4A3E72C
+    ====================================================
+    APFS Container Reference:     disk1
+    Size (Capacity Ceiling):      524288000 B (524.3 MB)
+    Capacity In Use By Volumes:   18010112 B (18.0 MB) (3.4% used)
+    Capacity Not Allocated:       506277888 B (506.3 MB) (96.6% free)
+    |
+    +-< Physical Store disk1 (No UUID)
+    |   ------------------------------
+    |   APFS Physical Store Disk:   disk0s1
+    |   Size:                       524288000 B (524.3 MB)
+    |
+    +-> Volume disk5s1 B33E8594-382A-41EA-A9FE-6D2362B31141
+    |   ---------------------------------------------------
+    |   APFS Volume Disk (Role):   disk1s1 (Preboot)
+    |   Name:                      iSCPreboot (Case-insensitive)
+    |   Mount Point:               Not Mounted
+    |   Capacity Consumed:         6213632 B (6.2 MB)
+    |   Sealed:                    No
+    |   FileVault:                 No
+    |
+    +-> Volume disk5s2 CA25E52A-3425-4232-926F-F840D359A9E2
+    |   ---------------------------------------------------
+    |   APFS Volume Disk (Role):   disk1s2 (xART)
+    |   Name:                      xART (Case-insensitive)
+    |   Mount Point:               Not Mounted
+    |   Capacity Consumed:         6311936 B (6.3 MB)
+    |   Sealed:                    No
+    |   FileVault:                 No
+    |
+    +-> Volume disk5s3 0566ABD3-9EA7-46CA-90C7-CDF4DD0E94B4
+    |   ---------------------------------------------------
+    |   APFS Volume Disk (Role):   disk1s3 (Hardware)
+    |   Name:                      Hardware (Case-insensitive)
+    |   Mount Point:               Not Mounted
+    |   Capacity Consumed:         507904 B (507.9 KB)
+    |   Sealed:                    No
+    |   FileVault:                 No
+    |
+    +-> Volume disk5s4 F4E0743D-D91F-410B-9569-4196540E4B8D
+        ---------------------------------------------------
+        APFS Volume Disk (Role):   disk1s4 (Recovery)
+        Name:                      Recovery (Case-insensitive)
+        Mount Point:               Not Mounted
+        Capacity Consumed:         20480 B (20.5 KB)
+        Sealed:                    No
+        FileVault:                 No
+```
+</details>
+
+This is the first partition on a standard layout. It is hidden from `diskutil` by default, output below is from a dumped image.
+
+#### disk1s1 (Preboot)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk1s1
+   Device Identifier:         disk1s1
+   Device Node:               /dev/disk1s1
+   Whole:                     No
+   Part of Whole:             disk1
+
+   Volume Name:               iSCPreboot
+   Mounted:                   Yes
+   Mount Point:               /System/Volumes/iSCPreboot
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk1s1
+   Recovery Disk:             disk1s4
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               19D7B85B-D5EC-41E9-8441-EEAE52D964F1
+   Disk / Partition UUID:     19D7B85B-D5EC-41E9-8441-EEAE52D964F1
+
+   Disk Size:                 524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Container Free Space:      506.3 MB (506347520 Bytes) (exactly 988960 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         Yes
+   Media Read-Only:           No
+   Volume Read-Only:          No
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk1
+   APFS Physical Store:       disk0s1
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+Mountpoint: `/System/Volumes/iSCPreboot`
+
+This contains files used directly by the system firmware iBoot.
+
+Files:
+
+* /(uuid)/ - one each for OS installation, and each version of 1TR
+    * LocalPolicy/ - Boot policies
+        * (long hash).img4 - Local boot policy for an OS install
+        * (long hash).recovery.img4 - Local boot policy for a 1TR
+* SFR/current/ - info for the current version of SFR
+    * apticket.der - AP ticket (?)
+    * RestoreVersion.plist
+    * SystemVersion.plist
+    * sep-firmware.img4 - SEP firmware, not always present
+* SFR/fallback/ - info for the previous version of SFR (same structure as above)
+
+When an OS from external media is booted via 1TR, its boot files (everything under <Preboot>/(uuid)/boot) are copied from the Preboot volume to this partition under the same path. This is how Apple Silicon macs can "boot" from external media, even though iBoot itself cannot.
+
+#### disk1s2 (xART)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk1s2
+   Device Identifier:         disk1s2
+   Device Node:               /dev/disk1s2
+   Whole:                     No
+   Part of Whole:             disk1
+
+   Volume Name:               xART
+   Mounted:                   Yes
+   Mount Point:               /System/Volumes/xarts
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk1s1
+   Recovery Disk:             disk1s4
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               E9FD7E0B-391D-42DD-997A-15B5FE0CE73C
+   Disk / Partition UUID:     E9FD7E0B-391D-42DD-997A-15B5FE0CE73C
+
+   Disk Size:                 524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Container Free Space:      506.3 MB (506347520 Bytes) (exactly 988960 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         Yes
+   Media Read-Only:           No
+   Volume Read-Only:          No
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk1
+   APFS Physical Store:       disk0s1
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+Mountpoint: `/System/Volumes/xarts`
+
+This contains a single file (uuid).gl - SEP storage. `xartutil` can be used to manage this.
+
+#### disk1s3 (Hardware)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk1s3
+   Device Identifier:         disk1s3
+   Device Node:               /dev/disk1s3
+   Whole:                     No
+   Part of Whole:             disk1
+
+   Volume Name:               Hardware
+   Mounted:                   Yes
+   Mount Point:               /System/Volumes/Hardware
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk1s1
+   Recovery Disk:             disk1s4
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               6ED3C985-5971-4874-ABCA-841BB76CC6E5
+   Disk / Partition UUID:     6ED3C985-5971-4874-ABCA-841BB76CC6E5
+
+   Disk Size:                 524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Container Free Space:      506.3 MB (506347520 Bytes) (exactly 988960 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         Yes
+   Media Read-Only:           No
+   Volume Read-Only:          No
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk1
+   APFS Physical Store:       disk0s1
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+Mountpoint: `/System/Volumes/Hardware`
+
+Hardware related information and logs
+
+* /recoverylogd/ - recovery logs
+* FactoryData/ - AP ticket, device personalization information
+* srvo/ - sensor related stuff?
+* MobileActivation/ - activation related data
+
+#### disk1s4 (Recovery)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk1s4
+   Device Identifier:         disk1s4
+   Device Node:               /dev/disk1s4
+   Whole:                     No
+   Part of Whole:             disk1
+
+   Volume Name:               Recovery
+   Mounted:                   No
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Disabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk1s1
+   Recovery Disk:             disk1s4
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               6A900409-C5A5-47CC-84AA-F0FE24E0D629
+   Disk / Partition UUID:     6A900409-C5A5-47CC-84AA-F0FE24E0D629
+
+   Disk Size:                 524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     524.3 MB (524288000 Bytes) (exactly 1024000 512-Byte-Units)
+   Container Free Space:      506.3 MB (506347520 Bytes) (exactly 988960 512-Byte-Units)
+
+   Media OS Use Only:         Yes
+   Media Read-Only:           No
+   Volume Read-Only:          Not applicable (not mounted)
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk1
+   APFS Physical Store:       disk0s1
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+Empty.
+
+### disk0s2 / disk3: macOS Container
+
+(note: this output is after the root volume seal has been broken)
+
+<details>
+  <summary>diskutil apfs list</summary>
+
+```
+# diskutil apfs list /dev/disk3
+|
++-- Container disk3 CEF76C65-8EAE-4346-A09E-AB98301B36AA
+    ====================================================
+    APFS Container Reference:     disk3
+    Size (Capacity Ceiling):      245107195904 B (245.1 GB)
+    Capacity In Use By Volumes:   61710045184 B (61.7 GB) (25.2% used)
+    Capacity Not Allocated:       183397150720 B (183.4 GB) (74.8% free)
+    |
+    +-< Physical Store disk0s2 BDB006E1-54AA-43CD-B7FE-FF021547D51E
+    |   -----------------------------------------------------------
+    |   APFS Physical Store Disk:   disk0s2
+    |   Size:                       245107195904 B (245.1 GB)
+    |
+    +-> Volume disk3s1 424FEA98-2296-48FD-8DFF-0866835572E9
+    |   ---------------------------------------------------
+    |   APFS Volume Disk (Role):   disk3s1 (System)
+    |   Name:                      Macintosh HD (Case-insensitive)
+    |   Mount Point:               /Volumes/Macintosh HD
+    |   Capacity Consumed:         15053312000 B (15.1 GB)
+    |   Sealed:                    Broken
+    |   FileVault:                 No (Encrypted at rest)
+    |
+    +-> Volume disk3s2 B065CC7B-CC03-44F1-8A58-CD9AB099D57C
+    |   ---------------------------------------------------
+    |   APFS Volume Disk (Role):   disk3s2 (Preboot)
+    |   Name:                      Preboot (Case-insensitive)
+    |   Mount Point:               /Volumes/Preboot
+    |   Capacity Consumed:         361050112 B (361.1 MB)
+    |   Sealed:                    No
+    |   FileVault:                 No
+    |
+    +-> Volume disk3s3 FDC764F5-0EF0-44F4-AA34-D011195207CA
+    |   ---------------------------------------------------
+    |   APFS Volume Disk (Role):   disk3s3 (Recovery)
+    |   Name:                      Recovery (Case-insensitive)
+    |   Mount Point:               Not Mounted
+    |   Capacity Consumed:         939421696 B (939.4 MB)
+    |   Sealed:                    No
+    |   FileVault:                 No
+    |
+    +-> Volume disk3s5 DCBCA6BD-BFF1-4F8F-AE1A-6E937D2D4BDC
+    |   ---------------------------------------------------
+    |   APFS Volume Disk (Role):   disk3s5 (Data)
+    |   Name:                      Data (Case-insensitive)
+    |   Mount Point:               /Volumes/Data
+    |   Capacity Consumed:         15799300096 B (15.8 GB)
+    |   Sealed:                    No
+    |   FileVault:                 No (Encrypted at rest)
+    |
+    +-> Volume disk3s6 D2247B63-54E9-411F-94C0-FF3FAB2A17A0
+        ---------------------------------------------------
+        APFS Volume Disk (Role):   disk3s6 (VM)
+        Name:                      VM (Case-insensitive)
+        Mount Point:               Not Mounted
+        Capacity Consumed:         20480 B (20.5 KB)
+        Sealed:                    No
+        FileVault:                 No
+```
+</details>
+
+This is the main macOS container for an OS install.
+
+There is a hidden *Update* volume (disk3s4)
+
+#### disk3s1 (Macintosh HD)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk3s1
+   Device Identifier:         disk3s1
+   Device Node:               /dev/disk3s1
+   Whole:                     No
+   Part of Whole:             disk3
+
+   Volume Name:               Macintosh HD
+   Mounted:                   Yes
+   Mount Point:               /Volumes/Macintosh HD
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk3s2
+   Recovery Disk:             disk3s3
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               424FEA98-2296-48FD-8DFF-0866835572E9
+   Disk / Partition UUID:     424FEA98-2296-48FD-8DFF-0866835572E9
+
+   Disk Size:                 245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Container Free Space:      183.4 GB (183397150720 Bytes) (exactly 358197560 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         No
+   Media Read-Only:           No
+   Volume Read-Only:          Yes (read-only mount flag set)
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk3
+   APFS Physical Store:       disk0s2
+   Fusion Drive:              No
+   APFS Volume Group:         DCBCA6BD-BFF1-4F8F-AE1A-6E937D2D4BDC
+   EFI Driver In macOS:       1677080005000000
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    Broken
+   Locked:                    No
+```
+</details>
+
+This is the main APFS volume containing the OS root. It uses snapshots to allow for atomic updates and sealing (analogous to dm-verity) to guarantee OS integrity. This can be disabled, but currently it is not possible to mount the root filesystem as read-write. Modifications can be made by mounting the main partition, making changes, creating a new snapshot and blessing it.
+
+The snapshot is normally /dev/disk3s1s1, and this is mounted read-only on /. The name looks like `com.apple.os.update-<long string of hex>`.
+
+This is part of an APFS volume group with the Data volume. At runtime, they are merged together.
+
+<details>
+  <summary>apfs listVolumeGroups</summary>
+
+```
++-- Container disk3 CEF76C65-8EAE-4346-A09E-AB98301B36AA
+|   |
+|   +-> Volume Group DCBCA6BD-BFF1-4F8F-AE1A-6E937D2D4BDC
+|       =================================================
+|       APFS Volume Disk (Role):   disk3s1 (System)
+|       Name:                      Macintosh HD
+|       Volume UUID:               424FEA98-2296-48FD-8DFF-0866835572E9
+|       Capacity Consumed:         15053312000 B (15.1 GB)
+|       -------------------------------------------------
+|       APFS Volume Disk (Role):   disk3s5 (Data)
+|       Name:                      Data
+|       Volume UUID:               DCBCA6BD-BFF1-4F8F-AE1A-6E937D2D4BDC
+|       Capacity Consumed:         15799300096 B (15.8 GB)
+```
+</details>
+
+#### disk3s2 (Preboot)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk3s2
+   Device Identifier:         disk3s2
+   Device Node:               /dev/disk3s2
+   Whole:                     No
+   Part of Whole:             disk3
+
+   Volume Name:               Preboot
+   Mounted:                   Yes
+   Mount Point:               /Volumes/Preboot
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk3s2
+   Recovery Disk:             disk3s3
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               B065CC7B-CC03-44F1-8A58-CD9AB099D57C
+   Disk / Partition UUID:     B065CC7B-CC03-44F1-8A58-CD9AB099D57C
+
+   Disk Size:                 245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Container Free Space:      183.4 GB (183397150720 Bytes) (exactly 358197560 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         No
+   Media Read-Only:           No
+   Volume Read-Only:          No
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk3
+   APFS Physical Store:       disk0s2
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+
+```
+</details>
+
+Mountpoint: /System/Volumes/Preboot
+
+This partition contains boot-related data, including the kernel. The only directory at the root is named after the APFS `Data` volume UUID / volume group UUID.
+
+Files look like:
+
+* /(Data UUID)/
+    * usr/standalone/i386/EfiLoginUI/ - "EFI" (?) resources for the pre-boot UI
+    * PreLoginData/ - uuidtext (translations?) and logs and other junk
+    * boot/
+        * active - file containing the long hash below
+        * (long hash)/
+            * usr/standalone/firmware
+                * iBoot.img4 - iBoot2 (OS loader)
+                * base_system_root_hash.img4, root_hash.img4 - related to sealing
+                * FUD/ - firmwares loaded by iBoot
+                * devicetree.img4 - devicetree
+            * System/Library/Caches/com.apple.kernelcaches/
+                * kernelcache - Darwin kernelcache
+    * var/db/ - user list and authentication related information, for preboot UI
+    * Library/Preferences/ - network interface info, other misc preferences for preboot UI
+    * System/Library/
+        * CoreServices/
+            * boot.efi - this would be the booter on EFI macs. A whole 0 bytes here.
+        * Caches/com.apple.corestorage/ - FileVault stuff?
+    * restore/ - system firmware update bundle?
+
+#### disk3s3 (Recovery)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk3s3
+   Device Identifier:         disk3s3
+   Device Node:               /dev/disk3s3
+   Whole:                     No
+   Part of Whole:             disk3
+
+   Volume Name:               Recovery
+   Mounted:                   No
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Disabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk3s2
+   Recovery Disk:             disk3s3
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               FDC764F5-0EF0-44F4-AA34-D011195207CA
+   Disk / Partition UUID:     FDC764F5-0EF0-44F4-AA34-D011195207CA
+
+   Disk Size:                 245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Container Free Space:      183.4 GB (183397150720 Bytes) (exactly 358197560 512-Byte-Units)
+
+   Media OS Use Only:         No
+   Media Read-Only:           No
+   Volume Read-Only:          Not applicable (not mounted)
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk3
+   APFS Physical Store:       disk0s2
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+OS recovery partition. Roughly the same layout/contents as System RecoveryOS below. If the current default boot OS is macOS 12 or newer, its RecoveryOS partition is started as One True RecoveryOS when the power button is held on boot. Otherwise, for macOS 11.x, the System RecoveryOS is used for this purpose instead.
+
+#### disk3s4 (Update)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk3s4
+   Device Identifier:         disk3s4
+   Device Node:               /dev/disk3s4
+   Whole:                     No
+   Part of Whole:             disk3
+
+   Volume Name:               Update
+   Mounted:                   Yes
+   Mount Point:               /System/Volumes/Data/private/tmp/tmp-mount-spRxyx
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk3s2
+   Recovery Disk:             disk3s3
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               C983230F-1974-4283-A0A8-E1F892C7C835
+   Disk / Partition UUID:     C983230F-1974-4283-A0A8-E1F892C7C835
+
+   Disk Size:                 245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Container Free Space:      183.4 GB (183397150720 Bytes) (exactly 358197560 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         Yes
+   Media Read-Only:           No
+   Volume Read-Only:          No
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk3
+   APFS Physical Store:       disk0s2
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+
+```
+</details>
+
+This contains temporary files for the OS updater, and logs.
+
+#### disk3s5 (Data)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk3s5
+   Device Identifier:         disk3s5
+   Device Node:               /dev/disk3s5
+   Whole:                     No
+   Part of Whole:             disk3
+
+   Volume Name:               Data
+   Mounted:                   Yes
+   Mount Point:               /Volumes/Data
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       Yes
+   Booter Disk:               disk3s2
+   Recovery Disk:             disk3s3
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               DCBCA6BD-BFF1-4F8F-AE1A-6E937D2D4BDC
+   Disk / Partition UUID:     DCBCA6BD-BFF1-4F8F-AE1A-6E937D2D4BDC
+
+   Disk Size:                 245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Container Free Space:      183.4 GB (183397150720 Bytes) (exactly 358197560 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         No
+   Media Read-Only:           No
+   Volume Read-Only:          No
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk3
+   APFS Physical Store:       disk0s2
+   Fusion Drive:              No
+   APFS Volume Group:         DCBCA6BD-BFF1-4F8F-AE1A-6E937D2D4BDC
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+Mountpoint: /System/Volumes/Data
+
+The main user data partition, which is overlaid on top of the OS root with firmlinks.
+
+#### disk3s6 (VM)
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk3s6
+   Device Identifier:         disk3s6
+   Device Node:               /dev/disk3s6
+   Whole:                     No
+   Part of Whole:             disk3
+
+   Volume Name:               VM
+   Mounted:                   No
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Disabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk3s2
+   Recovery Disk:             disk3s3
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               D2247B63-54E9-411F-94C0-FF3FAB2A17A0
+   Disk / Partition UUID:     D2247B63-54E9-411F-94C0-FF3FAB2A17A0
+
+   Disk Size:                 245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     245.1 GB (245107195904 Bytes) (exactly 478724992 512-Byte-Units)
+   Container Free Space:      183.4 GB (183397150720 Bytes) (exactly 358197560 512-Byte-Units)
+
+   Media OS Use Only:         No
+   Media Read-Only:           No
+   Volume Read-Only:          Not applicable (not mounted)
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk3
+   APFS Physical Store:       disk0s2
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+Swap partition. Seems to be empty if not necessary.
+
+### disk0s3: System RecoveryOS
+
+<details>
+  <summary>diskutil apfs list</summary>
+
+```
+# diskutil apfs list /dev/disk2
+|
++-- Container disk5 160EFEBB-B539-42EE-800D-2FE4723FB25F
+    ====================================================
+    APFS Container Reference:     disk5
+    Size (Capacity Ceiling):      5368664064 B (5.4 GB)
+    Capacity In Use By Volumes:   1919692800 B (1.9 GB) (35.8% used)
+    Capacity Not Allocated:       3448971264 B (3.4 GB) (64.2% free)
+    |
+    +-< Physical Store disk2 (No UUID)
+    |   ------------------------------
+    |   APFS Physical Store Disk:   disk0s3
+    |   Size:                       5368664064 B (5.4 GB)
+    |
+    +-> Volume disk2s1 DDD6CA1C-2FAC-4990-B20E-89F5323DAABB
+        ---------------------------------------------------
+        APFS Volume Disk (Role):   disk2s1 (Recovery)
+        Name:                      Recovery (Case-insensitive)
+        Mount Point:               Not Mounted
+        Capacity Consumed:         1899917312 B (1.9 GB)
+        Sealed:                    No
+        FileVault:                 No
+```
+</details>
+
+This is the System RecoveryOS partition, containing one or two versions of RecoveryOS.
+
+There is a hidden *Update* volume (disk2s2).
+
+### disk2s1: Recovery
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+# diskutil info /dev/disk2s1
+   Device Identifier:         disk2s1
+   Device Node:               /dev/disk2s1
+   Whole:                     No
+   Part of Whole:             disk2
+
+   Volume Name:               Recovery
+   Mounted:                   Yes
+   Mount Point:               /System/Volumes/Data/private/tmp/SystemRecovery
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Recovery Disk:             disk2s1
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               67B148BE-39ED-493A-99AE-1C1D28247C54
+   Disk / Partition UUID:     67B148BE-39ED-493A-99AE-1C1D28247C54
+
+   Disk Size:                 5.4 GB (5368664064 Bytes) (exactly 10485672 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     5.4 GB (5368664064 Bytes) (exactly 10485672 512-Byte-Units)
+   Container Free Space:      2.5 GB (2500202496 Bytes) (exactly 4883208 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         Yes
+   Media Read-Only:           No
+   Volume Read-Only:          Yes (read-only mount flag set)
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk2
+   APFS Physical Store:       disk0s4
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+This contains one or more versions of RecoveryOS.
+
+Files look like:
+
+* /(unknown UUID)/boot/(long hash)/
+    * usr/standalone/firmware
+        * arm64eBaseSystem.dmg - rootfs ramdisk image (GPT disk image with a single APFS container with a single volume)
+        * iBoot.img4 - iBoot2 (OS loader)
+        * base_system_root_hash.img4, root_hash.img4 - related to sealing
+        * sep-firmware.img4 - SEP firmware
+        * FUD/ - firmwares loaded by iBoot
+        * devicetree.img4 - devicetree
+    * System/Library/Caches/com.apple.kernelcaches/
+        * kernelcache - Darwin kernelcache
+
+When RecoveryOS is loaded, this partition apparently gets copied wholesale to a tmpfs, and then the arm64eBaseSystem.dmg is attached
+
+### disk2s2: Update
+
+<details>
+  <summary>diskutil info</summary>
+
+```
+   Device Identifier:         disk2s2
+   Device Node:               /dev/disk2s2
+   Whole:                     No
+   Part of Whole:             disk2
+
+   Volume Name:               Update
+   Mounted:                   Yes
+   Mount Point:               /Volumes/Update
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Recovery Disk:             disk2s1
+   Media Type:                Generic
+   Protocol:                  Apple Fabric
+   SMART Status:              Verified
+   Volume UUID:               812D7035-B392-4B1C-AC3E-131A4DFA2726
+   Disk / Partition UUID:     812D7035-B392-4B1C-AC3E-131A4DFA2726
+
+   Disk Size:                 5.4 GB (5368664064 Bytes) (exactly 10485672 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Container Total Space:     5.4 GB (5368664064 Bytes) (exactly 10485672 512-Byte-Units)
+   Container Free Space:      2.5 GB (2500202496 Bytes) (exactly 4883208 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         Yes
+   Media Read-Only:           No
+   Volume Read-Only:          No
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+   Hardware AES Support:      Yes
+
+   This disk is an APFS Volume.  APFS Information:
+   APFS Container:            disk2
+   APFS Physical Store:       disk0s4
+   Fusion Drive:              No
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    No
+   Locked:                    No
+```
+</details>
+
+This contains temporary system firmware update data and logs.
+
+# Asahi Linux (Apple Silicon): Apple Silicon Platform Subsystems
+
+These pages detail the specifics of a particular platform subsystem. They are loosely categorised
+by function.
+
+#### Generalised overviews
+* Introduction to Apple Silicon
+* Accelerator Engines
+
+#### Coprocessors and accelerators
+* AGX - Apple's PowerVR-derived tile-based deferred renderer
+* SEP - The Secure Enclave, Apple's crypto/biometrics/security engine
+
+#### Platform control logic
+* AIC - Apple Interrupt Controller
+* WDT - Watchdog Timer
+* SMC - System Management Controller
+* ASC - Apple's Mailbox-like firmware interface
+
+#### Platform initialisation and boot
+* Boot
+* MachO Boot Protocol
+* Memory Map
+* SMP spinup
+* ADT (Apple Device Tree)
+* NVRAM
+
+#### Application processors
+* ARM System Registers
+* SPRR and GXF
+* CPU Debug Registers
+* Apple Instructions
+
+#### I/O
+* APCIe (Apple PCIe controller)
+* GPIO
+* USB Debug
+* USB PD
+* Stock Partition Layout
+
+#### Peripherals
+* Camera - Broadcom camera and ISP
 
 # XNU kernel: XNU Allocators best practices
 

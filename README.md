@@ -8,9 +8,12 @@ Offline reference packs for local AI models, free for everyone. Each pack is one
 | [Security](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/security.md) | 17.9 MB | MITRE ATT&CK techniques, groups and tools, web and API security, secure coding, Sigma detection rules |
 | [Windows](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/windows.md) | 7.1 MB | Win32 programming and internals, Sysinternals |
 | [Linux](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/linux.md) | 14.2 MB | Linux kernel documentation |
-| [macOS](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/macos.md) | 1 MB | XNU kernel, security settings with checks and fixes, Santa |
+| [macOS](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/macos.md) | 1.3 MB | XNU kernel, Apple Silicon internals (boot flow, GPU, Device Tree) from Asahi Linux, security settings with checks and fixes, Santa |
 | [Programming](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/programming.md) | 31 MB | Python, Rust, Go, Kotlin, Dart, TypeScript, PowerShell, PostgreSQL, Git |
 | [Web](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/web.md) | 19.5 MB | HTML, CSS and JavaScript from MDN Web Docs |
+| [Networking](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/networking.md) | 1.8 MB | TCP/IP, routing and BGP, DNS and DNSSEC, TLS, HTTP, Ethernet and Wi-Fi from the open CNP3 textbook; the Wireshark user guide; CoreDNS server docs |
+| [APIs](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/api.md) | 1 MB | OpenAPI (Swagger) specification, gRPC concepts and guides, the GraphQL specification |
+| [Games](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/games.md) | 1.7 MB | Game Boy hardware (Pan Docs), the MAME debugger for game reverse engineering, writing libretro/RetroArch emulator cores |
 
 ## How to use them
 
