@@ -159,6 +159,20 @@ def rust_book():
     return files('rust-lang/book', 'src/*.md', convert=convert)
 
 
+def riscv(text, fallback):
+    text = re.sub(r'(?m)^(={1,6}) (?=\S)', lambda m: '#' * len(m[1]) + ' ', text)
+    text = re.sub(r'(?m)^(?:\[\[.*\]\]|\[[\w#%.",= ()-]*\]|={4,}|include::.*|\(\(\(.*\)\)\)|image::.*)$', '', text)
+    return markdown(re.sub(r'\b(?:insn|csr|ext|norm):([\w.]+)\[[^\]]*\]', r'`\1`', text), fallback)
+
+
+def capa():
+    base = ROOT / 'mandiant/capa-rules'
+    for path in sorted(p for p in base.rglob('*.yml') if '.git' not in str(p.relative_to(base))):
+        text = path.read_text(errors='replace').strip()
+        title = re.search(r'^\s+name: (.+)$', text, re.M)
+        yield Page(title[1] if title else path.stem, f'Rule: https://github.com/mandiant/capa-rules/blob/master/{path.relative_to(base)}\n```yaml\n{text}\n```')
+
+
 def macos_rules():
     base = ROOT / 'usnistgov/macos_security/src/mscp/data/rules'
     for path in sorted(base.rglob('*.y*ml')):
@@ -250,11 +264,21 @@ PACKS = {
         ('angr', 'angr/angr', 'The Regents of the University of California and others', 'BSD 2-Clause, text below', lambda: files('angr/angr', 'docs/**/*.md', 'docs/**/*.rst')),
         ('Frida', 'frida/frida-website', 'Ole André Vadla Ravnås and others', 'MIT, text below', lambda: files('frida/frida-website', '_i18n/en/_docs/**/*.md')),
         ('OWASP FSTM (firmware)', 'scriptingxss/owasp-fstm', 'Aaron Guzman and the OWASP Foundation', BY_SA, lambda: files('scriptingxss/owasp-fstm', '*.md', skip=r'(?i)contributing|license|summary')),
+        ('x64dbg', 'x64dbg/docs', 'x64dbg', 'MIT, text below', lambda: files('x64dbg/docs', 'commands/**/*.md', 'commands/**/*.rst', 'introduction/*', 'gui/**/*.md', 'gui/**/*.rst', 'developers/**/*.md', 'developers/**/*.rst')),
+        ('Rizin book', 'rizinorg/book', 'The Rizin book authors', BY, lambda: files('rizinorg/book', 'src/**/*.md')),
+        ('LIEF (executable formats)', 'lief-project/lief', 'Romain Thomas and others', APACHE, lambda: files('lief-project/lief', 'doc/sphinx/formats/**/*.rst', 'doc/sphinx/formats/**/*.md', 'doc/sphinx/extended/**/*.rst', 'doc/sphinx/extended/**/*.md', 'doc/sphinx/tutorials/*.md')),
+        ('YARA', 'virustotal/yara', 'The YARA Authors', 'BSD 3-Clause, text below', lambda: files('virustotal/yara', 'docs/**/*.rst')),
+        ('pwndbg', 'pwndbg/pwndbg', "Dominik Czarnota and others", 'MIT, text below', lambda: files('pwndbg/pwndbg', 'docs/commands/**/*.md', 'docs/tutorials/**/*.md', 'docs/features/**/*.md')),
+        ('RISC-V instruction set', 'riscv/riscv-isa-manual', 'RISC-V International and contributors', BY, lambda: files('riscv/riscv-isa-manual', 'src/unpriv/*.adoc', 'src/priv/*.adoc', 'src/debug-trace/**/*.adoc', convert=riscv)),
+        ('capa rule (program capabilities)', 'mandiant/capa-rules', 'Mandiant and the authors named in each rule', APACHE, capa),
         ('MITRE MBC (malware behavior)', 'mbcproject/mbc-markdown', 'The MITRE Corporation', 'MBC terms of use, text below', lambda: files('mbcproject/mbc-markdown', '*/**/*.md', 'mbc_summary.md', skip=r'(?i)(^|/)readme|ynews|yvisual|yfaq')),
     ]),
     'security': ('Cybersecurity: attack, defense and detection', [
         ('MITRE ATT&CK', 'mitre-attack/attack-stix-data', 'The MITRE Corporation', 'ATT&CK terms of use, text below', attack),
         ('OWASP WSTG', 'owasp/wstg', 'The OWASP Foundation', BY_SA, lambda: files('owasp/wstg', 'document/**/*.md')),
+        ('OWASP Cheat Sheet', 'owasp/cheatsheetseries', 'The OWASP Foundation', BY_SA, lambda: files('owasp/cheatsheetseries', 'cheatsheets/*.md')),
+        ('OWASP ASVS', 'owasp/asvs', 'The OWASP Foundation', BY_SA, lambda: files('owasp/asvs', '5.0/en/0x1*.md', '5.0/en/0x2*.md', '5.0/en/0x9[023]*.md')),
+        ('OWASP API Security', 'owasp/api-security', 'The OWASP Foundation', BY_SA, lambda: files('owasp/api-security', 'editions/2023/en/0x*.md', skip=r'(?i)(about-owasp|foreword|acknowledg|release-notes|toc)')),
         ('Sigma detection rule', 'sigmahq/sigma', 'the author named in each rule', 'Detection Rule License 1.1, https://github.com/SigmaHQ/Detection-Rule-License', sigma),
     ]),
     'linux': ('Linux internals', [
@@ -287,6 +311,7 @@ PACKS = {
     ]),
 }
 TERMS = {
+    'x64dbg/docs': 'LICENSE', 'virustotal/yara': 'COPYING', 'pwndbg/pwndbg': 'LICENSE.md',
     'apple-oss-distributions/xnu': 'APPLE_LICENSE', 'drduh/macos-security-and-privacy-guide': 'LICENSE',
     'python/cpython': 'LICENSE', 'rust-lang/book': 'LICENSE-MIT', 'rust-lang/reference': 'LICENSE-MIT',
     'golang/website': 'LICENSE', 'dart-lang/site-www': 'LICENSE', 'postgres/postgres': 'COPYRIGHT', 'git/git': 'COPYING',

@@ -4,8 +4,8 @@ Offline reference packs for local AI models, free for everyone. Each pack is one
 
 | Pack | Size | What is in it |
 |------|------|---------------|
-| [Reverse engineering](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/reverse-engineering.md) | 9.5 MB | Android and iOS apps, radare2, Ghidra, WinDbg, angr, Frida, firmware, malware behavior |
-| [Security](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/security.md) | 14.9 MB | MITRE ATT&CK techniques, groups and tools, web security testing, Sigma detection rules |
+| [Reverse engineering](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/reverse-engineering.md) | 14.9 MB | Android and iOS apps, Ghidra, radare2, Rizin, x64dbg, WinDbg, pwndbg, angr, Frida, LIEF, YARA, capa rules, RISC-V, firmware, malware behavior |
+| [Security](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/security.md) | 17.9 MB | MITRE ATT&CK techniques, groups and tools, web and API security, secure coding, Sigma detection rules |
 | [Windows](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/windows.md) | 7.1 MB | Win32 programming and internals, Sysinternals |
 | [Linux](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/linux.md) | 14.2 MB | Linux kernel documentation |
 | [macOS](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/macos.md) | 1 MB | XNU kernel, security settings with checks and fixes, Santa |
