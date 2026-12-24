@@ -16,6 +16,12 @@ A collection of openly licensed references. Each page is under the license of it
 - Il2CppDumper (Unity IL2CPP): copyright Perfare. MIT, text below. From https://github.com/perfare/il2cppdumper (4741d46, 2024-07-06), 1 pages. Half of them changed in 2023 or later.
 - MelonLoader (Unity mod loader): copyright Lava Gang. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. From https://github.com/lavagang/melonloader (733ce50, 2026-12-22), 1 pages. Half of them changed in 2026 or later.
 - REFramework (scripting for RE Engine games): copyright praydog. MIT, text below. From https://github.com/praydog/reframework (186a343, 2026-12-22), 1 pages. Half of them changed in 2026 or later.
+- Il2CppInterop (Unity IL2CPP from .NET): copyright the BepInEx team. LGPL 3.0, text below. From https://github.com/bepinex/il2cppinterop (0d422e3, 2026-12-08), 6 pages. Half of them changed in 2022 or later.
+- Cpp2IL (Unity IL2CPP): copyright Sam Byass. MIT, text below. From https://github.com/samboycoding/cpp2il (aa09dc9, 2026-12-20), 3 pages. Half of them changed in 2025 or later.
+- Godot RE Tools: copyright bruvzg and the GDRE Tools contributors. MIT, text below. From https://github.com/gdretools/gdsdecomp (e2780fc, 2026-10-13), 1 pages. Half of them changed in 2026 or later.
+- decomp-toolkit (GameCube and Wii decompilation): copyright Luke Street. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. From https://github.com/encounter/decomp-toolkit (3eb7314, 2026-11-15), 3 pages. Half of them changed in 2024 or later.
+- splat (splitting console game binaries): copyright Ethan Roseman. MIT, text below. From https://github.com/ethteck/splat (b35a441, 2026-12-01), 12 pages. Half of them changed in 2026 or later.
+- Recast and Detour (navigation meshes): copyright Mikko Mononen. zlib license, text below. From https://github.com/recastnavigation/recastnavigation (9f4ce64, 2026-02-27), 4 pages. Half of them changed in 2024 or later.
 - Lua 5.1: copyright Lua.org, PUC-Rio. MIT, text below. From https://github.com/luadist/lua (d2e7e7d, 2013-12-09), 1 pages.
 - LuaJIT: copyright Mike Pall. MIT, text below. From https://github.com/luajit/luajit (b82d612, 2026-11-28), 11 pages. Half of them changed in 2026 or later.
 - PyAutoGUI (mouse, keyboard and screen automation): copyright Al Sweigart. BSD 3-Clause, text below. From https://github.com/asweigart/pyautogui (b4255d0, 2023-06-07), 6 pages. Half of them changed in 2020 or later.
@@ -1849,6 +1855,951 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+### Il2CppInterop (Unity IL2CPP from .NET)
+
+```text
+GNU LESSER GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+
+  This version of the GNU Lesser General Public License incorporates
+the terms and conditions of version 3 of the GNU General Public
+License, supplemented by the additional permissions listed below.
+
+  0. Additional Definitions.
+
+  As used herein, "this License" refers to version 3 of the GNU Lesser
+General Public License, and the "GNU GPL" refers to version 3 of the GNU
+General Public License.
+
+  "The Library" refers to a covered work governed by this License,
+other than an Application or a Combined Work as defined below.
+
+  An "Application" is any work that makes use of an interface provided
+by the Library, but which is not otherwise based on the Library.
+Defining a subclass of a class defined by the Library is deemed a mode
+of using an interface provided by the Library.
+
+  A "Combined Work" is a work produced by combining or linking an
+Application with the Library.  The particular version of the Library
+with which the Combined Work was made is also called the "Linked
+Version".
+
+  The "Minimal Corresponding Source" for a Combined Work means the
+Corresponding Source for the Combined Work, excluding any source code
+for portions of the Combined Work that, considered in isolation, are
+based on the Application, and not on the Linked Version.
+
+  The "Corresponding Application Code" for a Combined Work means the
+object code and/or source code for the Application, including any data
+and utility programs needed for reproducing the Combined Work from the
+Application, but excluding the System Libraries of the Combined Work.
+
+  1. Exception to Section 3 of the GNU GPL.
+
+  You may convey a covered work under sections 3 and 4 of this License
+without being bound by section 3 of the GNU GPL.
+
+  2. Conveying Modified Versions.
+
+  If you modify a copy of the Library, and, in your modifications, a
+facility refers to a function or data to be supplied by an Application
+that uses the facility (other than as an argument passed when the
+facility is invoked), then you may convey a copy of the modified
+version:
+
+   a) under this License, provided that you make a good faith effort to
+   ensure that, in the event an Application does not supply the
+   function or data, the facility still operates, and performs
+   whatever part of its purpose remains meaningful, or
+
+   b) under the GNU GPL, with none of the additional permissions of
+   this License applicable to that copy.
+
+  3. Object Code Incorporating Material from Library Header Files.
+
+  The object code form of an Application may incorporate material from
+a header file that is part of the Library.  You may convey such object
+code under terms of your choice, provided that, if the incorporated
+material is not limited to numerical parameters, data structure
+layouts and accessors, or small macros, inline functions and templates
+(ten or fewer lines in length), you do both of the following:
+
+   a) Give prominent notice with each copy of the object code that the
+   Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the object code with a copy of the GNU GPL and this license
+   document.
+
+  4. Combined Works.
+
+  You may convey a Combined Work under terms of your choice that,
+taken together, effectively do not restrict modification of the
+portions of the Library contained in the Combined Work and reverse
+engineering for debugging such modifications, if you also do each of
+the following:
+
+   a) Give prominent notice with each copy of the Combined Work that
+   the Library is used in it and that the Library and its use are
+   covered by this License.
+
+   b) Accompany the Combined Work with a copy of the GNU GPL and this license
+   document.
+
+   c) For a Combined Work that displays copyright notices during
+   execution, include the copyright notice for the Library among
+   these notices, as well as a reference directing the user to the
+   copies of the GNU GPL and this license document.
+
+   d) Do one of the following:
+
+       0) Convey the Minimal Corresponding Source under the terms of this
+       License, and the Corresponding Application Code in a form
+       suitable for, and under terms that permit, the user to
+       recombine or relink the Application with a modified version of
+       the Linked Version to produce a modified Combined Work, in the
+       manner specified by section 6 of the GNU GPL for conveying
+       Corresponding Source.
+
+       1) Use a suitable shared library mechanism for linking with the
+       Library.  A suitable mechanism is one that (a) uses at run time
+       a copy of the Library already present on the user's computer
+       system, and (b) will operate properly with a modified version
+       of the Library that is interface-compatible with the Linked
+       Version.
+
+   e) Provide Installation Information, but only if you would otherwise
+   be required to provide such information under section 6 of the
+   GNU GPL, and only to the extent that such information is
+   necessary to install and execute a modified version of the
+   Combined Work produced by recombining or relinking the
+   Application with a modified version of the Linked Version. (If
+   you use option 4d0, the Installation Information must accompany
+   the Minimal Corresponding Source and Corresponding Application
+   Code. If you use option 4d1, you must provide the Installation
+   Information in the manner specified by section 6 of the GNU GPL
+   for conveying Corresponding Source.)
+
+  5. Combined Libraries.
+
+  You may place library facilities that are a work based on the
+Library side by side in a single library together with other library
+facilities that are not Applications and are not covered by this
+License, and convey such a combined library under terms of your
+choice, if you do both of the following:
+
+   a) Accompany the combined library with a copy of the same work based
+   on the Library, uncombined with any other library facilities,
+   conveyed under the terms of this License.
+
+   b) Give prominent notice with the combined library that part of it
+   is a work based on the Library, and explaining where to find the
+   accompanying uncombined form of the same work.
+
+  6. Revised Versions of the GNU Lesser General Public License.
+
+  The Free Software Foundation may publish revised and/or new versions
+of the GNU Lesser General Public License from time to time. Such new
+versions will be similar in spirit to the present version, but may
+differ in detail to address new problems or concerns.
+
+  Each version is given a distinguishing version number. If the
+Library as you received it specifies that a certain numbered version
+of the GNU Lesser General Public License "or any later version"
+applies to it, you have the option of following the terms and
+conditions either of that published version or of any later version
+published by the Free Software Foundation. If the Library as you
+received it does not specify a version number of the GNU Lesser
+General Public License, you may choose any version of the GNU Lesser
+General Public License ever published by the Free Software Foundation.
+
+  If the Library as you received it specifies that a proxy can decide
+whether future versions of the GNU Lesser General Public License shall
+apply, that proxy's public statement of acceptance of any version is
+permanent authorization for you to choose that version for the
+Library.
+
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU General Public License is a free, copyleft license for
+software and other kinds of works.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+the GNU General Public License is intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.  We, the Free Software Foundation, use the
+GNU General Public License for most of our software; it applies also to
+any other work released this way by its authors.  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  To protect your rights, we need to prevent others from denying you
+these rights or asking you to surrender the rights.  Therefore, you have
+certain responsibilities if you distribute copies of the software, or if
+you modify it: responsibilities to respect the freedom of others.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must pass on to the recipients the same
+freedoms that you received.  You must make sure that they, too, receive
+or can get the source code.  And you must show them these terms so they
+know their rights.
+
+  Developers that use the GNU GPL protect your rights with two steps:
+(1) assert copyright on the software, and (2) offer you this License
+giving you legal permission to copy, distribute and/or modify it.
+
+  For the developers' and authors' protection, the GPL clearly explains
+that there is no warranty for this free software.  For both users' and
+authors' sake, the GPL requires that modified versions be marked as
+changed, so that their problems will not be attributed erroneously to
+authors of previous versions.
+
+  Some devices are designed to deny users access to install or run
+modified versions of the software inside them, although the manufacturer
+can do so.  This is fundamentally incompatible with the aim of
+protecting users' freedom to change the software.  The systematic
+pattern of such abuse occurs in the area of products for individuals to
+use, which is precisely where it is most unacceptable.  Therefore, we
+have designed this version of the GPL to prohibit the practice for those
+products.  If such problems arise substantially in other domains, we
+stand ready to extend this provision to those domains in future versions
+of the GPL, as needed to protect the freedom of users.
+
+  Finally, every program is threatened constantly by software patents.
+States should not allow patents to restrict development and use of
+software on general-purpose computers, but in those that do, we wish to
+avoid the special danger that patents applied to a free program could
+make it effectively proprietary.  To prevent this, the GPL assures that
+patents cannot be used to render the program non-free.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  "This License" refers to version 3 of the GNU General Public License.
+
+  "Copyright" also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  "The Program" refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as "you".  "Licensees" and
+"recipients" may be individuals or organizations.
+
+  To "modify" a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a "modified version" of the
+earlier work or a work "based on" the earlier work.
+
+  A "covered work" means either the unmodified Program or a work based
+on the Program.
+
+  To "propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To "convey" a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays "Appropriate Legal Notices"
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The "source code" for a work means the preferred form of the work
+for making modifications to it.  "Object code" means any non-source
+form of a work.
+
+  A "Standard Interface" means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The "System Libraries" of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+"Major Component", in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The "Corresponding Source" for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work's
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work's
+users, your or third parties' legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program's source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    "keep intact all notices".
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+"aggregate" if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation's users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A "User Product" is either (1) a "consumer product", which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, "normally used" refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  "Installation Information" for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  "Additional permissions" are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered "further
+restrictions" within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An "entity transaction" is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party's predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A "contributor" is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor's "contributor version".
+
+  A contributor's "essential patent claims" are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, "control" includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor's essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a "patent license" is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To "grant" such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  "Knowingly relying" means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient's use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is "discriminatory" if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others' Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Use with the GNU Affero General Public License.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU Affero General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the special requirements of the GNU Affero General Public License,
+section 13, concerning interaction through a network will apply to the
+combination as such.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU General
+Public License "or any later version" applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU General Public License can be used, that proxy's
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    <one line to give the program's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If the program does terminal interaction, make it output a short
+notice like this when it starts in an interactive mode:
+
+    <program>  Copyright (C) <year>  <name of author>
+    This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate
+parts of the General Public License.  Of course, your program's commands
+might be different; for a GUI interface, you would use an "about box".
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a "copyright disclaimer" for the program, if necessary.
+For more information on this, and how to apply and follow the GNU GPL, see
+<https://www.gnu.org/licenses/>.
+
+  The GNU General Public License does not permit incorporating your program
+into proprietary programs.  If your program is a subroutine library, you
+may consider it more useful to permit linking proprietary applications with
+the library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.  But first, please read
+<https://www.gnu.org/licenses/why-not-lgpl.html>.
+```
+
+### Cpp2IL (Unity IL2CPP)
+
+```text
+MIT License
+
+Copyright (c) 2020 Sam Byass
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Godot RE Tools
+
+```text
+MIT License
+
+Copyright (c) 2019 bruvzg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### splat (splitting console game binaries)
+
+```text
+MIT License
+
+Copyright (c) 2021 Ethan Roseman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Recast and Detour (navigation meshes)
+
+```text
+Copyright (c) 2009 Mikko Mononen memon@inside.org
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+claim that you wrote the original software. If you use this software
+in a product, an acknowledgment in the product documentation would be
+appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
 ```
 
 ### Lua 5.1
@@ -34148,6 +35099,5241 @@ Supports both DirectX 11 and DirectX 12.
 [cursey](https://github.com/cursey/) for helping develop the VR component and the scripting system.
 
 [The Hitchhiker](https://github.com/youwereeatenbyalid/) and [alphaZomega](https://github.com/alphazolam) for the great help stress testing, creating scripts for the scripting system, and helpful suggestions.
+
+# Il2CppInterop (Unity IL2CPP from .NET): Class injection (last changed 2022)
+
+Managed classes can be injected into Il2Cpp domain. Currently this is fairly limited,
+but functional enough for GC integration and implementing custom MonoBehaviors.
+
+### How-to
+
+#### Simple case (no need to create new instances from managed code)
+
+The simple case is useful for injecting classes that will be instantiated by IL2CPP (for example MonoBehaviours).
+
+* Create a class that inherits an IL2CPP class.
+* Add methods and fields normally.
+* Call `ClassInjector.RegisterTypeInIl2Cpp<T>()` before first use of class to be injected
+
+Example:
+
+```c#
+public class MyMonoBehaviour : MonoBehaviour
+{
+    void Awake()
+    {
+        // Normal Awake
+    }
+}
+
+// Example use:
+
+var go = new GameObject();
+// This is OK; class is instantiated by IL2CPP
+go.AddComponent<MyMonoBehaviour>();
+```
+
+Notes:
+
+* **Do not instantiate the class manually**, e.g. `new MyMonoBehaviour()`. Instead use IL2CPP methods that will
+  instantiate the class for you.
+* If you have a pointer that you want to convert to `MyMonoBehaviour*`,
+  use `new Il2CppObjectBase(pointer).Cast<MyMonoBehaiour>();`.
+
+#### Extended case (need to create new instances from managed code)
+
+* Your class must inherit from an IL2CPP class.
+* You must include a constructor that takes `IntPtr` and passes it to base class constructor. It will be called when
+  objects of your class are created from IL2CPP side.
+* To create your object from managed side, call base class `IntPtr` constructor with result
+  of `ClassInjector.DerivedConstructorPointer<T>()`, where T is your class type, and
+  call `ClassInjector.DerivedConstructorBody(this)` in constructor body.
+* Call `ClassInjector.RegisterTypeInIl2Cpp<T>()` before first use of class to be injected
+
+Example:
+
+```c#
+public class MyClass : SomeIL2CPPClass
+{
+    // Used by IL2CPP when creating new instances of this class
+    public MyClass(IntPtr ptr) : base(ptr) { }
+
+    // Used by managed code when creating new instances of this class
+    public MyClass() : base(ClassInjector.DerivedConstructorPointer<MyClass>())
+    {
+        ClassInjector.DerivedConstructorBody(this);
+    }
+
+    // Any other methods
+}
+
+// Example use:
+
+// Creates a new instance of MyClass in IL2CPP
+var myInstance = new MyClass();
+
+// If you have a pointer that you want to convert to MyClass, you can use the IntPtr constructor for convenience
+var someInstance = new MyClass(pointer);
+```
+
+### Fine-tuning
+
+* `[HideFromIl2Cpp]` can be used to prevent a method from being exposed to il2cpp
+
+### Caveats
+
+* Injected class instances are handled by IL2CPP garbage collection. This means that an object may be collected even if
+  it's referenced from managed domain. Attempting to use that object afterwards will result
+  in `ObjectCollectedException`. Conversely, managed representation of injected object will not be garbage collected as
+  long as it's referenced from IL2CPP domain.
+* It might be possible to create a cross-domain reference loop that will prevent objects from being garbage collected.
+  Avoid doing anything that will result in injected class instances (indirectly) storing references to itself. The
+  simplest example of how to leak memory is this:
+
+```c#
+class Injected: Il2CppSystem.Object {
+    Il2CppSystem.Collections.Generic.List<Il2CppSystem.Object> list = new ...;
+    public Injected() {
+        list.Add(this); // reference to itself through an IL2CPP list. This will prevent both this and list from being garbage collected, ever.
+    }
+}
+```
+
+### Fields injection
+
+> TODO: Describe how field injection works based on [#24](https://github.com/BepInEx/Il2CppAssemblyUnhollower/pull/24)
+
+### Current limitations
+
+* Not all members are exposed to Il2Cpp side - no properties, events or static methods will be visible to
+  Il2Cpp reflection. Fields are exported, but the feature is fairly limited.
+* Only a limited set of types is supported for method signatures
+
+# Il2CppInterop (Unity IL2CPP from .NET): Command-Line Usage (last changed 2022)
+
+Il2CppInterop provides a CLI tool for common tasks like proxy assembly generation and deobfuscation maps processing.
+
+> **Note:** The CLI tool exists mainly for continuous integration and helper tools. In most cases, you'll want to invoke Il2CppInterop via code!
+> Refer to Il2CppInterop integration guide for information on programmatically invoking Il2CppInterop.
+
+### Getting the tool
+
+The easiest way to obtain the tool is via the `dotnet` tool:
+
+```
+dotnet tool install --global --add-source https://nuget.bepinex.dev/v3/index.json Il2CppInterop.CLI
+```
+
+Once installed, the tool should be available via `il2cppinterop` command.
+
+Run `il2cppinterop --version` to check if the tool works:
+
+### Basic usage (generate proxy assemblies)
+
+You need to generate proxy assemblies to use Il2CppInterop API and interact with the game via managed code.
+These assemblies mimic the original game assemblies in structure, but use Il2CppInterop to forward all calls to the Il2Cpp runtime.
+This approach allows interaction with Il2Cpp, almost like a standard UnityMono game.
+
+To generate the proxy assemblies:
+
+1. Download and install [Cpp2IL](https://github.com/SamboyCoding/Cpp2IL)
+2. Generate dummy assemblies from the game's `GameAssembly.dll`. The easiest approach is to use the following command
+
+    ```
+    Cpp2IL --game-path <path to game path> --exe-name <name of the game exe> --skip-analysis --skip-metadata-txts --disable-registration-prompts
+    ```
+
+    This will generate the assemblies to `cpp2il_out`
+
+3. Use Il2CppInterop CLI to generate the assemblies:
+
+    ```
+    il2cppinterop generate --input <path to cpp2il_out folder> --output <directory to which output the proxies> --unity <path to original Unity assemblies> --game-assembly <path to GameAssembly.dll>
+    ```
+
+    Refer to `il2cppinterop generate --help` for full description of all arguments
+
+# Il2CppInterop (Unity IL2CPP from .NET): Implementing interfaces with injected types (last changed 2022)
+
+Injected types can implement Il2Cpp interfaces.
+Just like previously, your type can't implement the interface directly, as it's still generated as a class.
+However, you can pass additional interface types to `RegisterTypeInIl2Cpp<T>(RegisterTypeOptions options)`, and they
+will be implemented as interfaces on the IL2CPP version of your type.
+Interface methods are matched to methods in your class by name, parameter count and genericness.
+
+Known caveats:
+
+* `obj.Cast<InterfaceType>()` will fail if you try to cast an object of your injected type to an interface. You can work
+  around that with `new InterfaceType(obj.Pointer)` if you're absolutely sure it implements that interface.
+* Limited method matching might result in some interfaces being trickier or impossible to implement, namely those with
+  overloads differing only in parameter types.
+
+# Il2CppInterop (Unity IL2CPP from .NET): Injected Components in Asset Bundles (last changed 2022)
+
+Injected components can be used in asset bundles.
+
+### How-to
+
+* Your class must meet the critereon mentioned in Class Injection.
+* Add a dummy script for your component into Unity. Remove any methods, constructors, and properties. Fields can
+  optionally be left in for future deserialization support.
+* Apply the component to your intended objects in Unity and build the asset bundle.
+* At runtime, register your component with `RegisterTypeInIl2Cpp` before loading any objects from the asset bundle.
+
+### Limitations
+
+* Currently, deserialization for component fields is not supported. Any fields on the component will initially have
+  their default value as defined in the mono assembly.
+
+# Il2CppInterop (Unity IL2CPP from .NET): Integrating Il2CppInterop into plugin loaders
+
+> **Note:** This guide is intended for plugin loader developers and maintainers. *Plugin developers* may refer to other guides.
+
+### Generating proxy assemblies in loaders
+
+> TODO: Expand
+
+Assembly generation can be done either via the CLI or directly via [Il2CppInterop.Generator](https://nuget.bepinex.dev/packages/Il2CppInterop.Generator) package.
+
+Source assemblies must either share a single AsmResolver `RuntimeContext` or be loaded without one (`createRuntimeContext: false`).
+
+Example of Il2CppInterop.Generator usage:
+
+```cs
+var opts = new GeneratorOptions
+{
+    GameAssemblyPath = GameAssemblyPath, // Path to GameAssembly.dll
+    Source = sourceAssemblies, // List of Cpp2IL dummy assemblies
+    OutputDir = IL2CPPInteropAssemblyPath, // Path to which generate the assemblies
+    UnityBaseLibsDir = Directory.Exists(UnityBaseLibsDirectory) ? UnityBaseLibsDirectory : null // Path to managed Unity core libraries (UnityEngine.dll etc)
+};
+
+Il2CppInteropGenerator.Create(opts)
+                      .AddInteropAssemblyGenerator()
+                      .Run();
+
+// Dispose of sourceAssemblies, etc cleanup
+```
+
+Logging is supported via `.AddLogger(ILogger)` helper function.
+
+### Initializing the runtime
+
+Once all assemblies are generated and loaded, you can initialize the Il2CppInterop runtime.
+The runtime is available via [Il2CppInterop.Runtime](https://nuget.bepinex.dev/packages/Il2CppInterop.Runtime) package.
+
+Example:
+
+# Il2CppInterop (Unity IL2CPP from .NET): Getting started
+
+[](https://github.com/BepInEx/Il2CppInterop/actions/workflows/dotnet.yml)
+[](https://github.com/BepInEx/Il2CppInterop/releases)
+
+|                            | CLI                                                                                                                                                                                                                           | Generator                                                                                                                                                                                                                                       | Runtime                                                                                                                                                                                                                                   | HarmonySupport                                                                                                                                                                                                                                                 |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **NuGet.org** (release)    | [](https://www.nuget.org/packages/Il2CppInterop.CLI)                                                                                      | [](https://www.nuget.org/packages/Il2CppInterop.Generator)                                                                                      | [](https://www.nuget.org/packages/Il2CppInterop.Runtime)                                                                                      | [](https://www.nuget.org/packages/Il2CppInterop.HarmonySupport )                                                                                    |
+| **nuget.bepinex.dev** (CI) | [](https://nuget.bepinex.dev/packages/Il2CppInterop.CLI) | [](https://nuget.bepinex.dev/packages/Il2CppInterop.Generator) | [](https://nuget.bepinex.dev/packages/Il2CppInterop.Runtime) | [](https://nuget.bepinex.dev/packages/Il2CppInterop.HarmonySupport) |
+
+***
+
+> **BepInEx fork of Il2CppAssemblyUnhollower is now Il2CppInterop!**
+>
+> Looking for old README and guides? Check out [`legacy-unhollower` branch](https://github.com/BepInEx/Il2CppInterop/tree/legacy-unhollower).
+
+Il2CppInterop is a framework for bridging together Unity's Il2Cpp and .NET's CoreCLR runtimes. The framework various interoperability tools:
+
+* A tool to generate .NET assemblies from [Cpp2IL](https://github.com/SamboyCoding/Cpp2IL)'s output.
+* A runtime library to work with Il2Cpp objects in CoreCLR.
+* Libraries to integrate other tools with Il2Cpp.
+
+The framework allows the use of Il2Cpp domain and objects in it from a managed .NET domain.
+This includes generic types and methods, arrays, and new object creation.
+
+This project started out as fork of [knah/Il2CppAssemblyUnhollower](https://github.com/knah/Il2CppAssemblyUnhollower)
+but has been since been modified with new API and fixes to be a standalone project.
+
+For plugin developers:
+
+* [Class injection](https://github.com/BepInEx/Il2CppInterop/blob/master/Documentation/Class-Injection.md)
+* [Implementing interfaces](https://github.com/BepInEx/Il2CppInterop/blob/master/Documentation/Implementing-Interfaces.md)
+* [Components and AssetBundles](https://github.com/BepInEx/Il2CppInterop/blob/master/Documentation/Injected-Components-In-Asset-Bundles.md)
+
+For tool integrators and advanced user:
+
+* [Using the command line tool](https://github.com/BepInEx/Il2CppInterop/blob/master/Documentation/Command-Line-Usage.md)
+* [Generating assemblies and bootstrapping runtime](https://github.com/BepInEx/Il2CppInterop/blob/master/Documentation/Integration-API.md)
+
+### Used libraries
+
+Bundled into output files:
+
+* [iced](https://github.com/0xd4d/iced) by 0xd4d, an x86 disassembler used for xref scanning and possibly more in the
+  future
+
+Used by generator itself:
+
+* [Mono.Cecil](https://github.com/jbevain/cecil) by jbevain, the main tool to produce assemblies
+
+# Cpp2IL (Unity IL2CPP): LibCpp2IL (last changed 2021)
+
+[](https://www.nuget.org/packages/Samboy063.LibCpp2IL/)
+
+Provides an API for working with IL2CPP-generated metadata and game assemblies.
+
+### Downloading
+
+You can obtain a copy of LibCpp2IL from the [actions page](https://github.com/SamboyCoding/Cpp2IL/actions) - click the most recent successful build, and click "LibCpp2IL" to download a zipped copy of the dll, pdb, and dependency JSON.
+
+### Setting up
+
+Setting up the library can be done in one of two ways. At present, debug logging is turned on, so the library will call Console.WriteLine with a large amount of log data showing what it is currently loading, as well as timing data.
+
+#### From the hard drive:
+```c#
+var unityVersion = new [] {2019, 2, 0}; //You'll have to get this from globalgamemanagers or the unity engine exe's file version.
+if (!LibCpp2IlMain.LoadFromFile(gameAssemblyPath, globalMetadataPath, unityVersion)) {
+    Console.WriteLine("initialization failed!");
+    return;
+}
+```
+#### From a byte array
+You can also load the two files manually and provide their content to the library:
+```c#
+var unityVersion = new [] {2019, 2, 0}; //You'll have to get this from globalgamemanagers or the unity engine exe's file version.
+if (!LibCpp2IlMain.Initialize(gameAssemblyBytes, globalMetadataBytes, unityVersion)) {
+    Console.WriteLine("initialization failed!");
+    return;
+}
+```
+
+Initializing with either of these methods will populate the `LibCpp2IlMain.ThePe` and `LibCpp2IlMain.TheMetadata` fields, if you want low-level access.
+
+### Global constants
+
+IL2CPP stores type, field, string literal, and method references as globals. Given the virtual address of one of these globals - for example a type reference is passed into every call to il2cpp_codegen_object_new - you can use LibCpp2IL to get the associated object.
+
+#### Type References
+
+```c#
+//Il2CppTypeReflectionData is a wrapper around type definitions to allow for generic params and arrays.
+Il2CppTypeReflectionData type = LibCpp2IlMain.GetTypeGlobalByAddress(0x180623548);
+```
+
+#### Method References
+
+Method references can be generic or otherwise, but it's not possible currently to get the pointer to a generic variant of a method - though it is possible to work out what params a given global refers to.
+
+If you just want method details, use this:
+```c#
+Il2CppMethodDefinition method = LibCpp2IlMain.GetMethodDefinitionByGlobalAddress(0x182938239);
+```
+
+If you want more complex data, such as type and/or method generic params, you can use this code to get the raw global struct, and obtain the generic data like so:
+```c#
+MetadataUsage? usage = LibCpp2IlMain.GetMethodGlobalByAddress(0x182938239);
+if(usage == null) return;
+
+if(usage.Type == MetadataUsageType.MethodRef) {
+    var genericMethodRef = usage.AsGenericMethodRef();
+    Console.WriteLine(genericMethodRef.declaringType); //Il2CppTypeDefinition
+    Console.WriteLine(genericMethodRef.baseMethod); //Il2CppMethodDefinition, equal to the one returned by the above method
+    Console.WriteLine(genericMethodRef.typeGenericParams); //Il2CppTypeReflectionData[]
+    Console.WriteLine(genericMethodRef.methodGenericParams); //Il2CppTypeReflectionData[]
+} else {
+    //Method is not generic
+    Console.WriteLine(usage.AsMethod()); //Il2CppMethodDefinition
+}
+```
+
+#### Field References
+
+```c#
+Il2CppFieldDefinition fieldDef = LibCpp2IlMain.GetFieldGlobalByAddress(0x182933215);
+```
+
+#### String Literals
+
+```c#
+string literal = LibCpp2IlMain.GetLiteralByAddress(0x182197654);
+```
+
+### Reflection API
+
+LibCpp2IL provides utility methods to get types by name in order to start the Reflection process.
+
+```c#
+//Signature:
+Il2CppTypeDefinition type = typeLibCpp2IlReflection.GetType(typeName, optionalNamespaceName);
+
+//Examples:
+Il2CppTypeDefinition type = LibCpp2IlReflection.GetType("String");
+type = LibCpp2IlReflection.GetType("List`1");
+type = LibCpp2IlReflection.GetType("Object", "UnityEngine");
+```
+
+### Accessing type properties
+
+Convenience methods are provided to obtain the most commonly used properties of a type, such as its methods, fields, properties, and events, in addition to its name, namespace, and hierarchy data such as declaring type, base class, interfaces etc.
+
+Given the definition of `type` as such:
+```c#
+Il2CppTypeDefinition type = LibCpp2IlReflection.GetType("String");
+```
+
+#### Tokens
+
+As a quick note, all fields, types, methods, properties, and events store their token in the `token` field.
+
+#### Basic Properties
+```c#
+Console.WriteLine(type.Namespace); //System
+Console.WriteLine(type.Name); //String
+Console.WriteLine(type.FullName); //System.String
+```
+
+#### Inheritance
+```c#
+//Base class
+Console.WriteLine(type.BaseType.FullName); //System.Object
+
+//Interface data, including generic parameters.
+
+//Il2CppTypeReflectionData is a wrapper around Il2CppTypeDefinition that allows for generics.
+//ToString on these returns their canonical form.
+Il2CppTypeReflectionData[] interfaces = type.Interfaces;
+var enumerableOfChar = interfaces[5];
+Console.WriteLine(enumerableOfChar); //System.Collections.Generic.IEnumerable`1<System.Char>
+Console.WriteLine(enumerableOfChar.isType); //true
+Console.WriteLine(enumerableOfChar.isGenericType); //true
+Console.WriteLine(enumerableOfChar.baseType.FullName); //System.Collections.Generic.IEnumerable`1
+Console.WriteLine(enumerableOfChar.genericParams[0]); //System.Char
+Console.WriteLine(enumerableOfChar.genericParams[0].isType); //true
+Console.WriteLine(enumerableOfChar.genericParams[0].isGenericType); //false
+```
+
+#### Methods
+```c#
+//In this example, string.Join(string separator, string[] value) is the first-defined method in the metadata, but it could be a different order.
+var join = type.Methods[0];
+
+Console.Log(join.Name); //Join
+Console.Log($"0x{join.MethodPointer:X}"); //0x180385033
+//Getting the file address of a method
+Console.Log($"Join is in-assembly at address 0x{LibCpp2IlMain.ThePe.MapVirtualAddressToRaw(join.MethodPointer):X}"); //Join is in-assembly at address 0x385033
+//ReturnType is a ReflectionData again, like interfaces are
+Console.Log(join.ReturnType); //System.String
+//DeclaringType gives you the original Il2CppTypeDefinition back
+Console.Log(join.DeclaringType.FullName); //System.String
+//Parameters are Il2CppParameterReflectionData objects, objects to contain information on a parameter, such as its name, type, and default value.
+//ToString on these also returns their canonical form.
+Console.Log(join.Parameters[0].Type) //System.String
+Console.Log(join.Parameters[1].Type) //System.String[]
+Console.Log(join.Parameters[1].Type.isType) //false
+Console.Log(join.Parameters[1].Type.isArray) //true
+Console.Log(join.Parameters[1].Type.arrayType) //System.String
+```
+
+#### Fields
+```c#
+//Accessing the string's internal length field. Note that unlike methods, fields DO have a defined order and they are presented in that order.
+var lengthField = type.Fields[0];
+Console.WriteLine(lengthField.Name); //m_stringLength
+//FieldType is an Il2CppTypeReflectionData, the ToString of which gives the name of the class.
+Console.WriteLine(lengthField.FieldType); //System.Int32
+```
+
+#### Properties
+
+```c#
+var lengthProperty = type.Properties[1];
+Console.WriteLine(lengthProperty.Name); //Length
+Console.WriteLine(lengthProperty.Getter.Name); //get_Length
+Console.WriteLine(lengthProperty.Setter); //null
+//PropertyType is an Il2CppTypeReflectionData object
+Console.WriteLine(lengthProperty.PropertyType); //System.Int32
+Console.WriteLine(lengthProperty.DeclaringType.FullName); //System.String
+```
+
+#### Nested Types
+```c#
+var transform = LibCpp2IlReflection.GetType("Transform", "UnityEngine");
+Console.Log(transform.NestedTypes[0].Name); //Enumerator
+Console.Log(transform.NestedTypes[0].DeclaringType.FullName); //UnityEngine.Transform
+```
+
+#### Events
+```c#
+var appDomain = LibCpp2IlReflection.GetType("AppDomain", "System");
+Console.Log(appDomain.Events.Length); //3
+Console.Log(appDomain.Events[0].Name); //DomainUnload
+Console.Log(appDomain.Events[0].EventType); //System.EventHandler
+//Adder returns an Il2CppMethodDefinition and represents the method used to add a listener to the event.
+//Remover also exists, as does Invoker.
+Console.Log(appDomain.Events[0].Adder.Name); //add_DomainUnload
+
+//Type returns an Il2CppTypeReflectionData, as it's just a standard method parameter.
+Console.Log(appDomain.Events[0].Adder.Parameters[0].Type); //System.EventHandler
+```
+
+#### Generic Methods
+
+Due to the nature of structures in C++, generic methods have to have variants based on the size (in bytes) of their generic parameters.
+
+Consider a 64-bit assembly. The size of an object (which would be 8 bytes, as it's a pointer) and an `int`, or rather, a `System.Int32` (which would be 4 bytes) are different.
+
+So `List<T>` needs to have different implementations of its methods depending on if it's a `List<Some Object>` versus a `List<int>`.
+
+And IL2CPP strips out any implementations that the game itself doesn't - and won't ever - use.
+
+So, given an `Il2CppMethodDefinition` for a generic method, you can find out which implementations DO exist by accessing the ConcreteGenericMethods dict on a PE object, like so.
+
+```c#
+var listType = LibCpp2IlReflection.GetType("List`1", "System");
+var addMethod = listType.Methods.First(m => m.Name == "Add");
+var variants = LibCpp2IlMain.ThePe.ConcreteGenericMethods[addMethod];
+Console.WriteLine(addMethod.MethodPointer); //0xdeadbeef
+Console.WriteLine(variants[0].BaseMethod.MethodPointer); //Same as above
+Console.WriteLine(variants[0].GenericParams[0]); //Could be, for example, "System.Int32"
+//The below may or may not give the original method pointer.
+//The original pointer is the implementation for `T`.
+//This will be the same as the implementation for `object`
+//This variant, assuming it is for Int32, should be a different pointer.
+//If it's for a class such as `string`, it will be the same pointer.
+Console.WriteLine(variants[0].GenericVariantPtr); //0x123456789
+```
+
+Alternatively, if you have a call to an address 0x123456789 and you know there's no defined method at that address, you can check for generic implementations and obtain the base definition by using the following code:
+```c#
+var genericImplementations = LibCpp2IlMain.ThePe.ConcreteGenericImplementationsByAddress[0x123456789];
+Console.WriteLine(genericImplementations[0].BaseMethod.HumanReadableSignature);
+```
+
+# Cpp2IL (Unity IL2CPP): Cpp2IL
+
+[](https://www.nuget.org/packages/Samboy063.Cpp2IL.Core/)
+[](https://coveralls.io/github/SamboyCoding/Cpp2IL?branch=development)
+
+#### Need Help? Join [the discord](https://discord.gg/XdggT7XZXm)!
+
+WIP Tool to reverse Unity's IL2CPP build process back to the original managed DLLs.
+
+The information below almost entirely applies to the CLI application available on github releases. For documentation on
+using the "core" module - which the CLI is just a wrapper around - in your own projects,
+see README_CORE.md
+
+Uses LibCpp2IL for the initial parsing and loading of metadata structures. LibCpp2IL is obtainable from the
+build artifacts if you want to do something yourself with IL2CPP metadata, and is released under the MIT license. The
+link above will take you to the documentation for LibCpp2IL.
+
+### Decompiler
+The decompiled CIL is pretty messy right now, the next thing is probably pattern matching to convert il2cpp specific stuff into C#
+(generic ISIL should be converted into more C# specific ISIL, new object, throw, etc. instructions should be added to ISIL),
+but most of the times it's at least possible to see what the method does.
+Use ILSpy because it works with broken CIL better than dnSpy.
+
+The entry point to decompilation is `MethodAnalysisContext.Analyze()`, it translates platform specific assembly into ISIL with `Cpp2IlInstructionSet`,
+builds the control flow graph and dominator info, and the rest of the decompilation is done with `IAction` classes (`MethodAnalysisContext.analysisActions`),
+these include stack analysis, simplification, applying metadata, etc. and then `Ilgenerator.GenerateIl()` translates the ISIL into CIL that's saved into managed dlls.
+
+#### Development Branch Notes
+
+Cpp2IL has undergone a major rewrite. This branch represents work in progress, and is subject to change.
+
+CI builds for developers can be obtained from [My Nuget Feed](https://nuget.samboy.dev/).
+
+The command-line interface has been simplified, going from a lot of command line options to a concept of output formats
+and processing layers. However, a lot of these formats and layers are not yet implemented, so functionality is limited
+compared to the previously released versions.
+
+##### Obvious Changes:
+
+Many options, such as `--analysis-level`, `--skip-analysis`, etc, have been removed. Analysis is now off by default and can be enabled with `--output-as dll_il_recovery`.
+
+Equally, options like `--supress-attributes`, which previously suppressed the Cpp2ILInjected attributes, have been replaced with a process layer - this one is actually implemented,
+and is called `attributeinjector`. You can enable this layer using the `--use-processor` option, and you can list other options using `--list-processors`.
+
+Metadata dumps and method dumps will be their own output format too, instead of both being default-on, and controlled via a dedicated option. Currently this means you'll need to run
+Cpp2IL multiple times if you want both dumps, though this may change in the future if we add support for outputting to multiple formats simultaneously. Like processing layers,
+output formats can be listed via the `--list-output-formats` option, and are selected via the `--output-as` option.
+
+##### Less obvious changes:
+
+Under the hood, the application has been almost completely rewritten. Primarily, this was necessary due to the degree Cpp2IL was dependent on the Mono.Cecil library, which had some
+limitations. When we looked into switching, we realised how reliant we were on the library. This is no longer the case - the application is written around LibCpp2IL types and
+the new Analysis Context objects, and the Mono.Cecil library is no longer used, having been replaced with AsmResolver.DotNet.
+
+Analysis is now based on an intermediate representation called ISIL (Instruction-Set-Independent Language), which is converted into a Control Flow Graph for more intelligent analysis.
+
+We're also working on a Plugin system which will allow third-party developers to write plugins to add support for custom instruction sets, binary formats, and eventually load
+obfuscated or encrypted metadata or binary files.
+
+### Command Line Options
+
+#### Basic Usage
+
+The simplest usage of this application is for a windows x86 or x64 unity game. In that case you can just
+run `Cpp2IL-Win.exe --game-path=C:\Path\To\Your\Game`
+and Cpp2IL will detect your unity version, locate the files it needs, and dump the output into a cpp2il_out folder
+wherever you ran the command from.
+
+Assuming you have a single APK file (not an APKM), and are running at least cpp2il 2021.4.0, you can use the
+same argument as above but pass in the path to the APK, and cpp2il will extract the files it needs from the APK.
+
+#### Supported Command Line Option Listing
+
+|        Option         |       Argument Example        |                                                                                         Description                                                                                          |
+|:---------------------:|:-----------------------------:|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
+|      --game-path      |        C:\Path\To\Game        |                                                                        Specify the path to the game folder. Required.                                                                        |
+|      --exe-name       |           TestGame            |                                Specify the name of the game's exe file in case auto detection fails (because there are other exe files in the game directory)                                |
+|       --verbose       |           &lt;None>           |                                                                         Log more information about what we are doing                                                                         |
+|   --list-processors   |           &lt;None>           |                                                                         List available processing layers, then exit.                                                                         |
+|    --use-processor    |       attributeinjector       |                                 Select a processing layer to use, which can change the raw data prior to outputting. This option can appear multiple times.                                  |
+|  --processor-config   |           key=value           |                           Provide configuration options to the selected processing layers. These will be documented by the plugin which adds the processing layer.                           |
+| --list-output-formats |           &lt;None>           |                                                                          List available output formats, then exit.                                                                           |
+|      --output-as      |        dll_il_recovery        |                                                                          Specify the output format you wish to use.                                                                          |
+|      --output-to      |          cpp2il_out           |                     Root directory to output to. This path will be passed to the selected output format, which may then create subdirectories etc. within this location.                     |
+| --wasm-framework-file | C:\Path\To\webgl.framework.js | Only used in conjunction with WASM binaries. Some of these have obfuscated exports but they can be recovered via a framework.js file, which you can provide the path to using this argument. |
+
+### Release Structure
+
+Every single commit is built to a CI build using Github Actions - the action file can be found in the .github folder,
+if you want to reproduce the builds yourself. Be aware these may not be the most stable - while there are tests to
+ensure compatibility with a range of games, sometimes things do break! These are versioned by the commit they were built
+from.
+
+The release files can be downloaded from the Actions tab if you are signed into GitHub, or you can use the following links,
+which always point to the latest successful CI build. Note that the .NET Framework build is provided for compatibility with
+wine/proton.
+
+- [Windows Native Build](https://nightly.link/SamboyCoding/Cpp2IL/workflows/dotnet-core/development/Cpp2IL-net9-win-x64.zip)
+- [Linux Native Build](https://nightly.link/SamboyCoding/Cpp2IL/workflows/dotnet-core/development/Cpp2IL-net9-linux-x64.zip)
+- [Mac Native Build](https://nightly.link/SamboyCoding/Cpp2IL/workflows/dotnet-core/development/Cpp2IL-net9-osx-x64.zip)
+- [.NET Framework 4.7.2 Windows Build](https://nightly.link/SamboyCoding/Cpp2IL/workflows/dotnet-core/development/Cpp2IL-Netframework472-Windows.zip)
+
+On top of this, I manually release "milestone" release builds whenever I think a major set of improvements have been made. These
+are NOT marked as pre-releases on github, and should (at least in theory) be stable and suitable for use on a range of
+games.
+
+### Terminal Colors and Debug Logging
+
+From the first milestone build 2021.0, and onwards, Cpp2IL now outputs more rigidly-structured data to the console. This
+includes log levels (VERB, INFO, WARN, FAIL) and associated colours (Grey for VERB, Blue for INFO, Yellow for WARN, Red
+for FAIL).
+
+As of milestone 2021.1, if Cpp2IL is able to detect that you're running in Wine/Proton, these ANSI colour codes are
+disabled, as they are not supported by wine and look awful.
+
+VERB messages will only be logged if Cpp2IL is launched with the `--verbose` option, and it would be helpful if you
+could report issues with this flag enabled. For normal operation, they shouldn't be needed, unless you're curious.
+
+If you do not wish for the output to be coloured, set the Environment Variable `NO_COLOR=true`.
+
+### Credits
+
+This application is built primarily using .NET 9.0, but a .NET Framework 4.7.2 build is also published for legacy purposes.
+
+It uses the following libraries, for which I am very thankful:
+
+(All are MIT licensed aside from XUnit which is Apache 2.0+MIT)
+
+- [iced](https://github.com/icedland/iced) disassembler for x86
+- [Capstone.NET](https://github.com/ds5678/Capstone.NET) for ARMv8 and ARMv7 disassembly, though its usage is deprecated in favor of:
+- My own [Disarm](https://github.com/SamboyCoding/Disarm) library for fully-managed ARMv8/ARM64 disassembly.
+- My own WasmDisassembler library for WebAssembly disassembly. This can be found in the `WasmDisassembler` subdirectory.
+- [Pastel](https://github.com/silkfire/Pastel) for the console colours.
+- [CommandLineParser](https://github.com/commandlineparser/commandline) so I didn't need to write one myself.
+- [AsmResolver](https://github.com/Washi1337/AsmResolver) for any output formats which produce managed .NET assemblies.
+- [xUnit](https://github.com/xunit/xunit) for the unit tests.
+- [AssetRipper.CIL](https://github.com/AssetRipper/AssetRipper.CIL) for filling stub method bodies with IL that decompiles cleanly.
+- [AssetRipper.Primitives](https://github.com/AssetRipper/AssetRipper.Primitives) for unity version handling.
+
+The net472 build uses the following additional libraries:
+- [System.ValueTuple](https://www.nuget.org/packages/System.ValueTuple/) for value tuples in .NET Framework.
+- [PolySharp](https://github.com/Sergio0694/PolySharp/) (licensed under the MIT license) for polyfilling newer runtime features in .NET Framework.
+
+Some plugins also use additional libraries:
+- The OrbisPkg plugin uses [LibOrbisPkg](https://github.com/maxton/LibOrbisPkg), which is licensed under the LGPL, version 3.
+- The ControlFlowGraph plugin uses [DotNetGraph](https://github.com/vfrz/DotNetGraph), which is licensed under the MIT license, for creating dot files.
+- The Pdb plugin uses [AssetRipper.Bindings.MsPdbCore](https://github.com/AssetRipper/AssetRipper.Bindings.MsPdbCore), which is licensed under the MIT license.
+
+Cpp2IL is (very loosely, at this point) based off of [Il2CppDumper](https://github.com/Perfare/Il2CppDumper), which I forked
+in 2018 and removed a lot of code, rewrote a lot, and added a lot more. But at its core, it's still got some dumper left
+in it, mostly in LibCpp2IL.
+
+It contains bits and pieces from [Il2CppInspector](https://github.com/djkaty/Il2CppInspector/), taken with permission
+from djKaty, and I'd like to express my gratitude to her here for her invaluable help.
+
+I'd like to thank the Audica Modding community and Discord for the initial inspiration for this project, lots of support
+in the early days, and feature requests these days.
+
+And finally, check out some other cool projects which link in with this one. Of course, I
+mentioned [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop/)
+further up, but also check out [MelonLoader](https://github.com/LavaGang/MelonLoader/), which uses Cpp2IL for Dummy DLL
+generation.
+
+# Cpp2IL (Unity IL2CPP): Call Analyzer
+
+This processing layer analyzes method instructions for calls to other methods and emits attributes based on that.
+
+For this processor, 9 new attributes are injected:
+```cs
+using System;
+namespace Cpp2ILInjected.CallAnalysis;
+
+/// <summary>
+/// This method's instructions have been deduplicated by the compiler, and it shares its address with other methods.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class DeduplicatedMethodAttribute : Attribute
+{
+}
+
+/// <summary>
+/// This method has no instructions to analyze and is not abstract nor an interface declaration.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class CallAnalysisNotSupportedAttribute : Attribute
+{
+}
+
+/// <summary>
+/// This method is called from the method specified.
+/// </summary>
+/// <remarks>
+/// This attribute is not emitted if there are a large amount of callers.
+/// </remarks>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public sealed class CalledByAttribute : Attribute
+{
+	public object Type;
+
+	public string Member;
+
+	public object[] MemberTypeParameters;
+
+	public object[] MemberParameters;
+
+	public object ReturnType;
+}
+
+/// <summary>
+/// This method calls the method specified.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public sealed class CallsAttribute : Attribute
+{
+	public object Type;
+
+	public string Member;
+
+	public object[] MemberTypeParameters;
+
+	public object[] MemberParameters;
+
+	public object ReturnType;
+}
+
+/// <summary>
+/// The number of direct calls to this method.
+/// </summary>
+/// <remarks>
+/// This attribute is similar in form and function to the one generated by <see href="https://github.com/knah/Il2CppAssemblyUnhollower">Unhollower</see>.
+/// </remarks>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class CallerCountAttribute : Attribute
+{
+	public int Count;
+}
+
+/// <summary>
+/// This method calls at least one deduplicated method.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class CallsDeduplicatedMethodsAttribute : Attribute
+{
+	public int Count;
+}
+
+/// <summary>
+/// This method calls at least one unknown method.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class CallsUnknownMethodsAttribute : Attribute
+{
+	public int Count;
+}
+
+/// <summary>
+/// This method contains at least one instruction that is invalid.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class ContainsInvalidInstructionsAttribute : Attribute
+{
+}
+
+/// <summary>
+/// This method contains at least one instruction that is not implemented.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+public sealed class ContainsUnimplementedInstructionsAttribute : Attribute
+{
+}
+```
+
+# Godot RE Tools: Godot RE Tools
+
+### Introduction
+
+This module includes following features:
+
+- Full project recovery
+- PCK archive extractor / creator.
+- GDScript batch decompiler.
+- Resource text <-> binary batch converter.
+
+Full project recovery performs the following:
+
+- Loads project resources from an APK, PCK, or embedded EXE file
+- Decompiles all GDScript scripts
+- Recovers the original project file
+- Converts all imported resources back to their original import formats
+- Converts any auto-converted binary resources back to their original text formats
+- Recreates any plugin configuration files
+
+This module has support for decompiling Godot 4.x, 3.x, and 2.x projects.
+
+### Installation
+
+Grab the latest release version from here: https://github.com/GDRETools/gdsdecomp/releases
+
+On Windows, you can also install it from [Scoop](https://scoop.sh):
+
+```
+scoop bucket add games
+scoop install gdsdecomp
+```
+
+### Usage
+
+#### GUI
+
+- To perform full project recovery from the GUI, select "Recover project..." from the "RE Tools" menu:
+
+- Or, just drag and drop the PCK/EXE onto the application window.
+
+#### Command Line
+
+##### Usage:
+
+```bash
+gdre_tools --headless <main_command> [options]
+```
+```
+Main commands:
+--recover=<GAME_PCK/EXE/APK/DIR>              Perform full project recovery on the specified PCK, APK, EXE, or extracted project directory.
+--extract=<GAME_PCK/EXE/APK>                  Extract the specified PCK, APK, or EXE.
+--list-files=<GAME_PCK/EXE/APK>               List all files in the specified PCK, APK, or EXE and exit (can be repeated)
+--compile=<GD_FILE>                           Compile GDScript files to bytecode (can be repeated and use globs, requires --bytecode)
+--decompile=<GDC_FILE>                        Decompile GDC files to text (can be repeated and use globs)
+--pck-create=<PCK_DIR>                        Create a PCK file from the specified directory (requires --pck-version and --pck-engine-version)
+--pck-patch=<GAME_PCK/EXE>                    Patch a PCK file with the specified files
+--list-bytecode-versions                      List all available bytecode versions
+--dump-bytecode-versions=<DIR>                Dump all available bytecode definitions to the specified directory in JSON format
+--txt-to-bin=<FILE>                           Convert text-based scene or resource files to binary format (can be repeated)
+--bin-to-txt=<FILE>                           Convert binary scene or resource files to text-based format (can be repeated)
+--patch-translations=<CSV_FILE>=<SRC_PATH>    Patch translations with the specified CSV file and source path
+                                                 (e.g. "/path/to/translation.csv=res://translations/translation.csv") (can be repeated)
+--godot-version                               Print the version of Godot engine and exit
+--godot-help                                  Print the help message of Godot engine and exit
+--help, --gdre-help                           Print this help message and exit
+--version, --gdre-version                     Print this version of GDRE tools and exit
+
+Recover/Extract Options:
+
+--key=<KEY>                          The Key to use if project is encrypted as a 64-character hex string,
+                                         e.g.: '000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F'
+--output=<DIR>                       Output directory, defaults to <NAME_extracted>, or the project directory if one of specified
+--scripts-only                       Only extract/recover scripts
+--include=<GLOB>                     Include files matching the glob pattern (can be repeated, see notes below)
+--exclude=<GLOB>                     Exclude files matching the glob pattern (can be repeated, see notes below)
+--ignore-checksum-errors             Ignore MD5 checksum errors when extracting/recovering
+--skip-checksum-check                Skip MD5 checksum check when extracting/recovering
+--csharp-assembly=<PATH>             Optional path to the C# assembly for C# projects; auto-detected from PCK path if not specified
+--force-bytecode-version=<VERSION>   Force the bytecode version to be the specified value. Can be either a commit hash (e.g. 'f3f05dc') or version string (e.g. '4.3.0')
+--load-custom-bytecode=<JSON_FILE>   Load a custom bytecode definition file from the specified JSON file and use it for the recovery session
+--translation-hint=<FILE>            Load a translation key hint file (.csv, .txt, .po, .mo) and use it during translation recovery
+--skip-loading-resource-strings      Skip loading resource strings from all resources during translation recovery
+
+Decompile/Compile Options:
+--bytecode=<COMMIT_OR_VERSION>          Either the commit hash of the bytecode revision (e.g. 'f3f05dc'), or the version of the engine (e.g. '4.3.0')
+--load-custom-bytecode=<JSON_FILE>      Load a custom bytecode definition file from the specified JSON file and use it for the session
+--output=<DIR>                          Directory where compiled files will be output to.
+                                          - If not specified, compiled files will be output to the same location
+                                          (e.g. '<PROJ_DIR>/main.gd' -> '<PROJ_DIR>/main.gdc')
+
+Create PCK Options:
+--output=<OUTPUT_PCK/EXE>                The output PCK file to create
+--pck-version=<VERSION>                  The format version of the PCK file to create (0, 1, 2)
+--pck-engine-version=<ENGINE_VERSION>    The version of the engine to create the PCK for (x.y.z)
+--embed=<EXE_TO_EMBED>                   The executable to embed the PCK into
+--key=<KEY>                              64-character hex string to encrypt the PCK with
+
+Patch PCK Options:
+--output=<OUTPUT_PCK/EXE>                The output PCK file to create
+--patch-file=<SRC_FILE>=<DEST_FILE>      The file to patch the PCK with (e.g. "/path/to/file.gd=res://file.gd") (can be repeated)
+--include=<GLOB>                         Only include files from original PCK matching the glob pattern (can be repeated)
+--exclude=<GLOB>                         Exclude files from original PCK matching the glob pattern (can be repeated)
+--embed=<EXE_TO_EMBED>                   The executable to embed the patched PCK into
+--key=<KEY>                              64-character hex string to decrypt/encrypt the PCK with
+
+Patch Translations Options:
+(Note: This can be used in combination with --pck-patch and its options)
+--pck=<GAME_PCK>                        The PCK file with the source translations (if used in combination with --pck-patch, this can be omitted)
+--output=<OUTPUT_DIR>                   The output directory to save the patched translations to (optional if used in combination with --pck-patch)
+--locales=<LOCALES>                     The locales to patch (comma-separated list, defaults to only newly-added locales)
+```
+
+##### Notes on Include/Exclude globs:
+
+- Recursive patterns can be specified with `**`
+  - Example: `res://**/*.gdc` matches `res://main.gdc`, `res://scripts/script.gdc`, etc.
+- Globs should be rooted to `res://` or `user://`
+  - Example: `res://*.gdc` will match all .gdc files in the root of the project, but not any of the subdirectories.
+- If not rooted, globs will be rooted to `res://`
+  - Example: `addons/plugin/main.gdc` is equivalent to `res://addons/plugin/main.gdc`
+- As a special case, if the glob has a wildcard and does not contain a directory, it will be assumed to be a recursive pattern.
+  - Example: `*.gdc` would be equivalent to `res://**/*.gdc`
+- Include/Exclude globs will only match files that are actually in the project PCK/dir, not any non-present resource source files.
+  - Example:
+    - A project contains the file `res://main.gdc`. `res://main.gd` is the source file of `res://main.gdc`, but is not included in the project PCK.
+      - Performing project recovery with the include glob `res://main.gd` would not recover `res://main.gd`.
+      - Performing project recovery with the include glob `res://main.gdc` would recover `res://main.gd`
+
+Use the same Godot tools version that the original game was compiled in to edit the project; the recovery log will state what version was detected.
+
+### Limitations
+
+Support has yet to be implemented for converting the following resources:
+
+- 2.x models (`dae`, `fbx`, `glb`, etc.)
+- GDNative or GDExtension scripts
+
+### Compiling from source
+
+Clone this repository into Godot's `modules` subfolder as `gdsdecomp`.
+Rebuild Godot engine as described in https://docs.godotengine.org/en/latest/development/compiling/index.html.
+
+You will also need [rustup](https://rustup.rs) and [dotnet 10 sdk](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+
+For ease of bootstrapping development, we have included launch, build, and settings templates for vscode in the .vscode directory. Once you have read the instructions for compiling Godot above and set up your build environment: put these in the .vscode folder in the Godot directory (not gdsdecomp), remove the ".template" from each, and launch vscode from the Godot directory.
+
+Make sure to build the editor build first, and to launch the editor to edit the project in the `standalone` directory at least once so that resources are imported before running.
+
+#### Note:
+
+During SCons configure, the module auto-applies the patches under `modules/gdsdecomp/patches/` to Godot core files (currently just `main/main.cpp`, to hook `gdre::modify_cli_args` into CLI parsing). The application is idempotent: re-running `scons` is a no-op once patched. If you remove the module or want to restore the originals, revert the affected files manually with `git checkout -- main/main.cpp`.
+
+#### Requirements
+
+[Our fork of godot](https://github.com/nikitalita/godot) @ branch `gdre-wb-f964fa714f5`
+
+- Support for building on 3.x has been dropped and no new features are being pushed
+  - Godot RE Tools still retains the ability to decompile 3.x and 2.x projects, however.
+
+#### Standalone
+
+Assuming you compiled with `scons platform=linuxbsd target=template_debug`,
+
+```bash
+$ bin/godot.linuxbsd.template_debug.x86_64.llvm --headless --path=modules/gdsdecomp/standalone --recover=<pck/apk/exe>
+```
+
+### License
+
+The source code of the module is licensed under MIT license.
+
+# decomp-toolkit (GameCube and Wii decompilation): decomp-toolkit [![Build Status]][actions]
+
+[Build Status]: https://github.com/encounter/decomp-toolkit/actions/workflows/build.yml/badge.svg
+[actions]: https://github.com/encounter/decomp-toolkit/actions
+
+Yet another GameCube/Wii decompilation toolkit.
+
+decomp-toolkit functions both as a command-line tool for developers, and as a replacement for various parts of a
+decompilation project's build system.
+
+For use in a new decompilation project, see [dtk-template](https://github.com/encounter/dtk-template), which provides a
+project structure and build system that uses decomp-toolkit under the hood.
+
+### Sections
+
+- Goals
+- Background
+- Analyzer features
+- Other approaches
+- Terminology
+- Commands
+  - ar create
+  - ar extract
+  - demangle
+  - disc info
+  - disc extract
+  - disc convert
+  - disc verify
+  - dol info
+  - dol split
+  - dol diff
+  - dol apply
+  - dol config
+  - dwarf dump
+  - dwarf types
+  - elf disasm
+  - elf fixup
+  - elf2dol
+  - map
+  - rel info
+  - rel merge
+  - rso info
+  - rso make
+  - shasum
+  - nlzss decompress
+  - rarc list
+  - rarc extract
+  - u8 list
+  - u8 extract
+  - vfs ls
+  - vfs cp
+  - yay0 decompress
+  - yay0 compress
+  - yaz0 decompress
+  - yaz0 compress
+  - wad info
+  - wad extract
+  - wad verify
+
+### Goals
+
+- Automate as much as possible, allowing developers to focus on matching code rather than months-long tedious setup.
+- Provide highly **accurate** and performant analysis and tooling.
+- Provide everything in a single portable binary. This simplifies project setup: a script can simply fetch the
+  binary from GitHub.
+- Replace common usages of msys2 and GNU assembler, eliminating the need to depend on devkitPro.
+- Integrate well with other decompilation tooling like [objdiff](https://github.com/encounter/objdiff) and
+  [decomp.me](https://decomp.me).
+
+### Background
+
+The goal of a matching decompilation project is to write C/C++ code that compiles back to the _exact_ same binary as
+the original game. This often requires using the same compiler as the original game. (For GameCube and Wii,
+[Metrowerks CodeWarrior](https://en.wikipedia.org/wiki/CodeWarrior))
+
+When compiling C/C++ code, the compiler (in our case, `mwcceppc`) generates an object file (`.o`) for every source file.
+This object file contains the compiled machine code, as well as information that the linker (`mwldeppc`) uses to
+generate the final executable.
+
+One way to verify that our code is a match is by taking any code that has been decompiled, and
+linking it alongside portions of the original binary that have not been decompiled yet. First, we create relocatable
+objects from the original binary:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagram_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagram_light.svg">
+
+</picture>
+
+(Heavily simplified)
+
+Then, each object can be replaced by a decompiled version as matching code is written. If the linker still generates a
+binary that is byte-for-byte identical to the original, then we know that the decompiled code is a match.
+
+decomp-toolkit provides tooling for analyzing and splitting the original binary into relocatable objects, as well
+as generating the linker script and other files needed to link the decompiled code.
+
+### Analyzer features
+
+**Function boundary analysis**
+Discovers function boundaries with high accuracy. Uses various heuristics to disambiguate tail calls from
+inner-function control flow.
+
+**Signature analysis**
+Utilizes a built-in signature database to identify common Metrowerks and SDK functions and objects.
+This also helps decomp-toolkit automatically generate required splits, like `__init_cpp_exceptions`.
+
+**Relocation analysis**
+Performs control-flow analysis and rebuilds relocations with high accuracy.
+With some manual tweaking (mainly in data), this should generate fully-shiftable objects.
+
+**Section analysis**
+Automatically identifies DOL and REL sections based on information from signature and relocation analysis.
+
+**Object analysis**
+Attempts to identify the type and size of data objects by analyzing usage.
+Also attempts to identify string literals, wide string literals, and string tables.
+
+**Splitting**
+Generates split object files in memory based on user configuration.
+In order to support relinking with `mwldeppc.exe`, any **unsplit** `.ctors`, `.dtors`, `extab` and `extabindex` entries
+are analyzed and automatically split along with their associated functions. This ensures that the linker will properly
+generate these sections without any additional configuration.
+A topological sort is performed to determine the final link order of the split objects.
+
+**Object file writing**
+Writes object files directly, with no assembler required. (Bye devkitPPC!)
+If desired, optionally writes GNU assembler-compatible files alongside the object files.
+
+**Linker script generation**
+Generates `ldscript.lcf` for `mwldeppc.exe`.
+
+### Commands
+
+#### ar create
+
+Create a static library (.a) from the input objects.
+
+```shell
+$ dtk ar create out.a input_1.o input_2.o
+# or
+$ echo input_1.o >> rspfile
+$ echo input_2.o >> rspfile
+$ dtk ar create out.a @rspfile
+```
+
+#### ar extract
+
+Extracts the contents of static library (.a) files.
+
+Accepts multiple files, glob patterns (e.g. `*.a`) and response files (e.g. `@rspfile`).
+
+Options:
+- `-o`, `--out <output-dir>`: Output directory. Defaults to the current directory.
+- `-v`, `--verbose`: Verbose output.
+- `-q`, `--quiet`: Suppresses all output except errors.
+
+```shell
+# Extracts to outdir
+$ dtk ar extract lib.a -o outdir
+
+# With multiple inputs, extracts to separate directories
+# Extracts to outdir/lib1, outdir/lib2
+$ dtk ar extract lib1.a lib2.a -o outdir
+```
+
+#### demangle
+
+Demangles CodeWarrior C++ symbols. A thin wrapper for [cwdemangle](https://github.com/encounter/cwdemangle).
+
+```shell
+$ dtk demangle 'BuildLight__9CGuiLightCFv'
+CGuiLight::BuildLight() const
+```
+
+#### disc info
+
+_`disc` commands are wrappers around the [nod](https://github.com/encounter/nod-rs) library
+and its `nodtool` command line tool._
+
+Displays information about disc images.
+
+To list the contents of a disc image, use vfs ls.
+
+Supported disc image formats:
+
+- ISO (GCM)
+- WIA / RVZ
+- WBFS (+ NKit 2 lossless)
+- CISO (+ NKit 2 lossless)
+- NFS (Wii U VC)
+- GCZ
+- TGC
+
+```shell
+$ dtk disc info /path/to/game.iso
+```
+
+#### disc extract
+
+Extracts the contents of disc images to a directory.
+
+See disc info for supported formats.
+
+> [!NOTE]
+> vfs cp is more flexible and supports disc images.
+
+```shell
+$ dtk disc extract /path/to/game.iso [outdir]
+```
+
+By default, only the main **data** partition is extracted.
+Use the `-p`/`--partition` option to choose a different partition.
+(Options: `all`, `data`, `update`, `channel`, or a partition index)
+
+#### disc convert
+
+Converts any supported disc image to raw ISO (GCM).
+
+If the format is lossless, the output will be identical to the original disc image.
+
+See disc info for supported formats.
+
+```shell
+$ dtk disc convert /path/to/game.wia /path/to/game.iso
+```
+
+#### disc verify
+
+Hashes the contents of a disc image and verifies it against a built-in [Redump](http://redump.org/) database.
+
+See disc info for supported formats.
+
+```shell
+$ dtk disc verify /path/to/game.iso
+```
+
+#### dol info
+
+Analyzes a DOL file and outputs information section and symbol information.
+
+See vfs ls for information on the VFS abstraction.
+
+```shell
+$ dtk dol info input.dol
+# or, directly from a disc image
+$ dtk dol info 'disc.rvz:sys/main.dol'
+```
+
+#### dol split
+
+> [!IMPORTANT]
+> **This command is intended to be used as part of a decompilation project's build system.**
+> For an example project structure and for documentation on the configuration, see
+> [dtk-template](https://github.com/encounter/dtk-template).
+
+Analyzes and splits a DOL file into relocatable objects based on user configuration.
+
+```shell
+$ dtk dol split config.yml target
+```
+
+#### dol diff
+
+Simple diff tool for issues in a linked ELF. (Yes, not DOL. It's misnamed.)
+Tries to find the most obvious difference causing a mismatch.
+
+Pass in the project configuration file, and the path to the linked ELF file to compare against.
+
+```shell
+$ dtk dol diff config.yml build/main.elf
+```
+
+#### dol apply
+
+Applies updated symbols from a linked ELF to the project configuration. (Again, misnamed.)
+
+Useful after matching a file. It will pull updated symbol information from the final result.
+
+```shell
+$ dtk dol apply config.yml build/main.elf
+```
+
+#### dol config
+
+Generates an initial project configuration file from a DOL (& RELs or RSOs).
+
+Pass in the DOL file, and any REL files that are linked with it.
+For Wii games using RSOs, pass in the `selfile.sel` and any RSO files.
+
+```shell
+$ dtk dol config main.dol rels/*.rel -o config.yml
+$ dtk dol config main.dol RSO/selfile.sel RSO/*.rso -o config.yml
+```
+
+#### dwarf dump
+
+Dumps DWARF 1.1 information from an ELF file. (Does **not** support DWARF 2+)
+
+```shell
+$ dtk dwarf dump input.elf
+# or, to include data that was stripped by MWLD
+$ dtk dwarf dump input.elf --include-erased
+```
+
+#### dwarf types
+
+Dumps DWARF 1.1 information from an ELF file in JSON format. (Does **not** support DWARF 2+)
+
+```shell
+$ dtk dwarf types input.elf -o types.json
+```
+
+#### elf disasm
+
+Disassemble an unstripped CodeWarrior ELF file. Attempts to automatically split objects and rebuild relocations
+when possible.
+
+```shell
+$ dtk elf disasm input.elf out
+```
+
+#### elf fixup
+
+Fixes issues with GNU assembler-built objects to ensure compatibility with `mwldeppc.exe`.
+
+- Strips empty sections
+- Generates section symbols for all allocatable sections
+- Where possible, replaces section-relative relocations with direct relocations.
+- Adds an ` (asm)` suffix to the file symbol. (For matching progress calculation)
+
+```shell
+# input and output can be the same
+$ dtk elf fixup file.o file.o
+```
+
+#### elf2dol
+
+Creates a DOL file from the provided ELF file.
+
+```shell
+$ dtk elf2dol input.elf output.dol
+# or, to ignore certain sections
+$ dtk elf2dol input.elf output.dol --ignore debug_section1 --ignore debug_section2
+```
+
+#### map
+
+Processes CodeWarrior map files and provides information about symbols and TUs.
+
+```shell
+$ dtk map entries Game.MAP 'Unit.o'
+# Outputs all symbols that are referenced by Unit.o
+# This is useful for finding deduplicated weak functions,
+# which only show on first use in the link map.
+
+$ dtk map symbol Game.MAP 'Function__5ClassFv'
+# Outputs reference information for Function__5ClassFv
+# CodeWarrior link maps can get very deeply nested,
+# so this is useful for emitting direct references
+# in a readable format.
+```
+
+#### rel info
+
+Prints information about a REL file.
+
+See vfs ls for information on the VFS abstraction.
+
+```shell
+$ dtk rel info input.rel
+# or, directly from a disc image
+$ dtk rel info 'disc.rvz:files/RELS.arc:amem/d_a_tag_so.rel'
+```
+
+#### rel merge
+
+Merges a DOL file and associated RELs into a single ELF file, suitable for analysis in your favorite
+reverse engineering software.
+
+```shell
+$ dtk rel info main.dol rels/*.rel -o merged.elf
+```
+
+#### rso info
+
+Prints information about an RSO or SEL file: sections, exports, imports and relocation counts.
+
+```shell
+$ dtk rso info input.rso
+```
+
+#### rso make
+
+Creates an RSO file from a relocatable ELF file (PLF), or a SEL file from an executable ELF file.
+
+Options:
+- `-o`, `--output <File>`: Output RSO or SEL file.
+- `-c`, `--config <File>`: Project configuration file.
+- `-n`, `--name <Name>`: Name of the RSO module in the project configuration. (Required with `-c`
+  when creating an RSO)
+- `-m`, `--module-name <Name>`: Module name (or path) stored in the file.
+  Default: the original module's name with `-c`, otherwise the input name.
+- `-e`, `--export <File>`: File containing additional exported symbol names. (Newline separated)
+- `--patch-unresolved`: Patch calls to imported functions to branch to `_unresolved`.
+
+```shell
+# Standalone
+$ dtk rso make input.plf -o input.rso -e exports.txt
+# Matching the original module from a project
+$ dtk rso make build/module/module.plf -o build/module/module.rso -c config.yml -n module
+# Create a SEL from the main executable, exporting the same symbols as the original selfile
+$ dtk rso make build/main.elf -o build/selfile.sel -c config.yml
+```
+
+#### shasum
+
+Calculate and verify SHA-1 hashes.
+
+```shell
+$ dtk shasum baserom.dol
+949c5ed7368aef547e0b0db1c3678f466e2afbff  baserom.dol
+
+$ dtk shasum -c baserom.sha1
+baserom.dol: OK
+```
+
+#### nlzss decompress
+
+Decompresses NLZSS-compressed files.
+
+```shell
+$ dtk nlzss decompress input.bin.lz -o output.bin
+# or, for batch processing
+$ dtk nlzss decompress rels/*.lz -o rels
+```
+
+#### rarc list
+
+> [!NOTE]
+> vfs ls is more flexible and supports RARC archives.
+> This command is now equivalent to `dtk vfs ls -r input.arc:`
+
+Lists the contents of an RARC (older .arc) archive.
+
+```shell
+$ dtk rarc list input.arc
+```
+
+#### rarc extract
+
+> [!NOTE]
+> vfs cp is more flexible and supports RARC archives.
+> This command is now equivalent to `dtk vfs cp input.arc: output_dir`
+
+Extracts the contents of an RARC (older .arc) archive.
+
+```shell
+$ dtk rarc extract input.arc -o output_dir
+```
+
+#### u8 list
+
+> [!NOTE]
+> vfs ls is more flexible and supports U8 archives.
+> This command is now equivalent to `dtk vfs ls -r input.arc:`
+
+Extracts the contents of a U8 (newer .arc) archive.
+
+```shell
+$ dtk u8 list input.arc
+```
+
+#### u8 extract
+
+> [!NOTE]
+> vfs cp is more flexible and supports U8 archives.
+> This command is now equivalent to `dtk vfs cp input.arc: output_dir`
+
+Extracts the contents of a U8 (newer .arc) archive.
+
+```shell
+$ dtk u8 extract input.arc -o output_dir
+```
+
+#### vfs ls
+
+decomp-toolkit has a powerful virtual filesystem (VFS) abstraction that allows you to work with a
+variety of containers. All operations happen in memory with minimal overhead and no temporary files.
+
+Supported containers:
+
+- Disc images (see disc info for supported formats)
+- RARC archives (older .arc)
+- U8 archives (newer .arc)
+- WAD files (Wii VC)
+
+Supported compression formats are handled transparently:
+- Yay0 (SZP) / Yaz0 (SZS)
+- NLZSS (.lz) (Use `:nlzss` in the path)
+
+`vfs ls` lists the contents of a container or directory.
+
+Options:
+
+- `-r`, `--recursive`: Recursively list contents.
+- `-s`, `--short`: Only list file names.
+
+Examples:
+
+```shell
+# List the contents of the `amem` directory inside `RELS.arc` in a disc image
+$ dtk vfs ls 'disc.rvz:files/RELS.arc:amem'
+# List the contents of `RELS.arc` recursively
+$ dtk vfs ls -r 'disc.rvz:files/RELS.arc:'
+
+# All commands that accept a file path can also accept a VFS path
+$ dtk rel info 'disc.rvz:files/RELS.arc:amem/d_a_tag_so.rel'
+# Example disc image within a disc image
+$ dtk dol info 'disc.rvz:files/zz_demo.tgc:sys/main.dol'
+````
+
+#### vfs cp
+
+See vfs ls for information on the VFS abstraction.
+
+`vfs cp` copies files and directories recursively to the host filesystem.
+
+Options:
+
+- `--no-decompress`: Do not decompress files when copying.
+- `-q`, `--quiet`: Suppresses all output except errors.
+
+Examples:
+
+```shell
+# Extract a file from a nested path in a disc image to the current directory
+$ dtk vfs cp 'disc.rvz:files/RELS.arc:amem/d_a_tag_so.rel' .
+
+# Directories are copied recursively, making it easy to extract entire archives
+$ dtk vfs cp 'disc.rvz:files/RELS.arc:' rels
+# Or, to disable automatic decompression
+$ dtk vfs cp --no-decompress 'disc.rvz:files/RELS.arc:' rels
+```
+
+#### yay0 decompress
+
+Decompresses Yay0-compressed files.
+
+```shell
+$ dtk yay0 decompress input.bin.yay0 -o output.bin
+# or, for batch processing
+$ dtk yay0 decompress rels/*.yay0 -o rels
+```
+
+#### yay0 compress
+
+Compresses files using Yay0 compression.
+
+```shell
+$ dtk yay0 compress input.bin -o output.bin.yay0
+# or, for batch processing
+$ dtk yay0 compress rels/* -o rels
+```
+
+#### yaz0 decompress
+
+Decompresses Yaz0-compressed files.
+
+```shell
+$ dtk yaz0 decompress input.bin.yaz0 -o output.bin
+# or, for batch processing
+$ dtk yaz0 decompress rels/*.yaz0 -o rels
+```
+
+#### yaz0 compress
+
+Compresses files using Yaz0 compression.
+
+```shell
+$ dtk yaz0 compress input.bin -o output.bin.yaz0
+# or, for batch processing
+$ dtk yaz0 compress rels/* -o rels
+```
+
+#### wad info
+
+Prints information about a WAD file.
+
+```shell
+$ dtk wad info input.wad
+```
+
+#### wad extract
+
+> [!NOTE]
+> vfs cp is more flexible and supports WAD files.
+> This command is now equivalent to `dtk vfs cp input.wad: output_dir`
+
+Extracts the contents of a WAD file.
+
+```shell
+$ dtk wad extract input.wad -o output_dir
+```
+
+#### wad verify
+
+Verifies the contents of a WAD file.
+
+```shell
+$ dtk wad verify input.wad
+```
+
+# decomp-toolkit (GameCube and Wii decompilation): Other approaches
+
+### Manual assembly
+
+With existing GameCube/Wii decompilation tooling, the setup process is very tedious and error-prone.
+The general process is:
+
+- Begin by disassembling the original binary with a tool like
+  [doldisasm.py](https://gist.github.com/camthesaxman/a36f610dbf4cc53a874322ef146c4123). This produces one giant
+  assembly file per section.
+- Manually comb through the assembly files and fix many issues, like incorrect or missing relocations, incorrect or
+  missing symbols, and more.
+- Manually find-and-replace the auto-generated symbol names based on other sources, like other decompilation projects
+  or a map file. (If you're lucky enough to have one)
+- Manually determine data types and sizes, and convert them accordingly. (For example, `.4byte` -> `.float`, strings,
+  etc)
+- Manually split the assembly files into individual objects. This is a very tedious process, as it requires identifying
+  the boundaries of each function, determining whether adjacent functions are related, finding associated
+  data from each data section, and cut-and-pasting all of this into a new file.
+
+Other downsides of this approach:
+
+- Manually editing the assembly means that the result is not reproducible. You can't run the script again to
+  make any updates, because your changes will be overwritten. This also means that the assembly files must be
+  stored in version control, which is not ideal.
+- Incorrectly splitting objects is very easy to do, and can be difficult to detect. For example, a `.ctors` entry _must_
+  be located in the same object as the function it references, otherwise the linker will not generate the correct
+  `.ctors` entry. `extab` and `extabindex` entries _must also_ be located in the same object as the function they
+  reference, have a label and have the correct size, and have a direct relocation rather than a section-relative
+  relocation. Otherwise, the linker will crash with a cryptic error message.
+- Relying on assembly means that you need an assembler. For GameCube/Wii, this means devkitPro, which is a
+  large dependency and an obstacle for new contributors. The assembler also has some quirks that don't interact well
+  with `mwldeppc`, which means that the object files must be manually post-processed to fix these issues. (See the
+  elf fixup command)
+
+With decomp-toolkit:
+
+- Many analysis steps are automated and highly accurate. Many DOL files can be analyzed and split into re-linkable
+  objects with no configuration.
+- Signature analysis automatically labels common functions and objects, and allows for more accurate relocation
+  rebuilding.
+- Any manual adjustments are stored in configuration files, which are stored in version control.
+- Splitting is simplified by updating a configuration file. The analyzer will check for common issues, like
+  incorrectly split `.ctors`/`.dtors`/`extab`/`extabindex` entries. If the user hasn't configured a split for these,
+  the analyzer will automatically split them along with their associated functions to ensure that the linker will
+  generate everything correctly. This means that matching code can be written without worrying about splitting all
+  sections up front.
+- The splitter generates object files directly, with no assembler required. This means that we can avoid the devkitPro
+  requirement. (Although we can still generate assembly files for viewing, editing, and compatibility with other tools)
+
+### dadosod
+
+[dadosod](https://github.com/InusualZ/dadosod) is a newer replacement for `doldisasm.py`. It has more accurate function
+and relocation analysis than `doldisasm.py`, as well as support for renaming symbols based on a map file. However, since
+it operates as a one-shot assembly generator, it still suffers from many of the same issues described above.
+
+### ppcdis
+
+[ppcdis](https://github.com/SeekyCt/ppcdis) is one of the tools that inspired decomp-toolkit. It has more accurate
+analysis than doldisasm.py, and has similar goals to decomp-toolkit. It's been used successfully in several
+decompilation projects.
+
+However, decomp-toolkit has a few advantages:
+
+- Faster and more accurate analysis. (See Analyzer features)
+- Emits object files directly, with no assembler required.
+- More robust handling of features like common BSS, `.ctors`/`.dtors`/`extab`/`extabindex`, and more.
+- Requires very little configuration to start.
+- Automatically labels common functions and objects with signature analysis.
+
+### Honorable mentions
+
+[splat](https://github.com/ethteck/splat) is a binary splitting tool for N64 and PSX. Some ideas from splat inspired
+decomp-toolkit, like the symbol configuration format.
+
+# decomp-toolkit (GameCube and Wii decompilation): Terminology
+
+### DOL
+
+A [DOL file](https://wiki.tockdom.com/wiki/DOL_(File_Format)) is the executable format used by GameCube and Wii games.
+It's essentially a raw binary with a header that contains information about the code and data sections, as well as the
+entry point.
+
+### ELF
+
+An [ELF file](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format) is the executable format used by most
+Unix-like operating systems. There are two common types of ELF files: **relocatable** and **executable**.
+
+A relocatable ELF (`.o`, also called "object file") contains machine code and relocation information, and is used as
+input to the linker. Each object file is compiled from a single source file (`.c`, `.cpp`).
+
+An executable ELF (`.elf`) contains the final machine code that can be loaded and executed. It *can* include
+information about symbols, debug information (DWARF), and sometimes information about the original relocations, but it
+is often missing some or all of these (referred to as "stripped").
+
+### Symbol
+
+A symbol is a name that is assigned to a memory address. Symbols can be functions, variables, or other data.
+
+**Local** symbols are only visible within the object file they are defined in.
+These are usually defined as `static` in C/C++ or are compiler-generated.
+
+**Global** symbols are visible to all object files, and their names must be unique.
+
+**Weak** symbols are similar to global symbols, but can be replaced by a global symbol with the same name.
+For example: the SDK defines a weak `OSReport` function, which can be replaced by a game-specific implementation.
+Weak symbols are also used for functions generated by the compiler or as a result of C++ features, since they can exist
+in multiple object files. The linker will deduplicate these functions, keeping only the first copy.
+
+### Relocation
+
+A relocation is essentially a pointer to a symbol. At compile time, the final address of a symbol is
+not known yet, therefore a relocation is needed.
+At link time, each symbol is assigned a final address, and the linker will use the relocations to update the machine
+code with the final addresses of the symbol.
+
+Before:
+
+```asm
+# Unrelocated, instructions point to address 0 (unknown)
+lis r3, 0
+ori r3, r3, 0
+```
+
+After:
+
+```asm
+# Relocated, instructions point to 0x80001234
+lis r3, 0x8000
+ori r3, r3, 0x1234
+```
+
+Once the linker performs the relocation with the final address, the relocation is no longer needed. Still, sometimes the
+final ELF will still contain the relocation information, but the conversion to DOL will **always** remove it.
+
+When we analyze a file, we attempt to rebuild the relocations. This is useful for several reasons:
+
+- It allows us to split the file into relocatable objects. Each object can then be replaced with a decompiled version,
+  as matching code is written.
+- It allows us to modify or add code and data to the game and have all machine code still to point to the correct
+  symbols, which may now be in a different location.
+- It allows us to view the machine code in a disassembler and show symbol names instead of raw addresses.
+
+# splat (splitting console game binaries): splat
+
+[](https://pypi.org/project/splat64/)
+
+A binary splitting tool to assist with decompilation and modding projects
+
+Currently, only N64, PSX, PS2 and PSP binaries are supported. More platforms may come in the future.
+
+Please check out the [wiki](https://github.com/ethteck/splat/wiki) for more information including [examples](https://github.com/ethteck/splat/wiki/Examples) of projects that use splat.
+
+### Installing
+
+The recommended way to install is using from the PyPi release, via `pip`:
+
+```bash
+python3 -m pip install -U splat64[mips]
+```
+
+The brackets corresponds to the optional dependencies to install while installing splat. Refer to Optional dependencies to see the list of available groups.
+
+If you use a `requirements.txt` file in your repository, then you can add this library with the following line:
+
+```txt
+splat64[mips]>=0.50.1,<1.0.0
+```
+
+#### Optional dependencies
+
+- `mips`: Required when using the N64, PSX, PS2 or PSP platforms.
+- `dev`: Installs all the available dependencies groups and other packages for development.
+
+#### Gamecube / Wii
+
+For Gamecube / Wii projects, see [decomp-toolkit](https://github.com/encounter/decomp-toolkit)!
+
+# splat (splitting console game binaries): Declaring symbols
+
+Symbols (i.e. labelling a function or variable) are controlled by the `symbols_addrs.txt` file.
+
+The format for defining symbols is:
+
+```ini
+symbol = address; // option1:value1 option2:value2
+```
+
+e.g.
+```ini
+osInitialize = 0x801378C0; // type:func
+```
+
+:information_source: The file used can be overridden via the `symbol_addrs_path` setting in the global `options` section of the splat yaml. This option can also accept a list of paths, allowing for symbols to be organized in multiple files.
+
+> [!WARNING]
+> :warning: **NOTE:** This file is an input to splat, it should **NOT** be passed to the linker (pass `undefined_syms_*.txt` files to the linker) :warning:
+
+### symbol
+
+This is the name of the symbol and can be any valid C variable name, e.g. `myCoolFunction` or `gReticulatedSplineCounter`
+
+### address
+
+This is the VRAM address expressed in hexadecimal, e.g. `0x80001050`
+
+### options
+
+An optional `key:pair` list of settings, note that each option should be separated by whitespace, but there should be no whitespace between the key:value pairs themselves.
+
+#### type
+
+Override splat's automatic type detection, possible values are:
+
+- `func`: Functions
+- `jtbl`: Jumptables
+- `jtbl_label`: Jumptables labels (inside functions)
+- `label`: Branch labels (inside functions)
+- `alabel`: Alternative function entrypoints (inside functions).
+- `s8`, `u8`: To specify data/rodata to be disassembled as `.byte`s
+- `s16`, `u16`: To specify data/rodata to be disassembled as `.short`s
+- `s32`, `u32`: To specify data/rodata to be disassembled as `.word`s (the default)
+- `s64`, `u64`: :man_shrugging:
+- `f32`, `Vec3f`: To specify data/rodata to be disassembled as `.float`s
+- `f64`: To specify data/rodata to be disassembled as `.double`s
+- `asciz`, `char*`, `char`: C strings (disassembled as `.asciz`)
+- Any custom type starting with a capital letter (will default to `.word`s)
+
+Any other type will produce an error.
+
+**Example:**
+```ini
+minFrameSize = 0x80241D08; // type:s32
+```
+
+#### size
+
+The size of the function or the size of the data depending on the type of the symbol. It specifies a size in bytes. e.g. `size:0x10`.
+
+**Example:**
+```ini
+RawHuffmanTable = 0x8022E0E0; // type:symbol size:0x100
+```
+
+#### rom
+
+The ROM offset for the symbol.
+
+It is mandatory to either specify at least this or segment for symbols in overlays where multiple symbols could share the same VRAM address. If both are missing, the symbol is assumed to be part of any of the non-overlay segments.
+
+**Example:**
+```ini
+create_particle_effect = 0x802D5F4C; // type:func rom:0x6E75FC
+```
+
+#### segment
+
+Allows specifying to which specific segment this symbol belongs to, useful to disambiguate symbols from segments that share the same VRAM address.
+
+This name must be the same as the name of a segment listed in the yaml.
+The segment's Vram and Rom address must include the addresses of the given symbol.
+
+It is mandatory to either specify at least this or rom for symbols in overlays where multiple symbols could share the same VRAM address. If both are missing, the symbol is assumed to be part of any of the non-overlay segments.
+
+**Example:**
+```ini
+sMenuTexture = 0x06004040; // segment:menu_assets
+```
+
+#### absolute
+
+Declares this symbol as being associated to no segment.
+
+Some symbols are special in the way they exist outside the address space of the ROM. Instead they are provided by the OS, hardware, etc. `absolute` can be used to name these kind of symbols.
+
+`absolute` symbols also have the property of being prioritized over everything else when looking up for address references.
+
+**Example:**
+
+```ini
+osTvType = 0x80000300; // absolute:True
+```
+
+#### name_end
+
+Emits a symbol after the end of the data of the current symbol. Useful to reference the end of an assembly symbol, like RSP data.
+
+**Example:**
+```ini
+rspbootTextStart = 0x80084690; // name_end:rspbootTextEnd
+```
+
+#### defined
+
+Forces the symbol to be defined - i.e. prevent it from appearing in `undefined_syms_auto.txt` should splat not encounter the symbol during the symbol detection phase.
+
+**Example:**
+```ini
+__osDpDeviceBusy = 0x8014B3D0; // defined:true
+```
+
+#### extract
+
+TBD
+
+#### ignore
+
+Prevents an address from being symbolized and referenced. Useful to get a finer control over the disassembled output.
+
+**Example:**
+```ini
+D_A0000000 = 0xA0000000; // ignore:true
+```
+
+It can also be combined with the `size` attribute to avoid a range of addresses of being symbolized.
+
+**Example:**
+```ini
+D_80000000 = 0x80000000; // ignore:true size:0x10
+```
+
+#### force_migration and force_not_migration
+
+Grants a finer control over the automatic rodata migration to functions. This may be required because of the migration heuristic failing to migrate (or to not migrate) a symbol, producing a disordered rodata section. Forcing the migration of a rodata symbol to a function will only work if that function references said rodata symbol. Forcing the not-migration of a rodata symbol always works.
+
+This attribute is ignored if the `migrate_rodata_to_functions` option is disabled.
+
+**Example:**
+```ini
+jtbl_800B13D0 = 0x800B13D0; // type:jtbl force_migration:True
+STR_800B32A8 = 0x800C9520; // type:asciz force_not_migration:True
+```
+
+#### function_owner
+
+Tells the disassembler that the given rodata symbol must be moved to the given function during rodata migration.
+
+This allows to override the rodata migration heuristic, which may decide to not migrate this symbol to a function or to migrate it to a different function.
+
+Make sure that the corresponding sections for the rodata symbol and the owner function are properly paired in the yaml, otherwise this symbol will be lost to limbo.
+
+This attribute is ignored if the `migrate_rodata_to_functions` option is disabled.
+
+**Example:**
+```ini
+D_800E86B0 = 0x800E86B0; // type:jtbl function_owner:func_8009F034
+```
+
+#### allow_addend and dont_allow_addend
+
+Allows this symbol to reference (or not reference) other symbols with an addend.
+
+This attribute overrides the global `allow_data_addends` option.
+
+**Example:**
+```ini
+aspMainTextStart = 0x80084760; // dont_allow_addend:True
+```
+
+#### can_reference
+
+Allows this symbol to reference (or to not reference) other symbols.
+
+This can be desirable for textures, microcode, or any other symbol that should be treated as plain data.
+
+Defaults to `True`.
+
+**Example:**
+
+```ini
+aspMainTextStart = 0x80084760; // can_reference:False
+```
+
+#### can_be_referenced
+
+Allows this symbol to be referenced (or to not be referenced) by other symbols.
+
+This can be desirable for some niche cases like games that include certain metadata that shouldn't be referenced by anything else, like relocation information in Zelda and Rare games.
+
+Defaults to `True`.
+
+**Example:**
+
+```ini
+dummy_symbol = 0x800782B0; // can_be_referenced:True
+```
+
+#### allow_duplicated
+
+Tells splat that a symbol is allowed to have its vram/name duplicated with another symbol.
+
+This attribute has to be specified on all symbols that share the same vram or name.
+
+**Warning**: Take in mind that using this feature for assembly symbols may produce errors on the build, like duplicated symbol errors on the linker. Use with caution.
+
+**Example**
+```ini
+obj_fallCA1_tex_rgb_ia8 = 0x06013118; // allow_duplicated:True
+// ...
+obj_fallCA1_tex_rgb_ia8 = 0x060140A8; // allow_duplicated:True
+```
+
+#### use_non_matching_label
+
+Tells spimdisasm to add the non matching label to a symbol.
+
+This can be used to keep handwritten assembly extracted by splat without counting against the total matching progress.
+
+Defaults to `True`.
+
+**Example:**
+
+```ini
+dummy_func = 0x80200060; // use_non_matching_label:False
+```
+
+#### filename
+
+Allows specifying a different filename than the default (the symbol's name) when writing the symbol to its own file.
+
+Useful when the symbol name has invalid characters for a filename or it exceeds the OS filename limit.
+
+**Example**
+
+```ini
+__opPCc__Q23std34_RefCountedPtr<c,Q23std9_Array<c>>CFv = 0x00202850; // filename:func_00202850
+```
+
+Gets written to `func_00202850.s`
+
+#### align
+
+Emit an alignment directive for the given symbol during disassembly.
+
+Even though an explicit alignment directive is not necessary in most situations, it may be desirable to have one on shiftable builds of partially matched projects. This allows ensuring the symbol's required alignment even when it is still being disassembled.
+
+  Some situations that may require an explicit alignment directive include textures in N64 (0x8 alignment) or symbols sent to the IOP on PS2 (0x40 alignment).
+
+The symbol's address must already be aligned to the given custom alignment, or the value will be discarded.
+
+This value must be a power of two, otherwise it will be discarded.
+
+**Example**
+
+```ini
+rgb_texture = 0x82013118; // align:0x8
+```
+
+Produces a disassembly similar to the following:
+
+```mips
+.align 3
+dlabel rgb_texture
+# ...
+```
+
+# splat (splitting console game binaries): Advanced: Manual relocation handling
+
+Sometimes the disassembler is unable to determine the correct symbol to be referenced by a given function or data symbol. For cases like this you can manually tell the disassembler what symbol should be used on each specific instance and how it should be referenced in a `reloc_addrs.txt` file.
+
+Assembly function or data symbol references other symbol by using relocations (relocs for short). This section will explain how to override the automatic relocations generated by the disassembler.
+
+By default splat will read the `reloc_addrs.txt` file from the root of the project, if any, but it is possible to rename the file, move it to a different folder or even provide multiple files for organizational purposes. Please refer to the `reloc_addrs_path` for more information.
+
+### Syntax
+
+To override relocs you need to have at least one `reloc_addrs.txt` file. Each line of this file corresponds to a reloc override entry. Empty lines are allowed and comments are used with `//`.
+
+The format for defining an entry is:
+
+```ini
+rom:0x04B440 reloc:MIPS_HI16 symbol:BonusWait addend:-0x3
+```
+
+Each attribute is defined as follows:
+
+- `rom`: The rom address of the instruction or data reference you want to affect is located.
+- `symbol`: The symbol that you want to reference at this given place.
+- `addend`: Optional. A displacement into the symbol. It can be either positive or negative.
+- `reloc`: The relocation kind to be used. It mirrors the standard MIPS relocations. The following values are valid for this attribute:
+  - Function relocs:
+    - `MIPS_HI16`: Corresponds to the `%hi` reloc operator.
+    - `MIPS_LO16`: Corresponds to the `%lo` reloc operator.
+    - `MIPS_GPREL16`: Corresponds to the `%gp_rel` reloc operator.
+    - `MIPS_GOT16`: Corresponds to the `%got` reloc operator.
+    - `MIPS_CALL16`: Corresponds to the `%call16` reloc operator.
+    - `MIPS_GOT_HI16`: Corresponds to the `%got_hi` reloc operator.
+    - `MIPS_GOT_LO16`: Corresponds to the `%got_lo` reloc operator.
+    - `MIPS_CALL_HI16`: Corresponds to the `%call_hi` reloc operator.
+    - `MIPS_CALL_LO16`: Corresponds to the `%call_lo` reloc operator.
+    - `MIPS_26`: No direct operator. Used in `jal` (jump and link) and `j` (jump) instructions.
+    - `MIPS_PC16`: No direct operator. Used in branch instructions.
+  - Data relocs:
+    - `MIPS_32`: Corresponds to `.word`.
+    - `MIPS_GPREL32`: Corresponds to `.gpword`.
+  - No reloc:
+    - `MIPS_NONE`: Makes no reloc to be used at all, making the disassembler to use the raw value instead. Useful for fake positives on the symbol detector.
+
+### Examples
+
+Next are a common patterns where providing manual relocs is useful.
+
+#### Negative offsets
+
+A common that can be seen on many C functions is to access a global array with an index substraction, making the compiler to emit an assembly access that ends up pointing to a different index than the one would expect.
+
+Take for example the following C code.
+
+```c
+int some_sym = 0;
+int some_array[3] = {0};
+
+int get_value(int index) {
+    return some_array[index - 1];
+}
+```
+
+Some compilers with some optimization flags enabled may optimize the generated assembly into something that doesn't need to actually perform the `- 1` subtraction, as seen in the following example assembly:
+
+```mips
+sll     $t6, $a0, 0x2
+lui     $v0, %hi(some_array - 0x4)
+addu    $v0, $v0, $t6
+jr      $ra
+ lw      $v0, %lo(some_array - 0x4)($v0)
+```
+
+This then gets build and linked into a final binary. That binary won't have those explicit relocations, it will just have raw addresses, meaning that code will techincally reference the symbol "behind" the array we want to actually use, in this case we end up refering to `some_sym` instead.
+
+A direct disassembly of this assembly would look like similar to the following assembly. Note there's no mention of `some_array` anywhere.
+
+```mips
+/* 0000 80000000 00047080 */ sll     $t6, $a0, 0x2
+/* 0004 80000004 3C028000 */ lui     $v0, %hi(some_sym)
+/* 0008 80000008 004E1021 */ addu    $v0, $v0, $t6
+/* 000C 8000000C 03E00008 */ jr      $ra
+/* 0010 80000010 8C420020 */  lw      $v0, %lo(some_sym)($v0)
+```
+
+While this assembly is very likely to build to a matching binary again, it may cause some issues under a few circunstances, like when a poject aims to achieve proper shiftability while it haven't been completely matched.
+
+To fix this disassembly it is needed to provide reloc entries in a `reloc_addrs.txt` file like the following:
+
+```ini
+rom:0x0004 reloc:MIPS_HI16 symbol:some_array addend:-0x4
+rom:0x0010 reloc:MIPS_LO16 symbol:some_array addend:-0x4
+```
+
+This tells the disassembler to reference `some_array - 0x4` at the instruction at rom address `0x0004` (the `lui` instruction), and that it should use the `%hi` reloc operator to do so. A similar logic is used for the instruction at rom address `0x0010` (the `lw`), but instead we told it to use the `%lw` reloc operator instead. This generates an assembly like the following:
+
+```mips
+/* 0000 80000000 00047080 */ sll     $t6, $a0, 0x2
+/* 0004 80000004 3C028000 */ lui     $v0, %hi(some_array - 0x4)
+/* 0008 80000008 004E1021 */ addu    $v0, $v0, $t6
+/* 000C 8000000C 03E00008 */ jr      $ra
+/* 0010 80000010 8C420020 */  lw      $v0, %lo(some_array - 0x4)($v0)
+```
+
+#### Segment symbols in code
+
+A common pattern seen on N64 projects is when the code references special symbols known as "segment symbols" to load some fragments or segments of the ROM into VRAM. N64 games do this because it isn't possible to load the whole ROM into VRAM, and also the N64 games lack a proper filesystem.
+
+Segment symbols exist to describe addresses or sizes of specific regions of the ROM, like the start and end of the ROM addresses of a given segment, the expected start and end of the VRAM addresses of that segment, the size of the segment, etc.
+
+Sadly the disassembler is unable to properly disambiguate these segment addresses from other symbols or even plain numbers, so disassembly of code referencing segment symbols tend to be far from optimal.
+
+Take for example the following C code:
+
+```c
+/* segment symbols */
+u32 segment_menu_ROM_START[];
+u32 segment_menu_ROM_END[];
+
+void load_menu_segment(void *dst) {
+    load_segment(segment_menu_ROM_START, (u32)segment_menu_ROM_END - (u32)segment_menu_ROM_START, dst);
+}
+```
+
+After compiling this code, the generated assembly would look like the following:
+
+```mips
+addiu    $sp, $sp, -0x18
+sw       $ra, 0x10($sp)
+addu     $a2, $a0, $zero
+lui      $a0, %hi(segment_menu_ROM_START)
+addiu    $a0, $a0, %lo(segment_menu_ROM_START)
+lui      $a1, %hi(segment_menu_ROM_END)
+addiu    $a1, $a1, %lo(segment_menu_ROM_END)
+jal      load_segment
+ subu    $a1, $a1, $a0
+lw       $ra, 0x10($sp)
+addiu    $sp, $sp, 0x18
+jr       $ra
+ nop
+```
+
+But when this gets linked into a ROM those symbols get replaced with their raw numeric values, and since they point to rom addresses or vram addresses that are at the boundaries of each segment, the disassembler strugles symbolizing them, so it ends up symbolizing them into generic symbols, like the following:
+
+```mips
+/* 0000 80000000 27BDFFE8 */ addiu    $sp, $sp, -0x18
+/* 0004 80000004 AFBF0010 */ sw       $ra, 0x10($sp)
+/* 0008 80000008 00803021 */ addu     $a2, $a0, $zero
+/* 000C 8000000C 3C040000 */ lui      $a0, %hi(D_000FB480)
+/* 0010 80000010 24840000 */ addiu    $a0, $a0, %lo(D_000FB480)
+/* 0014 80000014 3C050000 */ lui      $a1, %hi(D_00101A80)
+/* 0018 80000018 24A50000 */ addiu    $a1, $a1, %lo(D_00101A80)
+/* 001C 8000001C 0C000000 */ jal      load_segment
+/* 0020 80000020 00A42823 */  subu    $a1, $a1, $a0
+/* 0024 80000024 8FBF0010 */ lw       $ra, 0x10($sp)
+/* 0028 80000028 27BD0018 */ addiu    $sp, $sp, 0x18
+/* 002C 8000002C 03E00008 */ jr       $ra
+/* 0030 80000030 00000000 */  nop
+```
+
+To fix the disassembly and make it use the proper segment symbols, we add more entries to the reloc_addrs.txt file. Note here we don't need to specify an `addend`, since we just want to refer to the symbol without any other calculation.
+
+```ini
+rom:0x000C reloc:MIPS_HI16 symbol:segment_menu_ROM_START
+rom:0x0010 reloc:MIPS_LO16 symbol:segment_menu_ROM_START
+rom:0x0014 reloc:MIPS_HI16 symbol:segment_menu_ROM_END
+rom:0x0018 reloc:MIPS_LO16 symbol:segment_menu_ROM_END
+```
+
+#### Segment symbols in data
+
+On the other side, segment symbols may be referenced in data structures like arrays or structs. Here you can read a bit more about what segment symbols are.
+
+Take for example the following C code and its corresponding compiled assembly:
+
+```c
+u32 segment_menu_ROM_START[];
+u32 segment_menu_ROM_END[];
+
+u32 *menu_addresses[] = {
+    segment_menu_ROM_START, segment_menu_ROM_END,
+}
+```
+
+```mips
+.word segment_menu_ROM_START
+.word segment_menu_ROM_END
+```
+
+But when we try disassembling a rom with this data, the disassembler won't be able to recognize these as segment symbols:
+
+```mips
+/* 0100 80000100 000FB480 */ .word D_000FB480 # It may use a D_ symbol
+/* 0104 80000104 000FB480 */ .word 0x000FB480 # Or it may even fail completely to symbolize it
+```
+
+In this case we can use the `MIPS_32` reloc in our `reloc_addrs` file to fix this kind of issue.
+
+```ini
+rom:0x0100 reloc:MIPS_32 symbol:segment_menu_ROM_START
+rom:0x0104 reloc:MIPS_32 symbol:segment_menu_ROM_END
+```
+
+# splat (splitting console game binaries): Writing custom segment handler
+
+The following list contains examples of custom segments:
+
+- [RNC](https://github.com/mkst/sssv/blob/master/tools/splat_ext/rnc.py)
+- [Vtx](https://github.com/mkst/sssv/blob/master/tools/splat_ext/sssv_vtx.py)
+- [Multiple](https://github.com/pmret/papermario/tree/main/tools/splat_ext)
+
+### Visualizing the relationships between symbols
+
+This section describes how to graph relationships between symbols inside a splat segment, which can help to split sections and also pair them together (in particular, splitting and pairing asm and rodata sections).
+
+Prerequisite: enable the `dump_symbols` and `dump_symbols_references` options, and run `splat split`.
+
+You can then parse `.splat/splat_symbols.csv` and use it to gain insights on how the sections are laid out.
+
+For example, take the following script:
+
+<details>
+
+```py
+#!/usr/bin/env python3
+# SPDX-License-Identifier: CC0-1.0
+# graph_cross_sections_refs.py
+
+import argparse
+import csv
+import dataclasses
+
+@dataclasses.dataclass(frozen=True)
+class Sym:
+    vram_start: int
+    name: str
+    type: str
+    segment: str
+    subsegment: str
+    subsegment_type: str
+    referenced_by: tuple[str, ...]
+
+syms = listSym
+
+with open(".splat/splat_symbols.csv") as f:
+    for row in csv.DictReader(f):
+        if row["referenced_by"] == "":
+            referenced_by = []
+        else:
+            referenced_by = row["referenced_by"].split("|")
+        syms.append(
+            Sym(
+                int(row["vram_start"], 16),
+                row["name"],
+                row["type"],
+                row["segment"],
+                row["subsegment"],
+                row["subsegment_type"],
+                tuple(referenced_by),
+            )
+        )
+
+sym_by_name = {_sym.name: _sym for _sym in syms}
+
+parser = argparse.ArgumentParser()
+parser.add_argument("segment")
+parser.add_argument(
+    "--section",
+    nargs="+",
+    help=(
+        "only show this section besides text,"
+        " eg --section rodata will only show text and rodata"
+    ),
+)
+args = parser.parse_args()
+
+section_by_subsegment_type = {
+    "asm": "text",
+    "c": "text",
+    "textbin": "text",
+    "hasm": "text",
+    "data": "data",
+    "rodata": "rodata",
+    ".rodata": "rodata",
+    "bss": "bss",
+}
+
+syms_by_section: dict[str, list[Sym]] = {}
+for sym in syms:
+    if sym.segment != args.segment:
+        continue
+    section = section_by_subsegment_type.get(sym.subsegment_type)
+    assert section is not None, sym
+    syms_by_section.setdefault(section, []).append(sym)
+
+text_subsegments = sorted({_sym.subsegment for _sym in syms_by_section["text"]})
+color_by_subsegment: dict[str, str] = {}
+for subsegment in text_subsegments:
+    h = (len(color_by_subsegment) * 0.7) % 1
+    color_by_subsegment[subsegment] = f"{h} 1 1"
+
+if args.section:
+    for section in list(syms_by_section.keys()):
+        if section != "text" and section not in args.section:
+            del syms_by_section[section]
+
+section_by_sym_name = {
+    _sym.name: _section for _section, _syms in syms_by_section.items() for _sym in _syms
+}
+
+vram_start_by_section: dict[str, int] = {}
+for section, section_syms in syms_by_section.items():
+    vram_start_by_section[section] = min(_s.vram_start for _s in section_syms)
+
+colw = 10
+x_by_section = {
+    "text": 0 * colw,
+    "data": 1 * colw,
+    "rodata": 2 * colw,
+    "bss": 3 * colw,
+}
+
+def gprint(l: str):
+    print(l)
+
+gprint("digraph {")
+
+for section, section_syms in syms_by_section.items():
+    section_vram_start = vram_start_by_section[section]
+    x = x_by_section[section]
+    filtered_syms: list[Sym] = []
+    for sym in sorted(section_syms, key=lambda sym: sym.vram_start):
+        if sym.type in {"label", "jtbl_label"}:
+            continue
+        filtered_syms.append(sym)
+    cur_subsegment = None
+    i = 0
+    dy = 0
+    for sym in filtered_syms:
+        if cur_subsegment != sym.subsegment:
+            if cur_subsegment is not None:
+                gprint("}")
+            cur_subsegment = sym.subsegment
+            gprint(f"subgraph cluster_{cur_subsegment}_{section} {{")
+            y = -i / len(filtered_syms) * 100 + dy - 0.2
+            gprint(f'"{cur_subsegment} {section}" [ pos = "{x},{y}!" color="none" ]')
+            dy -= 0.8
+        assert cur_subsegment is not None
+        if 0:
+            # y = vram position
+            y = -(sym.vram_start - section_vram_start) / 500
+        y = -i / len(filtered_syms) * 100 + dy
+        i += 1
+        color = None
+        if section == "text":
+            color = color_by_subsegment[cur_subsegment]
+        elif section == "rodata":
+            if sym.type == "jtbl":
+                color = "magenta"
+        gprint(
+            f'"{sym.name}"'
+            " ["
+            f' pos = "{x},{y}!"'
+            + (f' color="{color}"' if color is not None else "")
+            + " ]"
+        )
+    if cur_subsegment is not None:
+        gprint("}")
+
+for section, section_syms in syms_by_section.items():
+    for sym in section_syms:
+        for sym_ref_by in sym.referenced_by:
+            if (
+                # ignore references from outside the segment
+                sym_ref_by in section_by_sym_name
+                # ignore same-section references
+                and section_by_sym_name[sym_ref_by] != section
+                # only show
+                and (
+                    # references from text
+                    section_by_sym_name[sym_ref_by] == "text"
+                    # or references from data to rodata
+                    or (
+                        section_by_sym_name[sym_ref_by] == "data"
+                        and section_by_subsegment_type[sym.subsegment_type] == "rodata"
+                    )
+                )
+            ):
+                try:
+                    color = color_by_subsegment[sym_by_name[sym_ref_by].subsegment]
+                except KeyError:
+                    color = "black"
+                gprint(f'"{sym_ref_by}" -> "{sym.name}" [ color = "{color}" ]')
+
+gprint("}")
+```
+
+</details>
+
+This script takes as input the name of a splat segment, and produces a graph in dot language.
+Optionally, it can also be passed for example `--section rodata` to restrict the visualization to text and rodata sections.
+
+To render the script output, first save its output to a file, for example:
+
+```sh
+./graph_cross_sections_refs.py my_segment --section rodata > my_segment.dot
+```
+
+Then use graphviz to render it to svg (for example):
+
+```sh
+neato -Tsvg -O my_segment.dot
+```
+
+(on Ubuntu you can install graphviz with `apt install graphviz`)
+
+You can then open the `my_segment.dot.svg` file for viewing.
+
+The produced graph is laid out in columns: from left to right, the columns correspond to the text, data, rodata and bss sections. (note: if you passed e.g. `--section rodata` to the script, only text and rodata will be present)
+
+Symbols are further clustered by subsegments, indicated by black rectangles, and the name of the subsegment is indicated at the top of each cluster.
+Each text subsegment is colored differently.
+
+A suggested workflow based on this visualization is then to
+
+0. Pick a segment of interest
+1. Run `splat split`
+2. Generate and render a graph
+3. Refine the segment's subsegments splits and pairing
+4. Iterate from step 1 again until satisfied
+
+# splat (splitting console game binaries): Debug / logging
+
+Splat has various options for configuration, all of which are listed under the `options` section of the yaml file.
+
+#### dump_symbols
+
+Whether to write a symbols dump after splitting.
+
+The output is composed of csv files in a `.splat` folder relative to the `base_path`.
+
+The columns of the csv files may change at any point. If you write a tool depending on this output, it is in particular recommended to not make assumptions about the ordering or amount of columns (typically, new columns may be added). For example with Python, using `csv.DictReader` is recommended.
+
+##### Usage
+
+```yaml
+dump_symbols: true
+```
+
+##### Default
+
+`false`
+
+#### dump_symbols_references
+
+Whether to also include symbol references (which symbols reference which symbols) in the symbols dump.
+
+This option adds a `referenced_by` column to `.splat/splat_symbols.csv`. The value for the column is a `|`-separated list of symbol names that reference the symbol of the current csv line. An empty value indicates no reference to that symbol was found.
+
+This option is only useful in conjunction with `dump_symbols` being `true` and does nothing otherwise.
+
+##### Usage
+
+```yaml
+dump_symbols_references: true
+```
+
+##### Default
+
+`false`
+
+### Project configuration
+
+#### base_path
+
+Path that all other configured paths are relative to.
+
+##### Usage
+
+```yaml
+base_path: path/to/base/folder
+```
+
+##### Default
+
+`.` *(Current directory)*
+
+#### target_path
+
+Path to target binary.
+
+##### Usage
+
+```yaml
+target_path: path/to/target/binary
+```
+
+#### elf_path
+
+Path to the final elf target
+
+##### Default
+Path to the binary that was used as the input to `python3 -m splat create_config`
+
+#### platform
+
+The target platform for the binary. Options are:
+
+- `n64` (Nintendo 64)
+- `psx` (PlayStation 1)
+- `ps2` (PlayStation 2)
+- `psp` (PlayStation Portable)
+
+##### Usage
+```yaml
+platform: psx
+```
+
+#### compiler
+
+Compiler used to build the binary.
+
+splat recognizes the following compilers, and it will adapt it behavior accordingly for them:
+
+- GCC
+- SN64
+- IDO
+- KMC
+- EGCS
+- PSYQ
+- MWCCPS2
+- EEGCC
+
+In general it is better to use a specific disassembler instead of the general `GCC` option, since splat will be able to better adapt to the specific compiler's codegen.
+For example, most N64 games that do not use `IDO` will want to select `KMC` instead of `GCC`, even if `KMC` is just an specific gcc build.
+
+An unknown compiler may be passed as well, but the internal disassembler may complain about it.
+
+##### Usage
+
+```yaml
+compiler: IDO
+```
+
+##### Default
+
+`IDO`
+
+#### endianness
+
+Determines the endianness of the target binary. If not set, the endiannesss will be guessed from the selected platform.
+
+Valid values:
+- big
+- little
+
+#### section_order
+
+Determines the default section order of the target binary. This can be overridden per-segment.
+
+Expects a list of strings.
+
+#### generated_c_preamble
+
+String that is placed before the contents of newly-generated `.c` files.
+
+##### Usage
+
+```yaml
+generated_c_preamble: #include "header.h"
+```
+
+##### Default
+
+`#include "common.h"`
+
+#### generated_s_preamble
+
+String that is placed before the contents of newly-generated assembly (`.s`) files.
+
+##### Usage
+
+```yaml
+generated_s_preamble: .set fp=64
+```
+
+#### generated_macro_inc_content
+
+String that is placed after the contents of the splat-generated `macro.inc` file.
+
+#### generate_asm_macros_files
+
+Tells splat to regenerate files containing assembly macros and C macros each time splat is run.
+
+Specifically splat generates `include/include_asm.h`, `include/macro.inc`, `include/labels.inc` and `include/gte_macros.inc`, which contain the proper C and assembly macro definitions expected for building the generated assembly correctly. This allows splat to update the macro definitions with minimal user intervention and headaches.
+
+Turning this off can be useful in case the user wants to control exactly the contents of those files, but it is not recommended, since the user definitions may get outdated. Before turning this option off consider using the `generated_macro_inc_content` option to customize the contents of the generated `macro.inc` file.
+
+Some files may not be generated depending on the selected platform and compiler, because those setups don't require them. For example `include_asm.h` won't be generated if the compiler is set to `IDO` or `MWCCPS2`. `include/gte_macros.inc` is only generated on psx projects.
+
+Defaults to `True`.
+
+#### include_asm_macro_style
+
+Allows configuring the style used by the generated `INCLUDE_ASM` macro. It currently allows two possible values:
+
+- `default`: Uses the default definition for the macro. This is the default.
+- `maspsx_hack`: Changes the definition of the generated `INCLUDE_ASM` to be compatible with the one expected by `maspsx` when using the [reordering workaround hack](https://github.com/mkst/maspsx?tab=readme-ov-file#include_asm-reordering-workaround-hack).
+
+Defaults to `default`.
+
+#### generated_asm_macros_directory
+
+Change the directory where the assembly macros files are written to.
+
+Defaults to `include`.
+
+#### o_as_suffix
+
+Used to determine the file extension of the built files that will be listed on the linker script.
+
+Setting it to `True` tells splat to use `.o` as the file extension of the built file, replacing the existing one.
+For example `some_file.o`.
+
+Setting this to `False` appends `.o` to the extension of the file.
+For example `some_file.c.o`.
+
+Defaults to `False`.
+
+#### gp_value
+
+The value of the `$gp` register to correctly calculate offset to `%gp_rel` relocs.
+
+It is strongly encouraged to provide a `ld_gp_expression` once the sections of the binary are properly understood.
+Not setting this expression makes splat always emit a hardcoded value for `_gp` in the linker script, preventing proper shiftability.
+
+#### check_consecutive_segment_types
+
+By default splat will check and error if there are any non consecutive segment types.
+This option disables said feature.
+
+##### Usage
+
+```yaml
+# Disable checking for non-consecutive segments
+check_consecutive_segment_types: False
+```
+
+#### is_unsupported_platform
+
+Disable checks on `platform` option.
+
+Defaults to `False`.
+
+#### allow_segment_overrides
+
+Allows to take precedence over the splat builtin platform segments via splat extension.
+
+Setting it to `True` tells splat to look for platorm segments in `extensions_path`.
+
+Defaults to `False`.
+
+### Paths
+
+#### asset_path
+
+Path to output split asset files.
+
+##### Usage
+
+```yaml
+asset_path: path/to/assets/folder
+```
+
+##### Default
+
+`assets`
+
+#### symbol_addrs_path
+
+Determines the path to the symbol addresses file(s). A `symbol_addrs` file is to be updated/curated manually and contains addresses of symbols as well as optional metadata such as rom address, type, and more
+
+It's possible to use more than one file by supplying a list instead of a string
+
+##### Usage
+```yaml
+symbol_addrs_path: path/to/symbol_addrs
+```
+
+##### Default
+`symbol_addrs.txt`
+
+#### reloc_addrs_path
+
+Determines the path to the reloc addresses file(s). A `reloc_addrs` file contains metadata to override relocations within the generated assembly. For more information about the syntax and how to use it refer to the corresponding reloc_addrs chapter.
+
+It's possible to use more than one file by supplying a list instead of a string.
+
+##### Default
+
+`reloc_addrs.txt`
+
+#### build_path
+Path that built files will be found. Used for generation of the linker script.
+
+##### Usage
+```yaml
+build_path: path/to/build/folder
+```
+
+##### Default
+`build`
+
+#### src_path
+Path to split `.c` files.
+
+##### Usage
+```yaml
+src_path: path/to/src/folder
+```
+
+##### Default
+`src`
+
+#### asm_path
+Path to output split assembly files.
+
+##### Usage
+```yaml
+asm_path: path/to/asm/folder
+```
+
+##### Default
+`asm`
+
+#### data_path
+
+Determines the path to the asm data directory
+
+#### nonmatchings_path
+
+Determines the path to the asm nonmatchings directory
+
+#### matchings_path
+
+Determines the path to the asm matchings directory (used alongside `disassemble_all` to organize matching functions from nonmatching functions)
+
+#### cache_path
+Path to splat cache
+
+##### Usage
+```yaml
+cache_path: path/to/splat/cache
+```
+
+##### Default
+`.splat_cache`
+
+#### hasm_in_src_path
+
+Tells splat to consider `hasm` files to be relative to `src_path` instead of `asm_path`.
+
+##### Usage
+
+```yaml
+hasm_in_src_path: True
+```
+
+##### Default
+
+`False`
+
+#### create_undefined_funcs_auto
+If `True`, splat will generate an `undefined_funcs_auto.txt` file.
+
+##### Usage
+```yaml
+create_undefined_funcs_auto: False
+```
+
+##### Default
+`True`
+
+#### undefined_funcs_auto_path
+Path to file containing automatically defined functions.
+
+##### Usage
+```yaml
+undefined_funcs_auto_path: path/to/undefined_funcs_auto.txt
+```
+
+##### Default
+`undefined_funcs_auto.txt`
+
+#### create_undefined_syms_auto
+If `True`, splat will generate an `undefined_syms_auto.txt` file.
+
+##### Usage
+```yaml
+create_undefined_syms_auto: False
+```
+
+##### Default
+`True`
+
+#### undefined_syms_auto_path
+Path to file containing automatically defined symbols.
+
+##### Usage
+```yaml
+undefined_syms_auto_path: path/to/undefined_syms_auto.txt
+```
+
+##### Default
+`undefined_syms_auto.txt`
+
+#### extensions_path
+If you are using splat extension(s), this is the path they will be loaded from.
+
+##### Usage
+```yaml
+extensions_path: path/to/extensions/folder
+```
+
+##### Default
+`tools/splat_ext`
+
+#### lib_path
+
+Determines the path to library files that are to be linked into the target binary when the [`lib`](https://github.com/ethteck/splat/wiki/Segments#lib) segment type is used.
+
+##### Default
+`lib`
+
+#### o_path
+
+Determines the path to object files that are to be linked into the target binary when the [`o`](https://github.com/ethteck/splat/wiki/Segments#o) segment type is used.
+
+##### Default
+`build`
+
+#### elf_section_list_path
+Path to file containing elf section list.
+
+##### Usage
+```yaml
+elf_section_list_path: path/to/elf_sections
+```
+
+##### Default
+`elf_sections.txt`
+
+### Linker script
+
+#### subalign
+
+Sub-alignment (in bytes) of sections.
+
+`subalign` can be `null` to not force any specific alignment and use the built section's declared alignment instead.
+
+##### Usage
+```yaml
+subalign: 4
+```
+
+##### Default
+`16`
+
+#### emit_subalign
+
+Controls whether the `SUBALIGN` directive can be emitted in generated linker scripts. Enabled by default.
+
+This parameter was added as a way to override standard behavior with multiple yamls.
+The base project yaml may need to use subalign for matching purposes, but shiftable builds might not want such a linker script.
+
+#### auto_link_sections
+
+A list of linker sections for which entries will be automatically added to the linker script. If a segment contains 10 "c" subsegments, one can rely on this feature to automatically create linker entries for these files in the specified sections. This feature reduces the need to manually add lines to your yaml which only would serve to add linker entries for common sections, such as .data, .rodata, and .bss.
+
+##### Default
+`[".data", ".rodata", ".bss"]`
+
+#### ld_script_path
+
+Path to output ld script.
+
+##### Usage
+
+```yaml
+ld_script_path: path/to/ld/script.ld
+```
+
+##### Default
+
+`{basename}.ld`
+
+#### ld_symbol_header_path
+
+Path to output a header containing linker symbols.
+
+##### Usage
+```yaml
+ld_symbol_header_path: path/to/linker_symbol_header
+```
+
+#### ld_discard_section
+
+Determines whether to add a wildcard discard section to the linker script.
+
+This tells the linker that every section not explicitly listed on the linker script will be discarded.
+
+#### ld_sections_allowlist
+
+A list of sections to preserve during link time. It can be useful to preserve debugging sections.
+
+##### Usage
+
+```yaml
+  ld_sections_allowlist:
+    - .shstrtab
+    - .mdebug
+    - .mdebug.abi32
+```
+
+Generates entries at the bottom of the linker script like:
+
+```text
+    .shstrtab 0 :
+    {
+        *(.shstrtab);
+    }
+    .mdebug 0 :
+    {
+        *(.mdebug);
+    }
+    .mdebug.abi32 0 :
+    {
+        *(.mdebug.abi32);
+    }
+```
+
+#### ld_sections_denylist
+
+A list of sections to discard during link time. It can be useful to avoid using the wildcard discard.
+
+Note this option does not turn off `ld_discard_section`, neither checks if the listed sections overlap with it.
+
+##### Usage
+
+```yaml
+  ld_sections_denylist:
+    - .reginfo
+    - .MIPS.abiflags
+    - .MIPS.options
+    - .note.gnu.build-id
+    - .interp
+    - .eh_frame
+```
+
+Generates a discard section like this:
+
+```text
+    /DISCARD/ :
+    {
+        *(.reginfo);
+        *(.MIPS.abiflags);
+        *(.MIPS.options);
+        *(.note.gnu.build-id);
+        *(.interp);
+        *(.eh_frame);
+    }
+```
+
+#### ld_wildcard_sections
+
+Determines whether to add wildcards for section linking in the linker script (.rodata* for example)
+
+#### ld_sort_segments_by_vram_class_dependency
+
+Ensures segments of vram classes with dependencies (`vram_symbol` / `follows_classes`) are written to the linker script AFTER the segments they depend on. This is intended to preserve vram class ordering for shifted builds (e.g., mods) and is not expected to produce a matching build. Disable this when a matching build is desired.
+
+#### ld_use_symbolic_vram_addresses
+
+Determines whether to use `follows_vram` (segment option) and `vram_symbol` / `follows_classes` (vram_class options) to calculate vram addresses in the linker script.
+Enabled by default. If disabled, this uses the plain integer values for vram addresses defined in the yaml.
+
+#### ld_partial_linking
+
+Change linker script generation to allow partially linking segments. Requires both `ld_partial_scripts_path` and `ld_partial_build_segments_path` to be set.
+
+#### ld_partial_scripts_path
+
+Folder were each intermediary linker script will be written to.
+
+#### ld_partial_build_segments_path
+
+Folder where the built partially linked segments will be placed by the build system.
+
+#### ld_dependencies
+
+Generate a dependency file for every linker script generated. Dependency files will have the same path and name as the corresponding linker script, but changing the extension to `.d`. Requires `elf_path` to be set.
+
+#### ld_dependencies_include
+
+Emit an `-include` directive in the generated linker dependency file that includes `.o` file dependencies, if they exist.
+
+An `-include` directive is appended to the generated dependency file (see `ld_dependencies`), listing each `.o` dependency of the `.elf` target as its corresponding `.d` file (e.g. `bar.o` → `bar.d`).
+
+These dependency files need to be generated by your build system; refer to GCC's `-M` family of flags for details.
+
+This option defaults to `True`.
+
+#### ld_legacy_generation
+
+Currently splat imposes the given `section_order` when generating the linker script. But in some cases it may not be desirable to impose the section ordering because the ROM itself may not follow a logical section ordering.
+
+To disable this behavior then turn on the `ld_legacy_generation` option. This way splat will blindly follow the yaml order, allowing to interleave unrelated sections. This setting must be treated as a last resort, since most ROMs do follow a logical ordering. If some specific files have weird ordering on one of their sections then it is recommended to use the `linker_section_order` attribute of a given file entry instead.
+
+This option defaults to `False`.
+
+#### segment_end_before_align
+
+If enabled, the end symbol for each segment will be placed before the alignment directive for the segment
+
+#### segment_symbols_style
+
+Controls the style of the auto-generated segment symbols in the linker script.
+
+Possible values:
+- splat
+- makerom
+
+#### ld_rom_start
+
+Specifies the starting offset for rom address symbols in the linker script.
+
+#### ld_fill_value
+
+Allows to specify the value of the `FILL` statement generated on every segment of the linker script.
+
+It must be either an integer, which will be used as the parameter for the `FILL` statement, or `null`, which tells splat to not emit `FILL` statements.
+
+This behavior can be customized per segment too. See ld_fill_value on the Segments section.
+
+Defaults to 0.
+
+#### ld_bss_is_noload
+
+Allows to control if `bss` sections (and derivatived sections) will be put on a `NOLOAD` segment on the generated linker script or not.
+
+Applies to all `bss` (`sbss`, `common`, `scommon`, etc) sections.
+
+Defaults to `True`, meaning `bss` sections will be put on `NOLOAD` segments.
+
+#### ld_align_segment_start
+
+Specify that segments should be aligned before starting them.
+
+This option specifies the desired alignment value, or `null` if no alignment should be imposed on the segment start.
+
+This behavior can be customized per segment too. See ld_align_segment_start on the Segments section.
+
+Defaults to `null`.
+
+#### ld_align_segment_vram_end
+
+Allows to toggle aligning the `*_VRAM_END` linker symbol of each segment.
+
+Setting this to `True` will make the `*_VRAM_END` to be aligned to the configured alignment of the segment.
+
+Defaults to `True`.
+
+#### ld_align_section_vram_end
+
+Allows to toggle aligning the `*_VRAM_END` linker symbol of each section for every segment.
+
+Setting this to `True` will make the `*_END` linker symbol of every section to be aligned to the configured alignment of the segment.
+
+Defaults to `True`.
+
+#### ld_generate_symbol_per_data_segment
+
+If enabled, the generated linker script will have a linker symbol for each data file.
+
+Defaults to `False`.
+
+#### ld_bss_contains_common
+
+Sets the default option for the `bss_contains_common` attribute of all segments.
+
+Defaults to `False`.
+
+#### ld_gp_expression
+
+Provides an expression for the `_gp` symbol to be emitted in the generated linker script.
+
+Most projects start by only setting a `gp_value` on their yamls. This is fine while matching the project, but it is bad for shiftable builds, becuase it prevents the `_gp` symbol to shift around as needed.
+
+This expression is used as-is in the generated linker script, so care must be taken to provide an expression that makes sense for shiftable builds and also matches the original gp value on matching builds.
+
+Usually this expression is relative to the start of an "small section" (`.sdata`, `.srodata`, `.sbss`, etc.) plus an optional offset (usually `0x7FF0` or `0x8000`).
+
+The recommended approach to know what to set here is to try to understand where the first small section is, take the difference between the `gp_value` and the address of the small section to know what the offset is and then use the linker symbol for the start of that small section.
+
+For example, say your gp value is `0x00397FF0` and you found the first small section on the rom is a `.sdata` section at vram address `0x00390000` (note *vram* address, not rom address) which is part of the top-level segment `main`. The difference between those two addresses is `0x7FF0`, so that's your offset. Given this information the expression you want for gp is `main_SDATA_START + 0x7FF0`; where `main` is the top-level segment, `SDATA` comes from the `.sdata` section and the `+ 0x7FF0` is your calculated offset. If you did this process right, then the matching build should still match after setting the gp expression.
+
+Note you should **not** remove the `gp_value` from your yaml when you set `ld_gp_expression`. `gp_value` is still used for the disassembly; without it you wouldn't get symbolized gp-accesses.
+
+##### Usage
+
+Not using `ld_gp_expression` makes splat hardcode the value:
+
+```yaml
+  gp_value: 0x0039DD70
+```
+
+```txt
+    _gp = 0x0039DD70;
+```
+
+When a `ld_gp_expression` is given then splat is able to emit a non-hardcoded expression for `_gp` without interfering with the disassembly process:
+
+```yaml
+  gp_value: 0x0039DD70
+  ld_gp_expression: main_SDATA_START + 0x7FF0
+```
+
+```txt
+    _gp = main_SDATA_START + 0x7FF0;
+```
+
+### C file options
+
+#### create_c_files
+
+Determines whether to create new c files if they don't exist
+
+#### auto_decompile_empty_functions
+
+Determines whether to "auto-decompile" empty functions
+
+#### do_c_func_detection
+
+Determines whether to detect matched/unmatched functions in existing c files so we can avoid creating `.s` files for already-decompiled functions.
+
+#### c_newline
+
+Determines the newline char(s) to be used in c files
+
+### (Dis)assembly-related options
+
+#### symbol_name_format
+
+Determine the format that symbols should be named by default
+
+#### symbol_name_format_no_rom
+
+Same as `symbol_name_format` but for symbols with no rom address
+
+#### find_file_boundaries
+
+Determines whether to detect and hint to the user about likely file splits when disassembling.
+
+This setting can also be set on a per segment basis, if you'd like to enable or disable detection for specific segments. This could be useful when you are confident you identified all subsegments in a segment, yet `splat` still hints that subsegments could be split.
+
+#### pair_rodata_to_text
+
+Determines whether to detect and hint to the user about possible rodata sections corresponding to a text section
+
+#### migrate_rodata_to_functions
+
+Determines whether to attempt to automatically migrate rodata into functions
+
+#### asm_inc_header
+
+Determines the header to be used in every asm file that's included from c files
+
+#### asm_function_macro
+
+Determines the macro used to declare functions in asm files
+
+#### asm_function_alt_macro
+
+Determines the macro used to declare symbols in the middle of functions in asm files (which may be alternative entries).
+
+Defaults to `alabel`.
+
+#### asm_jtbl_label_macro
+
+Determines the macro used to declare jumptable labels in asm files.
+
+Defaults to `jlabel`.
+
+#### asm_data_macro
+
+Determines the macro used to declare data symbols in asm files.
+
+Defaults to `dlabel`.
+
+#### asm_end_label
+
+Determines the macro used at the end of a function, such as `endlabel` or `.end`.
+
+Defaults to `endlabel`.
+
+#### asm_data_end_label
+
+Determines the macro used at the end of a data symbol.
+
+Defaults to `enddlabel`.
+
+#### asm_ehtable_label_macro
+
+Determines the macro used to declare ehtable labels in asm files.
+
+Defaults to `ehlabel`
+
+#### asm_nonmatching_label_macro
+
+Determines the macro used to declare the given symbol is a non matching one.
+
+Explicitly specifying that a symbol haven't been matched yet in the generated assembly is useful for other tools that consume the build artifacts of the project. This information can be used by those tools for stuff like progress reporting.
+
+Defaults to `nonmatching`
+
+#### asm_emit_size_directive
+
+Toggles the .size directive emitted by the disassembler
+
+#### mnemonic_ljust
+
+Determines the number of characters to left align before the instruction
+
+#### rom_address_padding
+
+Determines whether to pad the rom address
+
+#### mips_abi_gpr
+
+Determines which ABI names to use for general purpose registers
+
+#### mips_abi_float_regs
+
+Determines which ABI names to use for floating point registers.
+
+Valid values:
+- numeric
+- o32
+- n32
+- n64
+
+`o32`` is highly recommended, as it provides logically named registers for floating point instructions.
+For more info, see https://gist.github.com/EllipticEllipsis/27eef11205c7a59d8ea85632bc49224d
+
+#### named_regs_for_c_funcs
+
+Determines whether functions inside c files should have named registers
+
+#### add_set_gp_64
+
+Determines whether to add ".set gp=64" to asm/hasm files.
+
+Defaults to `False` on psx and ps2 platforms, `True` for every other platform.
+
+#### create_asm_dependencies
+
+Generate `.asmproc.d` dependency files for each C file which still reference functions in assembly files
+
+#### string_encoding
+
+Global option for rodata string encoding. This can be overriden per segment
+
+#### data_string_encoding
+
+Global option for data string encoding. This can be overriden per segment
+
+#### rodata_string_guesser_level
+
+Global option for the rodata string guesser. 0 disables the guesser completely.
+
+#### data_string_guesser_level
+
+Global option for the data string guesser. 0 disables the guesser completely.
+
+#### create_data_pads
+
+Tells the disassembler whether to create dummy and unreferenced data symbols after symbols with a non-zero user-declared size.
+
+#### create_rodata_pads
+
+Tells the disassembler whether to create dummy and unreferenced rodata symbols after symbols with a non-zero user-declared size.
+
+#### create_bss_pads
+
+Tells the disassembler whether to create dummy and unreferenced bss/sbss symbols after symbols with a non-zero user-declared size.
+
+#### allow_data_addends
+
+Global option for allowing data symbols using addends on symbol references. It can be overriden per symbol
+
+#### disasm_unknown
+
+Tells the disassembler to try disassembling functions with unknown instructions instead of falling back to disassembling as raw data
+
+#### detect_redundant_function_end
+
+Tries to detect redundant and unreferenced functions ends and merge them together. This option is ignored if the compiler is not set to IDO.
+
+#### disassemble_all
+
+Don't skip disassembling already matched functions and migrated sections
+
+#### make_full_disasm_for_code
+
+Emit a full `.s` file for each `c`/`cpp` segment containing disassembly of .text and any available sibling sections, in addition to the normally-generated `nonmatchings` individual functions.
+
+Can be used to generate "target" or "expected" objects for asm diffing.
+
+To generate `.s` files for data-only TUs (or rodata/bss only, or any other combination that doesn't have a text section) a dummy `c` or `cpp` section with the same name as the data section must be defined in the yaml with an start value of `auto` instead of a number. For example:
+
+```yaml
+      - [auto, c, boot/rom_offsets]
+
+      # -- Other c or data subsegments --
+
+      - [0x00F340, .data, boot/rom_offsets]
+```
+
+#### global_vram_start and global_vram_end
+
+Allow specifying that the global memory range may be larger than what was automatically detected.
+
+Useful for projects where splat is used in multiple individual files, meaning the expected global segment may not be properly detected because each instance of splat can't see the info from other files, like in PSX and PSP projects.
+
+#### use_gp_rel_macro_nonmatching
+
+If True then use the `%gp_rel` explicit relocation parameter on instructions that use the $gp register, otherwise strip the `%gp_rel` parameter entirely
+and convert those instructions into macro instructions that may not assemble to the original bytes.
+
+In the latter case, it is the user's responsability to provide the symbol's information to the assembler so it can assemble the instruction with the
+proper relocation, for example by declaring the required symbol on the corresponding `.c` or `.cpp` file.
+
+Turning off this setting may be useful for projects with old assemblers that do not support `%gp_rel`, like PS2 and PSP projects.
+
+This setting is applied exclusively to `c` segments (functions under the nonmatchings folder).
+
+Defaults to `True`
+
+#### use_gp_rel_macro
+
+Does the same as `use_gp_rel_macro_nonmatching`, except it is only applied to `asm` and `hasm` segments.
+
+Defaults to `True`
+
+#### suggestion_rodata_section_start
+
+splat is able to suggest where the rodata section may start by inspecting a corresponding data section (as long as the rodata section follows rodata and not the other way around).
+Don't trust this suggestion blindly since it may be incorrect, either because the rodata section may start a lot before than what splat suggests or splat even may be completely wrong and suggest something that
+actually is data as if it were rodata.
+
+This option allows turning off the suggestion in case you have checked it is not correct.
+
+This can be turned off per segment, which is recommended if you are still on the exploration stage of the decompilation project.
+
+Defaults to `True`.
+
+### N64-specific options
+
+#### header_encoding
+
+Used to specify what encoding should be used used when parsing the N64 ROM header.
+
+##### Default
+
+`ASCII`
+
+#### gfx_ucode
+
+Determines the type gfx ucode (used by gfx segments)
+
+Valid options are:
+- f3d
+- f3db
+- f3dex
+- f3dexb
+- f3dex2
+
+#### libultra_symbols
+
+Use named libultra symbols by default. Those will need to be added to a linker script manually by the user
+
+#### ique_symbols
+
+Use named libultra symbols by default. Those will need to be added to a linker script manually by the user
+
+#### hardware_regs
+
+Use named hardware register symbols by default. Those will need to be added to a linker script manually by the user
+
+#### image_type_in_extension
+
+Append the type of an image to its file extension. For example, when enabled, a ci4 named `texture` would export with filename `texture.ci4.png`.
+
+### Compiler-specific options
+
+#### use_legacy_include_asm
+If `True`, generate c files using the longer old `INCLUDE_ASM` macro. The non-legacy `INCLUDE_ASM` macro is highly recommended, and the legacy version is only supported for compatibility reasons.
+
+For more information on these macros, see [macros](https://github.com/ethteck/splat/wiki/General-Workflow#macros).
+
+##### Usage
+```yaml
+use_legacy_include_asm: True
+```
+
+##### Default
+`False`
+
+### align_on_branch_labels
+
+If enabled emit no-op alignment directives on all branch labels.
+
+This is useful as a workaround for the "short loop bug" present in SN PS2 compilers, in which the compiler may decide to insert extra `nop` instructions due to a hardware defect, producing non-matching builds.
+
+This option is enabled automatically if the selected compiler is known to have this issue, but this option allows to override the default selection in case this setting ends up producing problems.
+
+##### Usage
+
+```yaml
+align_on_branch_labels: False
+```
+
+##### Default
+
+`True` if `compiler` is set to `EEGCC`, `False` otherwise
+
+# splat (splitting console game binaries): N64 Projects
+
+The following is a list of projects known to be using **splat** along with the compilers used:
+
+| Project                                                                       | Compiler                       | Build system | Notes
+|-------------------------------------------------------------------------------|--------------------------------|--------------|------------------------
+| [Aidyn Chronicles](https://github.com/blackgamma7/Aidyn)                      | unknown                        | makefile     | (does not build source)
+| [Animal Forest](https://github.com/zeldaret/af)                               | ido7.1                         | makefile     |
+| [Banjo Kazooie](https://gitlab.com/banjo.decomp/banjo-kazooie)                | ido5.3                         | makefile     |
+| [Beetle Adventure Racing](https://github.com/synamaxmusic/bar-decomp)         | ido5.3                         | makefile     |
+| [Conker's Bad Fur Day](https://github.com/mkst/conker)                        | ido5.3                         | makefile     |
+| [Dinosaur Planet](https://github.com/zestydevy/dinosaur-planet)               | ido5.3                         | ninja/python |
+| [Dr. Mario 64](https://github.com/AngheloAlf/drmario64)                       | kmc gcc2.7.2 & egcs gcc2.91.66 | makefile     |
+| [Gauntlet Legends](https://github.com/Drahsid/gauntlet-legends)               | kmc gcc2.7.2                   | ninja/python | (uses old KMC GCC wrapper - do not use for reference)
+| [Gex 64: Enter the Gecko](https://github.com/MatBourgon/Gex64Decomp)          | kmc gcc2.7.2                   | makefile     |
+| [F-Zero X](https://github.com/inspectredc/fzerox)                             | ido7.1                         | makefile     |
+| [Mario Party 3](https://github.com/PartyPlanner64/mp3)                        | gcc2.7.2 TBD                   | makefile     |
+| [Mischief Makers](https://github.com/Drahsid/mischief-makers)                 | ido5.3                         | makefile     |
+| [Neon Genesis Evangelion 64](https://github.com/farisawan-2000/evangelion)    | kmc gcc2.7.2                   | makefile     |
+| [Paper Mario](https://github.com/pmret/papermario)                            | gcc2.8.1                       | ninja        |
+| [Pilotwings 64](https://github.com/gcsmith/Pilotwings64Decomp)                | ido5.3                         | makefile     | 2.0D
+| [Pokemon Snap](https://github.com/ethteck/pokemonsnap)                        | ido7.1                         | ninja        |
+| [Pokemon Stadium](https://github.com/ethteck/pokemonstadium)                  | ido7.1                         | makefile     |
+| [Pokémon Puzzle League](https://github.com/AngheloAlf/puzzleleague64)         | kmc gcc2.7.2                   | makefile     |
+| [Rocket Robot on Wheels](https://github.com/RocketRet/Rocket-Robot-On-Wheels) | SN64 (build 970404)            | makefile     |
+| [Snowboard Kids 2](https://github.com/cdlewis/snowboardkids2-decomp)          | kmc gcc2.7.2                   | makefile     |
+| [Space Station Silicon Valley](https://github.com/mkst/sssv)                  | ido5.3                         | makefile     |
+| [Turok 3](https://github.com/drahsid/turok3)                                  | psyq gcc2.8.0                  | makefile     |
+| [Wave Race 64](https://github.com/LLONSIT/Wave-Race-64)                       | ido5.3                         | makefile     |
+| [Yoshi's Story](https://github.com/decompals/yoshis-story)                    | ido7.1                         | makefile     |
+
+### PS1 Projects
+
+| Project                                                                  | Compiler                   | Build system   |
+|--------------------------------------------------------------------------|----------------------------|----------------|
+| [Evo's Space Adventures](https://github.com/mkst/esa)                    | psyq 4.6 (gcc2.95)         | makefile       |
+| [Final Fantasy 7](https://github.com/Drahsid/ffvii)                      | psyq <= 4.1 (gcc2.7.2)     | makefile       |
+| [Legacy of Kain: Soul Reaver](https://github.com/FedericoMilesi/soul-re) | psyq 4.3 (gcc2.8.1)        | makefile       |
+| [Silent Hill](https://github.com/Vatuu/silent-hill-decomp)               | psyq <= 4.1 (gcc2.7.2) TBD | makefile/ninja |
+
+### PS2 Projects
+
+| Project                                                           | Compiler            | Build system |
+|-------------------------------------------------------------------|---------------------|--------------|
+| [Kingdom Hearts](https://github.com/ethteck/kh1)                  | TBD                 | ninja        |
+| [PaRappa the Rapper 2](https://github.com/polybiusproxy/parappa2) | ee-gcc2.9-991111-01 | ninja        |
+
+# splat (splitting console game binaries): General workflow
+
+This describes an example of how to iteratively edit the splat segments config in order to maximise code and data migration from the binary.
+
+## 1 Initial configuration
+
+After successfully following the [Quickstart](https://github.com/ethteck/splat/wiki/Quickstart), you should have an initial configuration like the one below:
+
+```yaml
+- name: main
+  type: code
+  start: 0x1060
+  vram: 0x80070C60
+  follows_vram: entry
+  bss_size: 0x3AE70
+  subsegments:
+      - [0x1060, asm]
+      # ... a lot of additional `asm` sections
+      # This section is found out to contain __osViSwapContext
+      - [0x25C20, asm, energy_orb_wave]
+      # ... a lot of additional `asm` sections
+      - [0x2E450, data]
+
+      - [0x3E330, rodata]
+      # ... a lot of additional `rodata` sections
+      - { start: 0x3F1B0, type: bss, vram: 0x800E9C20 }
+
+- [0x3F1B0, bin]
+```
+
+### 1.1 Match rodata to asm sections
+
+It's good practice to start pairing `rodata` sections with `asm` sections _before_ changing the `asm` sections into `c` files. This is because rodata may need to be explicitly included within the `c` file (via `INCLUDE_RODATA` or `GLOBAL_ASM` macros).
+
+`splat` provides hints about which `rodata` segments are referenced by which `asm` segments based on references to these symbols within the disassembled functions.
+
+These messages are output when splitting and look like:
+
+```plain_text
+Rodata segment '3EE10' may belong to the text segment 'energy_orb_wave'
+    Based on the usage from the function func_0xXXXXXXXX to the symbol D_800AEA10
+```
+
+To pair these two sections, simply add the _name_ of the suggested text (i.e. `asm`) segment to the `rodata` segment:
+
+```yaml
+- [0x3EE10, rodata, energy_orb_wave] # segment will be paired with a text (i.e. asm or c) segment named "energy_orb_wave"
+```
+
+**NOTE:**
+
+By default `migrate_rodata_to_functions` functionality is enabled. This causes splat to include paired rodata along with the disassembled assembly code, allowing it to be linked via `.rodata` segments from the get-go. This guide assumes that you will disable this functionality until you have successfully paired up the segments.
+
+#### Troubleshooting
+
+##### Multiple rodata segments for a single text segment
+
+Using the following configuration:
+```yaml
+# ...
+- [0x3E900, rodata]
+- [0x3E930, rodata]
+# ...
+```
+
+`splat` outputs a hint that doesn't immediately seem to make sense:
+
+```
+Rodata segment '3E900' may belong to the text segment '16100'
+    Based on the usage from the function func_80085DA0 to the symbol jtbl_800AE500
+
+Rodata segment '3E930' may belong to the text segment '16100'
+    Based on the usage from the function func_800862C0 to the symbol jtbl_800AE530
+```
+
+This hint tells you that `splat` believes one text segment references two `rodata` sections. This usually means that either the `rodata` should not be split at `0x3E930`, or that there is a missing split in the `asm` at `0x16100`, as a text segment can only have one `rodata` segment.
+
+If we assume that the rodata split is incorrect, we can remove the extraneous split:
+
+```yaml
+# ...
+- [0x3E900, rodata, "16100"]
+# ...
+```
+
+**NOTE:** Splat uses heuristics to determine `rodata` and `asm` splits and is not perfect - false positives are possible and, if in doubt, double-check the assembly yourself before changing the splits.
+
+#### Multiple asm segments referring to the same rodata segment
+
+Sometimes the opposite is true, and `splat` believes two `asm` segments belong to a single `rodata` segment. In this case, you can split the `asm` segment to make sure two files are not paired with the same `rodata`. Note that this too can be a false positive.
+
+## 2 Disassemble text, data, rodata
+
+Let's say you want to start decompiling the subsegment at `0x25C20` (`energy_orb_wave`). Start by replacing the `asm` type with `c`, and then re-run splat.
+
+```yaml
+- [0x25C20, c, energy_orb_wave]
+# ...
+- [0x3EE10, rodata, energy_orb_wave]
+```
+
+This will disassemble the ROM at `0x25C20` as code, creating individual `.s` files for each function found. The output will be located in `{asm_path}/nonmatchings/energy_orb_wave/<function_name>.s`.
+
+Assuming `data` and `rodata` segments have been paired with the `c` segment, splat will generate `{asm_path}/energy_orb_wave.data.s` and `{asm_path}/energy_orb_wave.rodata.s` respectively.
+
+Finally, splat will generate a C file, at `{src_path}/energy_orb_wave.c` containing macros that will be used to include all disassembled function assembly.
+
+**NOTE:**
+- the path for where assembly is written can be configured via `asm_path`, the default is `{base_dir}/asm`
+- the source code path can be configured via `src_path`, the default is `{base_path}/src`
+
+### Macros
+
+The macros to include text/rodata assembly are different for GCC vs IDO compiler:
+
+**GCC**: `INCLUDE_ASM` & `INCLUDE_RODATA` (text/rodata respectively)
+**IDO**: `GLOBAL_ASM`
+
+These macros must be defined in an included header, which splat generates and updates by default for GCC-based projects.
+
+For a GCC example, see the [include.h](https://github.com/AngheloAlf/drmario64/blob/master/include/include_asm.h) from the Dr. Mario project.
+
+For IDO, you will need to use [asm-processor](https://github.com/simonlindholm/asm-processor) in order to include assembly code within the c files.
+
+For MWCC, you will need [mwccgap](https://github.com/mkst/mwccgap) to include assembly code in the c files, similar to asm-processor.
+
+### Assembly macros
+
+splat relies on some assembly macros for the asm generation. They usually live on the `include/macro.inc` file. Without these macros then an assembler would not be able to build our disassemblies.
+
+By default splat will generate files with the required assembly macros.
+
+Those macros usually look like this:
+
+```mips
+# A function symbol.
+.macro glabel label, visibility=global
+    .\visibility \label
+    .type \label, @function
+    \label:
+        .ent \label
+.endm
+
+# The end of a function symbol.
+.macro endlabel label
+    .size \label, . - \label
+    .end \label
+.endm
+
+# An alternative entry to a function.
+.macro alabel label, visibility=global
+    .\visibility \label
+    .type \label, @function
+    \label:
+        .aent \label
+.endm
+
+# A label referenced by an error handler table.
+.macro ehlabel label, visibility=global
+    .\visibility \label
+    \label:
+.endm
+
+# A label referenced by a jumptable.
+.macro jlabel label
+    .global \label
+    \label:
+.endm
+
+# A data symbol.
+.macro dlabel label, visibility=global
+    .\visibility \label
+    .type \label, @object
+    \label:
+.endm
+
+# End of a data symbol.
+.macro enddlabel label
+    .size \label, . - \label
+.endm
+
+# Label to signal the symbol haven't been matched yet.
+.macro nonmatching label, size=1
+    .global \label\().NON_MATCHING
+    .type \label\().NON_MATCHING, @object
+    .size \label\().NON_MATCHING, \size
+    \label\().NON_MATCHING:
+.endm
+```
+
+The most commonly used labels are:
+
+- `glabel` and `endlabel` which are used to define function symbols.
+- `dlabel` and `enddlabel` which are used to defined data, rodata and bss symbols.
+- `jlabel` is used for defining branch labels used by jumptables.
+- `nonmatching` is used to define the symbol haven't been matched yet.
+
+Asm differ tools can sometimes struggle to show diffs with `jlabel`s when combined with certain compilers. A workaround for this issue is to mark the `jlabel` as a function, like this:
+
+```mips
+.macro jlabel label
+    .global \label
+    .type \label, @function
+    \label:
+.endm
+```
+
+#### Float assembly macros
+
+Additionally splat recommends using the o32 abi names for float registers, which gives proper names to the float registers.
+
+For a proper explanation on what those abi names are and why they are recommended check this: <https://gist.github.com/EllipticEllipsis/27eef11205c7a59d8ea85632bc49224d>
+
+Some compilers/assemblers have support for them but others do not, if your compiler doesn't support them then but does support having custom register aliases (like the modern `mips-linux-gnu-as` and similar assemblers) then it is recommended to add the following to your `macro.inc` file:
+
+```mips
+# Float register aliases (o32 ABI, odd ones are rarely used)
+
+.set $fv0,          $f0
+.set $fv0f,         $f1
+.set $fv1,          $f2
+.set $fv1f,         $f3
+.set $ft0,          $f4
+.set $ft0f,         $f5
+.set $ft1,          $f6
+.set $ft1f,         $f7
+.set $ft2,          $f8
+.set $ft2f,         $f9
+.set $ft3,          $f10
+.set $ft3f,         $f11
+.set $fa0,          $f12
+.set $fa0f,         $f13
+.set $fa1,          $f14
+.set $fa1f,         $f15
+.set $ft4,          $f16
+.set $ft4f,         $f17
+.set $ft5,          $f18
+.set $ft5f,         $f19
+.set $fs0,          $f20
+.set $fs0f,         $f21
+.set $fs1,          $f22
+.set $fs1f,         $f23
+.set $fs2,          $f24
+.set $fs2f,         $f25
+.set $fs3,          $f26
+.set $fs3f,         $f27
+.set $fs4,          $f28
+.set $fs4f,         $f29
+.set $fs5,          $f30
+.set $fs5f,         $f31
+```
+
+If even this doesn't work on your assembler then you would need to disable those abi names by setting the `mips_abi_float_regs` option in your yaml to `numeric`.
+
+Old GCC builds (like KMC) can struggle with register aliases, a workaround is to split the macro labels and the aliases in two different files. You can follow the example from Dr. Mario: [`labels.inc`](https://github.com/AngheloAlf/drmario64/blob/master/include/labels.inc) and [`macro.inc`](https://github.com/AngheloAlf/drmario64/blob/master/include/macro.inc)
+
+## 3 Decompile text
+
+This involved back and forth between `.c` and `.s` files:
+
+- editing the `data.s`, `rodata.s` files to add/fixup symbols at the proper locations
+- decompiling functions, declaring symbols (`extern`s) in the `.c`
+
+The linker script links
+- `.text` (only) from the `.o` built from `energy_orb_wave.c`
+- `.data` (only) from the `.o` built from `energy_orb_wave.data.s`
+- `.rodata` (only) from the `.o` built from `energy_orb_wave.rodata.s`
+
+## 4 Decompile (ro)data
+
+Migrate data to the .c file, using raw values, lists or structs as appropriate code.
+
+Once you have paired the rodata and text segments together, you can enabled `migrate_rodata_to_functions`. This will add the paired rodata into each individual function's assembly file, and therefore, the rodata will end up in the compiled .o file.
+
+To link the .data/.rodata from the .o built from the .c file (instead of from the .s files), the subsegments must be changed from:
+
+```yaml
+- [0x42100, c, energy_orb_wave]
+- [0x42200, data, energy_orb_wave]     # extract data at this ROM address as energy_orb_wave.data.s
+- [0x42300, rodata, energy_orb_wave]   # extract rodata at this ROM address as energy_orb_wave.rodata.s
+```
+
+to:
+
+```yaml
+- [0x42100, c, energy_orb_wave]
+- [0x42200, .data, energy_orb_wave]    # take the .data section from the compiled c file named energy_orb_wave
+- [0x42300, .rodata, energy_orb_wave]  # take the .rodata section from the compiled c file named energy_orb_wave
+```
+
+**NOTE:**
+If using `auto_link_sections` and data is fully migrated, the subsegments can also be changed to the following and splat will add the appropriate entries into the linker script.
+
+```yaml
+- [0x42100, c, energy_orb_wave]
+- [0x42200]
+```
+
+## 5 Decompile bss
+
+`bss` works in a similar way to data/rodata. However, `bss` is usually discarded from the final binary, which makes it somewhat tricker to migrate.
+
+The `bss` segment will create assembly files that are full of `space`. The `.bss` segment will link the `.bss` section of the referenced `c` file.
+
+## 6 Done!
+
+`.text`, `.data`, `.rodata` and `.bss` are linked from the .o built from `energy_orb_wave.c` which now has everything to match when building
+
+The assembly files (functions .s, data.s and rodata.s files) can be deleted
+
+# splat (splitting console game binaries): What is splat?
+
+**splat** is a binary splitting tool, written in Python. Its goal is to support the successful disassembly and then rebuilding of binary data.
+
+It is the spiritual successor to [n64split](https://github.com/queueRAM/sm64tools/blob/master/n64split.c), originally written to handle N64 ROMs, it now has limited support for PSX and PS2 binaries.
+
+MIPS code disassembly is handled via [spimdisasm](https://github.com/Decompollaborate/spimdisasm/).
+
+There are a number of asset types built-in (e.g. various image formats, N64 Vtx data, etc), and it is designed to be simple to extend by writing your own custom types that can do anything you want as part of the **splat** pipeline.
+
+#### How does it work?
+
+**splat** takes a [yaml](https://en.wikipedia.org/wiki/YAML) configuration file which tells it *where* and *how* to split a given file. Symbols can be mapped to addresses (and their types provided) via an optional "symbol_addrs" file.
+
+**splat** runs two distinct phases: scan and split.
+
+The _scan_ phase makes a first pass over the data and performs the initial disassembly of code and data. During the _split_ phase, information gathered during the _scan_ phase is used and files & data are written out to disk.
+
+After scanning and splitting, **splat** will output a linker script that can be used as part of re-building the input file.
+
+#### Sounds great, how do I get started?
+
+Have a look at the [Quickstart](https://github.com/ethteck/splat/wiki/Quickstart), [Quickstart for PS2 ELFs](https://github.com/ethteck/splat/wiki/Quickstart-Elf), or check out the [Examples](https://github.com/ethteck/splat/wiki/Examples) page to see projects that are using **splat**.
+
+# splat (splitting console game binaries): Quickstart Elf
+
+> [!NOTE]
+> This quickstart is written with PS2 ELFs in mind, relocatable ELFs are not supported. It is also assumed that you are using Ubuntu 22.04 either natively, via WSL2 or via Docker.
+
+For the purposes of this quickstart, we will assume that we are going to split a game called `mygame` and we have the ELF from the iso named `SLUS_XXX.YY`.
+
+Create a directory for `~/mygame` and `cd` into it:
+
+```sh
+mkdir -p ${HOME}/mygame && cd ${HOME}/mygame
+```
+
+Copy the `SLUS_XXX.YY` file into the `mygame` directory inside your home directory.
+
+### System packages
+
+#### Python 3.9
+
+Ensure you are have **Python 3.9** or higher installed:
+
+```sh
+$ python3 --version
+Python 3.9.10
+```
+
+If you get `bash: python3: command not found` install it with the following command:
+
+```sh
+sudo apt update && sudo apt install -y python3 python3-pip
+```
+
+#### MIPS binutils
+
+Ensure you have a MIPS binutils installed in your PC. Specifically we'll need a MIPS `objcopy`.
+
+```sh
+$ mips-linux-gnu-objcopy --version
+GNU objcopy (GNU Binutils for Ubuntu) 2.38
+```
+
+If you get an error then install it with the following command:
+
+```sh
+sudo apt install binutils-mips-linux-gnu
+```
+
+### Install splat
+
+We'll install `splat` using `pip` and enable its `mips` dependencies:
+
+```sh
+python3 -m pip install -U splat64[mips]
+```
+
+### Create a config file from your ELF
+
+`splat` has a script that will generate a `yaml` file based in the ELF file.
+
+```sh
+python3 -m splat create_config SLUS_XXX.YY
+```
+
+This command generates a few files, from which the most important ones are the `SLUS_XXX.YY.rom` and the `SLUS_XXX.YY.yaml`.
+
+#### The generated ROM
+
+The original ELF file contains the game code and a lot of extra metadata which we don't care about.
+
+To get rid of the extra metadata the `create_config` script generated a ROM that only contains the game code and data, and the generated `yaml` is used to split this ROM instead of splitting the original ELF, making the splitting and build process a lot more cleaner.
+
+To generate this ROM the `create_config` script uses `objcopy`. You can (and should) integrate this ROM generation step into your setup script / configure script. `create_config` tells you exactly what command it used to generate the ROM, which should look similar to the following:
+
+```sh
+mips-linux-gnu-objcopy -O binary --gap-fill=0x00 SLUS_XXX.YY SLUS_XXX.YY.rom
+```
+
+This approach has a few pros and cons. The biggest pro is being able to generate an ELF with proper metadata as part of your build system, making a lot easier to achieve shiftability eventually. Note only this is not enough for shiftability, other factors must be worked out, like symbol alignment, fake symbols, etc.
+
+#### The generated yaml
+
+`create_config` generates a `yaml` file which describes how the ROM is structured, what parts are code, data, etc. It also includes configuration values for splat.
+
+Below is an example of what a generated yaml may look like:
+
+```yaml
+# name: Your game name here!
+sha1: 6da2d0a02aafe3bfba71ca8ba859174756ba3f5e
+options:
+  basename: SLUS_206.24
+  target_path: SLUS_206.24.rom
+  elf_path: build/SLUS_206.24.elf
+  base_path: .
+  platform: ps2
+  compiler: EEGCC
+
+  gp_value: 0x003A0EF0
+  ld_gp_expression: cod_SBSS_START + 0x7FF0
+
+  # asm_path: asm
+  # src_path: src
+  # build_path: build
+
+  ld_script_path: SLUS_206.24.ld
+  ld_dependencies: True
+  ld_wildcard_sections: True
+  ld_bss_contains_common: True
+
+  create_asm_dependencies: True
+
+  find_file_boundaries: False
+
+  o_as_suffix: True
+
+  symbol_addrs_path:
+    - symbol_addrs.txt
+  reloc_addrs_path:
+    - reloc_addrs.txt
+
+  # undefined_funcs_auto_path: undefined_funcs_auto.txt
+  # undefined_syms_auto_path: undefined_syms_auto.txt
+
+  extensions_path: tools/splat_ext
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  named_regs_for_c_funcs: False
+
+  section_order:
+    - .text
+    # - .vutext
+    - .data
+    - .rodata
+    - .gcc_except_table
+    - .sbss
+    - .bss
+
+  auto_link_sections:
+    - .data
+    - .rodata
+    - .gcc_except_table
+    - .sbss
+    - .bss
+
+segments:
+  - name: cod
+    type: code
+    start: 0x000000
+    vram: 0x00100000
+    bss_size: 0x6907C
+    subalign: null
+    subsegments:
+      - [0x000000, asm, cod/000000] # .text
+      - [0x3209C0, textbin, cod/3209C0] # .vutext
+      - [0x324680, data, cod/324680] # .data
+      - [0x350100, rodata, cod/350100] # .rodata
+      - [0x3B0780, gcc_except_table, cod/3B0780] # .gcc_except_table
+      - { type: sbss, vram: 0x004B0880, name: cod/004B0880 } # .sbss
+      - { type: bss, vram: 0x004B0F80, name: cod/004B0F80 } # .bss
+  - [0x3B0864]
+```
+
+This is a bare-bones configuration and there is a lot of work required to map out the different sections of the ROM.
+
+### Run splat with your configuration
+
+```sh
+python3 -m splat split SLUS_XXX.YY.yaml
+```
+
+The output will look something like this:
+
+```plain_text
+splat 0.36.2 (powered by spimdisasm 1.38.0)
+Loading symbols (symbol_addrs): 100%|█████████████████████████| 2/2 [00:00<00:00, 9868.95it/s]
+Scanning cod:   0%|                                                     | 0/1 [00:00<?, ?it/s]
+Rodata segment 'cod/350100' may belong to the text segment 'cod/000000'
+    Based on the usage from the function func_00102E48 to the symbol D_00450308
+Scanning cod: 100%|█████████████████████████████████████████████| 1/1 [00:26<00:00, 26.62s/it]
+Splitting cod: 100%|████████████████████████████████████████████| 1/1 [00:14<00:00, 14.77s/it]
+Linker script cod: 100%|███████████████████████████████████████| 1/1 [00:00<00:00, 447.54it/s]
+Split 3 MB (85.17%) in defined segments
+                 asm:     3 MB (84.76%) 1 split, 0 cached
+             textbin:    15 KB (0.40%) 1 split, 0 cached
+             unknown:      0 B (0.00%) from unknown bin files
+```
+
+It's up to you to figure out the layout of the ROM, finding proper file splits.
+
+### Next Steps
+
+The reassembly of the ROM is currently out of scope of this quickstart, as is switching out the `asm` segments for `c` or `cpp`.
+
+You can find a general workflow for using `splat` at [General Workflow](https://github.com/ethteck/splat/wiki/General-Workflow)
+
+Please feel free to improve this guide!
+
+# splat (splitting console game binaries): Quickstart
+
+> [!NOTE]
+> This quickstart is written with N64 ROMs in mind, and the assumption that you are using Ubuntu 20.04 either natively, via WSL2 or via Docker.
+
+For the purposes of this quickstart, we will assume that we are going to split a game called `mygame` and we have the ROM in `.z64` format named `baserom.z64`.
+
+Create a directory for `~/mygame` and `cd` into it:
+
+```sh
+mkdir -p ${HOME}/mygame && cd ${HOME}/mygame
+```
+
+Copy the `baserom.z64` file into the `mygame` directory inside your home directory.
+
+### System packages
+
+#### Python 3.9
+
+Ensure you are have **Python 3.9** or higher installed:
+
+```sh
+$ python3 --version
+Python 3.9.10
+```
+
+If you get `bash: python3: command not found` install it with the following command:
+
+```sh
+sudo apt update && sudo apt install -y python3 python3-pip
+```
+
+### Install splat
+
+We'll install `splat` using `pip` and enable its `mips` dependencies:
+
+```sh
+python3 -m pip install -U splat64[mips]
+```
+
+### Create a config file for your baserom
+
+`splat` has a script that will generate a `yaml` file for your ROM.
+
+```sh
+python3 -m splat create_config baserom.z64
+```
+
+The `yaml` file generated will be named based upon the name of the ROM (taken from its header). The example below is for Super Mario 64:
+
+```yaml
+$ cat supermario64.yaml
+name: Super Mario 64 (North America)
+sha1: 9bef1128717f958171a4afac3ed78ee2bb4e86ce
+options:
+  basename: supermario64
+  target_path: baserom.z64
+  elf_path: build/supermario64.elf
+  base_path: .
+  platform: n64
+  compiler: IDO
+
+  # asm_path: asm
+  # src_path: src
+  # build_path: build
+  # create_asm_dependencies: True
+
+  ld_script_path: supermario64.ld
+  ld_dependencies: True
+
+  find_file_boundaries: True
+  header_encoding: ASCII
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+  mips_abi_float_regs: o32
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+
+  # section_order: [".text", ".data", ".rodata", ".bss"]
+  # auto_link_sections: [".data", ".rodata", ".bss"]
+
+  symbol_addrs_path:
+    - symbol_addrs.txt
+  reloc_addrs_path:
+    - reloc_addrs.txt
+
+  # undefined_funcs_auto_path: undefined_funcs_auto.txt
+  # undefined_syms_auto_path: undefined_syms_auto.txt
+
+  extensions_path: tools/splat_ext
+
+  # string_encoding: ASCII
+  # data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  # libultra_symbols: True
+  # hardware_regs: True
+  # gfx_ucode: # one of [f3d, f3db, f3dex, f3dexb, f3dex2]
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: boot
+    type: bin
+    start: 0x40
+
+  - name: entry
+    type: code
+    start: 0x1000
+    vram: 0x80246000
+    subsegments:
+      - [0x1000, hasm]
+
+  - name: main
+    type: code
+    start: 0x1050
+    vram: 0x80246050
+    follows_vram: entry
+    bss_size: 0x2CEE0
+    subsegments:
+      - [0x1050, asm]
+      - [0xE6430, data]
+      - { start: 0xF5580, type: bss, vram: 0x8033A580 }
+
+  - type: bin
+    start: 0xF5580
+    follows_vram: main
+  - [0x800000]
+```
+
+This is a bare-bones configuration and there is a lot of work required to map out the different sections of the ROM.
+
+### Run splat with your configuration
+
+```sh
+python3 -m splat split supermario64.yaml
+```
+
+The output will look something like this:
+
+```plain_text
+splat 0.22.1 (powered by spimdisasm 1.21.0)
+Scanning main:   0%|                                | 0/5 [00:00<?, ?it/s]
+
+Data segment E6430, symbol at vram 80335B60 is a jumptable, indicating the start of the rodata section _may_ be near here.
+Please note the real start of the rodata section may be way before this point.
+      - [0xF0B60, rodata]
+Scanning F5580: 100%|███████████████████████| 5/5 [00:04<00:00,  1.06it/s]
+Splitting main:   0%|                               | 0/5 [00:00<?, ?it/s]
+Segment 1050, symbol at vram 80246DF8 ends with extra nops, indicating a likely file split.
+File split suggestions for this segment will follow in config yaml format:
+      - [0x1E70, asm]
+      - [0x3C40, asm]
+      - [0x45E0, asm]
+      - [0x6FF0, asm]
+#     < -- snip -->
+      - [0xE6060, asm]
+      - [0xE61F0, asm]
+      - [0xE6200, asm]
+      - [0xE6260, asm]
+Splitting F5580: 100%|██████████████████████| 5/5 [00:03<00:00,  1.58it/s]
+Linker script F5580: 100%|████████████████| 5/5 [00:00<00:00, 1580.25it/s]
+Split 1 MB (11.98%) in defined segments
+              header:     64 B (0.00%) 1 split, 0 cached
+                 bin:     4 KB (0.05%) 1 split, 0 cached
+                code:     1 MB (11.93%) 2 split, 0 cached
+             unknown:     7 MB (88.02%) from unknown bin files
+```
+
+Notice that `splat` has found some potential file splits (function start/end with 16 byte alignment padded with nops) and it also suggested where the start of rodata may be.
+
+It's up to you to figure out the layout of the ROM.
+
+### Next Steps
+
+The reassembly of the ROM is currently out of scope of this quickstart, as is switching out the `asm` segments for `c`.
+
+You can find a general workflow for using `splat` at [General Workflow](https://github.com/ethteck/splat/wiki/General-Workflow)
+
+Please feel free to improve this guide!
+
+# splat (splitting console game binaries): Segments
+
+The configuration file for **splat** consists of a number of well-defined segments.
+
+Most segments can be defined as a either a dictionary or a list, however the list syntax is only suitable for simple cases as it does not allow for specifying many of the options a segment type has to offer.
+
+Splat segments' behavior generally falls under two categories: extraction and linking. Some segments will only do extraction, some will only do linking, some both, and some neither. Generally, segments will describe both extraction and linking behavior. Additionally, a segment type whose name starts with a dot (.) will only focus on linking.
+
+### asm
+
+**Description:**
+
+Segments designated Assembly, `asm`, will be disassembled via [spimdisasm](https://github.com/Decompollaborate/spimdisasm) and enriched with Symbols based on the contents of the `symbol_addrs` configuration.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, asm, filepath1]
+- [0xABC, asm, dir1/filepath2]  # this will create filepath2.s inside a directory named dir1
+
+# as dictionary
+- name: filepath
+  type: asm
+  start: 0xABC
+```
+
+#### hasm
+
+**Description:**
+
+Hand-written Assembly, `hasm`, similar to `asm` except it will not overwrite any existing files. Useful when assembly has been manually edited.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, hasm, filepath]
+
+# as dictionary
+- name: filepath
+  type: hasm
+  start: 0xABC
+```
+
+#### asmtu
+
+**Description:**
+
+Allows disassembling every section of an object that share the same name into the same assembly file.
+This is a better parallel to how an object is compiled from a [TU](https://en.wikipedia.org/wiki/Translation_unit_(programming)) than disassembling each section to individual assembly files.
+
+This is specially useful when dealing with symbols that may not be globally visible (locally binded symbols), because those symbols should be visible to the whole TU but disassembling each section individually disallows this visibility.
+
+This segment requires that every other segment that shares the same name must have their segment type be prefixed with a dot.
+
+```yaml
+    subsegments:
+      # ...
+      - [0x000100, asmtu, code/allai]
+      # ...
+      - [0x324680, .data, code/allai] # Note `.data` instead of `data`
+      # ...
+      - [0x350100, .rodata, code/allai]
+      # ...
+      - { type: .bss, vram: 0x004B10C8, name: code/allai }
+      # ...
+```
+
+### bin
+
+**Description:**
+
+The `bin`(ary) segment type is for raw data, or data where the type is yet to be determined, data will be written out as raw `.bin` files.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, bin, filepath]
+
+# as dictionary
+- name: filepath
+  type: bin
+  start: 0xABC
+```
+
+### code
+
+**Description:**
+
+The 'code' segment type, `code` is a group that can have many `subsegments`. Useful to group sections of code together (e.g. all files part of the same overlay).
+
+**Example:**
+
+```yaml
+# must be a dictionary
+- name:  main
+  type:  code
+  start: 0x00001000
+  vram:  0x80125900
+  subsegments:
+    - [0x1000, asm, entrypoint]
+    - [0x1050, c, main]
+```
+
+### c
+
+**Description:**
+
+The C code segments have two behaviors:
+
+- If the target `.c` file does not exist, a new file will be generated with macros to include the original assembly (macros differ for IDO vs GCC compiler).
+- Otherwise the target `.c` file is scanned to determine what assembly needs to be extracted from the ROM.
+
+Assembly that is extracted due to a `c` segment will be written to a `nonmatchings` folder, with one function per file.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, c, filepath]
+
+# as dictionary
+- name: filepath
+  type: c
+  start: 0xABC
+```
+
+### header
+
+**Description:**
+
+This is platform specific; parses the data and interprets as a header for e.g. N64 or PS1 elf.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, header, filepath]
+
+# as dictionary
+- name: filepath
+  type: header
+  start: 0xABC
+```
+
+### cpp
+
+The `cpp` segment behaves the same as the `c` segment but uses the .cpp file extension (for C++ source files).
+
+### data
+
+**Description:**
+
+Data located in the ROM. Extracted as assembly; integer, float and string types will be attempted to be inferred by the disassembler.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, data, filepath]
+
+# as dictionary
+- name: filepath
+  type: data
+  start: 0xABC
+```
+
+This will created `filepath.data.s` within the `asm` folder.
+
+### .data
+
+**Description:**
+
+Data located in the ROM that is linked from a C file. Use the `.data` segment to tell the linker to pull the `.data` section from the compiled object of corresponding `c` segment.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, .data, filepath]
+
+# as dictionary
+- name: filepath
+  type: .data
+  start: 0xABC
+```
+
+**NOTE:** `splat` will not generate any `.data.s` files for these `.` (dot) sections.
+
+### sdata / .sdata
+
+The `sdata` and `.sdata` segments behaves the same as the `data` and `.data` segments, but supports "small data" linker sections.
+
+### rodata
+
+**Description:**
+
+Read-only data located in the ROM, e.g. floats, strings and jump tables. Extracted as assembly; integer, float and string types will be attempted to be inferred by the disassembler.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, rodata, filepath]
+
+# as dictionary
+- name: filepath
+  type: rodata
+  start: 0xABC
+```
+
+This will created `filepath.rodata.s` within the `asm` folder.
+
+### .rodata
+
+**Description:**
+
+Read-only data located in the ROM, linked to a C file. Use the `.rodata` segment to tell the linker to pull the `.rodata` section from the compiled object of corresponding `c` segment.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, .rodata, filepath]
+
+# as dictionary
+- name: filepath
+  type: .rodata
+  start: 0xABC
+```
+
+### .rdata
+
+The `.rdata` segment behaves the same as the `.rodata` segment but supports rodata linker sections that happened to be named `.rdata` rather than `.rodata`.
+
+**NOTE:** `splat` will not generate any `.rodata.s` files for these `.` (dot) sections.
+
+### bss
+
+**Description:**
+
+`bss` is where variables are placed that have been declared but are not given an initial value. These sections are usually discarded from the final binary (although PSX binaries seem to include them!).
+
+Note that the `bss_size` option needs to be set at segment level for `bss` segments to work correctly.
+
+It is possible to specify a `bss_size` for a given `bss` subsegment only if it is impossible for splat to determine the size of the bss subsegment.
+This may happen if a `bss` subsegment is followed by a subsegment that doesn't have a vram address.
+It is not possible to specify a `bss_size` for a specific `bss` subsegment if splat can infer the size.
+
+**Example:**
+
+```yaml
+- { start: 0x7D1AD0, type: bss, name: filepath, vram: 0x803C0420 }
+```
+
+### .bss
+
+**Description:**
+
+Links the `.bss` section of the associated `c` file.
+
+**Example:**
+
+```yaml
+- { start: 0x7D1AD0, type: .bss, name: filepath, vram: 0x803C0420 }
+```
+
+### sbss / .sbss
+
+The `sbss` and `.sbss` segments behaves the same as the `bss` and `.bss` segments, but supports "small bss" linker sections.
+
+### lib
+
+The `lib` segment can be used to link to a section of an object in an existing library archive. It is purely used to configure the output linker script and does not do any extraction.
+
+It looks for libraries in the [`lib_path`](https://github.com/ethteck/splat/wiki/Configuration#lib_path) global option.
+
+**Example:**
+
+```yaml
+# link to .text of b_obj in a_lib
+- [auto, lib, a_lib, b_obj]
+```
+
+```yaml
+# link to .data of b_obj in a_lib
+- [auto, lib, a_lib, b_obj, .data]
+```
+
+```yaml
+# link to .text of b_obj in a_lib (dict representation)
+- { type: lib, name: a_lib, object: b_obj, section: .text }
+```
+
+### o
+
+Similar to the `lib` segment but this subsegment is used to reference an object file (for example extracted from a shared library file). Does not extract anything from the input binary.
+
+It looks for libraries in the [`o_path`](https://github.com/ethteck/splat/wiki/Configuration#o_path) global option.
+
+```yaml
+# link to .text of myobject.o
+- [0x14040, o, myobject]
+```
+
+```yaml
+# link to .rodata of myobject.o
+- [0x14240, o, myobject, .rodata]
+```
+
+```yaml
+# link to .text of myobject.o (dict representation)
+- { start: 0x14040, type: o, name: myobject, section: .text }
+```
+
+### pad
+
+`pad` is a segment that represents a rom region that's filled with zeroes and decomping it doesn't have much value.
+
+This segment does not generate an assembly (`.s`) or binary (`.bin`) file, it simply increments the position of the linker script, avoding to build zero-filled files.
+
+While this kind of segment can be represented by other segment types (`asm`, `data`, etc), it is better practice to use this segment instead to better reflect the contents of the file.
+
+**Example:**
+
+```yaml
+- [0x00B250, pad, nops_00B250]
+```
+
+**Warning:** `pad` cannot be the last segment in your yaml, as the way it is implemented requires a linked object to follow it.
+If the rom contains padding at the end, we recommend treating only the non-padded portion of the rom with splat and padding the rest during the build process.
+
+### incbins
+
+incbin segments correpond to a family of segments used for extracting binary blobs.
+
+Their main advantage over the `bin` segment is the incbins allows to specify a specific section type instead of defaulting to simply `.data`. This is done by generating an assembly file that uses the `.incbin` asm directive to include the binary blob.
+
+Generating assembly files enables better customization of these binaries, like allowing different sections or to define a symbol for the binary blob.
+
+If a known symbol (via a symbol_addrs file) matches the vram of a incbin segment then it will be emitted accordingly at the top. If the symbol contains a `name_end` property then it will be emitted after the `.incbin` (useful for Nintendo64's RSP ucodes).
+
+If no symbol is provided then splat will emit a symbol based on the segment's name with a `__` prefix and a suffix depending on the type of incbin used. This autogenerated naming scheme may change at any time.
+
+Curretly there are 3 types of incbins, `textbin`, `databin` and `rodatabin`, which are intended for binary blobs of `.text`, `.data` and `.rodata` sections.
+
+If a `textbin` section has a corresponding `databin` and/or `rodatabin` section with the same name then those will be included in the same generated assembly file.
+
+By default the generated assembly file will be written relative to the configured `data_path`. The per segment `use_src_path` option allows to tell splat that a given incbin should be relative to the `src_path` instead. This behavior can be useful to allow committing those assembly files to the repo since splat will not override them if they already exist, and still extract the binary blobs.
+
+```yaml
+- { start: 0x06C4B0, type: textbin, use_src_path: True, name: rsp/rspboot }
+- [0x06C580, textbin, rsp/aspMain]
+
+# ...
+
+- [0x093D60, databin, rsp/aspMain]
+```
+
+### gcc_except_table
+
+Used by certain compilers (like GCC) to store the Exception Handler Table (`ehtable`), used for implementing C++ exceptions.
+
+This table contains references to addresses within functions, which normally the disassembler would automatically reject as being valid addresses. This special section bypasses that restriction by generating special labels within the functions in question. The macro used for these labels can be changed with the `asm_ehtable_label_macro` option.
+
+### eh_frame
+
+Used by certain compilers (like GCC) to store the Exception Handler Frame, used for implementing C++ exceptions.
+
+This frame contains more metadata used by exceptions at runtime.
+
+### linker_offset
+
+This segment adds a symbol into the linker script at its relative section position.
+
+A segment named "john" with type `linker_offset` will cause a generated symbol with the name `john_OFFSET` to be placed into the linker script.
+This can be useful for naming and referencing certain address locations from source code.
+
+## Platform-specific segments
+
+### N64
+
+#### Images
+
+**Description:**
+
+**splat** supports most of the [N64 image formats](https://n64squid.com/homebrew/n64-sdk/textures/image-formats/):
+
+- `i`, i.e. `i4` and `i8`
+- `ia`, i.e. `ia4`, `ia8`, and `ia16`
+- `ci`, i.e. `ci4` and `ci8`
+- `rgb`, i.e. `rgba32` and `rgba16`
+
+These segments will parse the image data and dump out a `png` file.
+
+**Note:** Using the dictionary syntax allows for richer configuration.
+
+**Example:**
+
+```yaml
+# as list
+- [0xABC, i4, filename, width, height]
+# as a dictionary
+- name: filename
+  type: i4
+  start: 0xABC
+  width: 64
+  height: 64
+  flip_x: yes
+  flip_y: no
+```
+
+`ci` (paletted) segments have a `palettes: []` setting that represents the list of palettes that should be linked to the `ci`. For each linked palette, an image will be exported. The implicit value of `palettes` is a one-element list containing the name of the raster, which means palettes and rasters with the same name will automatically be linked.
+
+Palette segments can specify a `global_id`, which can be referred to from a `ci`'s `palettes` list. The `global_id` space is searched first, and this allows cross-segment links between palettes and rasters.
+
+We recommend using [pigment64](https://github.com/decompals/pigment64) to convert extracted images back into original formats.
+
+#### gfx
+
+`gfx` can be used to extract static f3dex ["display lists"](https://hackmd.io/@Roman971/Hk01jRxRr#Static-Data) into a .gfx.inc.c file, which is meant to be `#include`d from a source c file.
+
+These segments support an optional `data_only` attribute, which is False by default. If enabled, the extracted file will contain only the data rather than the enclosing symbol definition.
+
+Example output with `data_only` off (default):
+
+```c
+Gfx displayList[] = {
+    gsDPPipeSync(),
+    gsDPSetPrimColor(0, 0, 0x80, 0x80, 0x80, 0x80),
+    gsDPSetEnvColor(0x80, 0x80, 0x80, 0x80),
+    gsSPEndDisplayList(),
+};
+```
+
+to be used in a source c file like
+```c
+#include "example.gfx.inc.c"
+```
+
+Example output with `data_only` on:
+```c
+gsDPPipeSync(),
+gsDPSetPrimColor(0, 0, 0x80, 0x80, 0x80, 0x80),
+gsDPSetEnvColor(0x80, 0x80, 0x80, 0x80),
+gsSPEndDisplayList(),
+```
+
+to be used in a source c file like
+```c
+Gfx displayList[] = {
+  #include "example.gfx.inc.c"
+};
+```
+
+Some may prefer to define symbol names in source c files, rather than having splat be responsible for naming these symbols, which is why this option is provided.
+
+[Example usage](https://github.com/pmret/papermario/blob/c43d15e/ver/us/splat.yaml#L1707)
+
+#### vtx
+
+`vtx` can be used to extract arrays of Vtx struct data, into a .vtx.inc.c file, which is meant to be `#include`d from a source c file.
+
+This option also supports the `data_only` attribute. See the section on the `gfx` segment for more details.
+
+[Example usage](https://github.com/pmret/papermario/blob/c43d15e/ver/us/splat.yaml#L1706)
+
+#### rsp
+
+The `rsp` segment is used for disassembling RSP microcode. It is an extension of the `hasm` segment type and enables special instruction handling in the disassembler.
+
+#### ipl3
+
+The `ipl3` segment is used for disassembling ipl3 code. It is an extension of the `hasm` segment type and opts out of standard symbol-tracking behavior, since it lives in an unconventional memory space.
+
+#### Compressed segment types
+
+splat supports the compression types MIO0 and Yay0 with segment type names `mio0` and `yay0`, respectively. Both of these output a .bin file, which is expected to be re-compressed as part of the project's build system.
+The generated linker script then will expect a .`type`.o file to exist.
+
+For example, for a `yay0` segment named "john", splat will create a decompressed john.bin file. The build system should then compress this file into `john.Yay0.bin` and then turn that into an object named `john.Yay0.o`, which will be linked into the output rom.
+
+We recommend using [crunch64](https://github.com/decompals/crunch64) to re-compress MIO0 and Yay0 assets that are extracted with splat.
+
+### PS2
+
+#### lit4
+
+`lit4` is a segment that only contains single-precision floats.
+
+splat will try to disassemble all the data from this segment as individual floats whenever possible.
+
+#### lit8
+
+`lit8` is a segment that only contains double-precision floats.
+
+splat will try to disassemble all the data from this segment as individual doubles whenever possible.
+
+#### ctor
+
+`ctor` is used by certain compilers (like MWCCPS2) to store pointers to functions that initialize C++ global data objects.
+
+The disassembly of this section is tweaked to avoid confusing its data with other types of data, this is because the disassembler can sometimes get confused and disassemble a pointer as a float, string, etc.
+
+#### vtables
+
+`vtables` is used by certain compilers (like MWCCPS2) to store the virtual tables of C++ classes
+
+The disassembly of this section is tweaked to avoid confusing its data with other types of data, this is because the disassembler can sometimes get confused and disassemble a pointer as a float, string, etc.
+
+## General segment options
+
+All splat's segments can be passed extra options for finer configuration. Note that those extra options require to rewrite the entry using the dictionary yaml notation instead of the list one.
+
+#### linker_section_order
+
+**Description:**
+
+Allows overriding the section order used for linker script generation.
+
+Useful when a section of a file is not between the other sections of the same type in the ROM, for example a file having its data section between other files's rodata.
+
+Take in mind this option may need the `check_consecutive_segment_types` yaml option to be turned off.
+
+**Example:**
+
+```yaml
+- [0x400, data, file1]
+# data ends
+
+# rodata starts
+- [0x800, rodata, file2]
+- { start: 0xA00, type: data, name: file3, linker_section_order: .rodata }
+- [0xC00, rodata, file4]
+```
+
+This will created `file3.data.s` within the `asm` folder, but won't be reordered in the generated linker script to be placed on the data section.
+
+#### linker_section
+
+**Description:**
+
+Allows to override the `.section` directive that will be used when generating the disassembly of the corresponding section, without needing to write an extension segment. This also affects the section name that will be used during link time.
+
+Useful for sections with special names, like an executable section named `.start`
+
+**Example:**
+
+```yaml
+- { start: 0x1000, type: asm, name: snmain, linker_section: .start }
+- [0x1070, rdata, libc]
+- [0x10A0, rdata, main_030]
+```
+
+#### ld_fill_value
+
+Allows to specify the value of the `FILL` statement generated for this specific top-level segment of the linker script, ignoring the global configuration.
+
+It must be either an integer, which will be used as the parameter for the `FILL` statement, or `null`, which tells splat to not emit a `FILL` statement for this segment.
+
+If not set, then the global configuration is used. See ld_fill_value on the Configuration section.
+
+Defaults to the value of the global option.
+
+#### ld_align_segment_start
+
+Specify the current segment should be aligned before starting it.
+
+This option specifies the desired alignment value, or `null` if no alignment should be imposed on the segment start.
+
+If not set, then the global configuration is used. See ld_align_segment_start on the Configuration section.
+
+#### subalign
+
+Sub-alignment (in bytes) of sections.
+
+Only works on top-level segments
+
+`subalign` can be `null` to not force any specific alignment and use the built section's declared alignment instead.
+
+**Example:**
+
+```yaml
+    subalign: 4
+```
+
+Defaults to the global `subalign` option.
+
+#### suggestion_rodata_section_start
+
+splat is able to suggest where the rodata section may start by inspecting a corresponding data section (as long as the rodata section follows rodata and not the other way around).
+Don't trust this suggestion blindly since it may be incorrect, either because the rodata section may start a lot before than what splat suggests or splat even may be completely wrong and suggest something that
+actually is data as if it were rodata.
+
+This option allows turning off the suggestion for this segment in case you have checked the suggestion is not correct. This option is inherited from the parent segment if a subsegment does not specify it.
+
+This can be turned off globally, but it is not recommended to globally turn it off unless you are confident you have mapped every data/rodata section of every segment.
+
+Defaults to the global option.
+
+**Example:**
+
+```yaml
+  - name: boot
+    type: code
+    start: 0x001060
+    vram: 0x80000460
+    suggestion_rodata_section_start: False
+```
+
+#### pair_segment
+
+Allows pairing sections of two different segments together.
+
+The main purpose of this is to make the automatic rodata-to-function migration possible, since the default behavior only allows pairing different sections of the same name under the same segment only. This kind of ROM layout can be seen on some TLB games from N64 projects.
+
+This value expects the name of the other segment that should be paired to the current one. Only one of the two to-be-paired segments should have this attribute.
+
+**Example:**
+
+```yaml
+  - name:  init
+    type:  code
+    start: 0x00001000
+    vram:  0x10001000
+    pair_segment: init_data # This is the name of the following segment.
+    subsegments:
+      # -- snip --
+      - [0x15550, c, libultra/audio/init_15550]
+      # -- snip --
+
+  - name:  init_data
+    type:  code
+    start: 0x000290D0
+    vram:  0x800290D0
+    bss_size: 0x16690
+    # Note there's no `pair_segment: init` on this segment.
+    subsegments:
+      # -- snip --
+      - [0x2C6B0, .rodata, libultra/audio/init_15550]
+      # -- snip --
+```
+
+#### prioritized_segments
+
+A list of top-level segments.
+
+This segment is allowed to "see" the symbols from the segments on that list, even if it shouldn't given their `exclusive_ram_id`.
+
+This also allows control over how to disambiguate references over multiple overlay segments with overlaping addresses.
+
+Note the visibility is unidirectional; if you want two segments to see each other, you need to add a `prioritized_segments` on both, listing each other's names.
+
+```yaml
+  - type: code
+    name: volcano_assets
+    dir: volcano
+    start: 0x326C10
+    vram: 0x800FFF90
+    bss_size: 0x20
+    exclusive_ram_id: unk800FFF90
+
+  # -- SNIP --
+
+  - name: volcano_code
+    dir: volcano
+    type: code
+    start: 0x7272E0
+    vram: 0x802D60E0
+    bss_size: 0x170
+    exclusive_ram_id: level
+    prioritized_segments:
+      - volcano_assets
+```
+
+# splat (splitting console game binaries): vram classes
+
+Version 0.19.0 introduced `vram_classes`, a new top-level yaml section that can be used to help reduce duplicated data in your yaml and more clearly organize its memory layout.
+
+### Introduction
+Before vram classes, you might have had something like this in your yaml:
+
+```yaml
+- type: code
+  start: 0x4269D0
+  vram: 0x802A9000
+  vram_symbol: battle_move_end
+  subsegments: ...
+- type: code
+  start: 0x4273B0
+  vram: 0x802A9000  # notice same `vram` and `vram_symbol` for both segments
+  vram_symbol: battle_move_end
+  subsegments: ...
+```
+
+Having to duplicate the vram address and vram_symbol properties for potentially dozens of hundreds of overlay segments is tedious and pollutes your yaml with repeated information that can become out of sync. Enter vram_classes!
+
+```yaml
+- type: code
+  start: 0x4269D0
+  vram_class: maps
+  subsegments: ...
+- type: code
+  start: 0x4273B0
+  vram_class: maps
+  subsegments: ...
+```
+
+Here, we are telling splat that both of these segments use the `maps` vram class. We are now effectively pointing both segments to the same source of information. Now let's look at how vram classes are defined:
+
+### Format
+
+```yaml
+options:
+  ...
+  ld_use_symbolic_vram_addresses: True
+  ...
+vram_classes:
+  - { name: maps, vram: 0x802A9000, vram_symbol: battle_move_end }
+```
+
+`vram_classes` is a top-level yaml section that contains a list of vram classes. You can either define them in dict form (as seen above) or list form. However, for list form, only `name` and `vram` are supported (`[maps, 0x802A9000]`). If you want to specify other options, please use the dict form. The fields supported are as follows:
+
+- `name` (required): The name of the class
+
+- `vram` (required): The vram address to be used during disasembly. If `ld_use_symbolic_vram_addresses` is disabled or no `vram_symbol` or `follows_classes` properties are provided, this address will be used in the linker script.
+
+The following properties are optional and only take effect if `ld_use_symbolic_vram_addresses` is enabled:
+
+- `vram_symbol`: The name of the symbol to use in the linker script for this class.
+
+- `follows_classes`: A list of vram class names that this class must come after in memory. If we added `follows_classes: [apples, bananas]` to our above vram_class, this would make all `maps` segments start at the end of all `apples` and `bananas` segments.
+
+The internal linker script symbol name that is chosen for `follows_classes` is the name of the class followed by `_CLASS_VRAM`. You can override this by also specifying `vram_symbol`.
+
+# Recast and Detour (navigation meshes): Introduction
+
+### What is a Navmesh and how does it work?
+
+Most modern, complex 3D games rely on [navmeshes](https://en.wikipedia.org/wiki/Navigation_mesh) to drive their pathfinding and AI agent movement and navigation.
+
+A navmesh is a simplified view of the traversable area of a game world, optimized for AI pathfiding and movement calculations.  Navmeshes are usually built from the physics colliders of the world, since they define the areas an AI can legally exist.
+
+Triangles in a navmesh represent nodes in the pathfinding graph, and edges between adjacent polygons define connections between these nodes.  Pathfinding queries first construct a path consisting of a strip of adjacent polygons.  This represents the "corridor" of space that leads the agent to their goal.  That polygonal path is refined into sequence of line-segments through a [string-pulling algorithm](http://idm-lab.org/bib/abstracts/papers/socs20c.pdf).  Agents can then follow this sequence of waypoints to reach their goal.
+
+#### Agent Attributes
+
+A navmesh is usually tailored to a specific type of AI agent with a specific size and set of movement capabilities.  After all, the areas that a huge ogre, or a medium human, or a tiny mouse can move in are very different.  Because of this, it's often necessary to build multiple navmeshes for the same environment to accommodate different agent types.
+
+AI size is the most important attribute and is defined in Recast as a radius and height.  You can think of these values as representing either a cylinder or a capsule.
+
+A maximum slope value defines the steepest angle geometry a character can walk.  This helps ensure it doesn't try to walk up or down steep cliffs.
+
+Finally, a maximum "step up" height defines the highest obstacle an AI agent can step up.  This helps Recast know that an AI shouldn't get stuck thinking it can't step over a small curb or up a flight of stairs.
+
+### What is a Navmesh not?
+
+While a navmesh is a simplified version of a world's collision geometry, it is solving a fundamentally different problem.  Very often, navmesh generation will sacrifice some accuracy in favor of geometry simplification.  With navmesh pathfinding in games, it's more often than not better to have faster, slightly less accurate queries, than extremely-precise optimal paths.
+
+For these reasons you should not use the navmesh or paths generated by the navmesh as collision geometry or animation splines.  Detour provides an AI movement controller that demonstrates how path-following should work with the paths generated by navmesh path queries.
+
+### What is Recast Navigation?
+
+Recast is a set of tools for fully automating the navmesh building process, loading and streaming navmesh data, pathfidning and querying navmeshes at runtime, controlling AI agent movement, and more.  It was originally created by Mikko Mononen in 2009 and has shipped in countless indie games, AAA titles, and commercial and open-source game engines such as Unity, Unreal, Godot, and O3DE.
+
+Recast is roughly divided into two parts.  "Recast" is the process that automates the navmesh building process, and is what most games and game engines use.  "Detour" is the set of runtime systems for working with navmesh data, performing path queries, and controlling agent movement.
+
+## High-level overview of the Recast Navmesh-Building Process
+
+Recast builds navmeshes utilizing an mesh rasterization process.  This process takes your input geometry, converts it to voxels, performs transformations to refine and filter the voxel data, and then re-triangulates voxels into an output navmesh.  This has a number of benefits:
+
+* Robustly handles large amounts of overlapping geometry, small triangles, and imperfect geometry.
+* Allows for large amounts of customization and specialization of the navigation data.  Recasts's process allows you to hook in your own code for things like automated cover-point generation.
+* Clear, fine-grained performance/quality tradeoff.  By modifying the rasterization voxel size, it's possible to significantly alter the generation time and quality of the resulting navmesh to suit specific workflow or budget needs.
+* Issues with navmesh generation are easy to debug and visualize as voxels, rather than large sets of complex geometry.
+* The voxelization process allows for straightforward mesh re-building and streaming.
+
+Recast showcases two approaches to building navmeshes in the "RecastDemo" project.
+
+`Sample_SoloMesh.cpp` shows the basics of building a single navmesh for a small game world.  This process is the simplest version of working with Recast.  The build process is outlined in `Sample_SoloMesh::handleBuild`, but essentially breaks down to calling the following functions:
+
+```
+// Figure out how big the raster voxel grid will be based on the input geometry bounds.
+rcCalcGridSize
+
+// Voxelize the input geometry
+rcAllocHeightfield
+rcCreateHeightfield
+rcMarkWalkableTriangles
+rcRasterizeTriangles
+
+// Clean up the voxel data and filter out non-walkable areas.
+rcFilterLowHangingWalkableObstacles
+rcFilterLedgeSpans
+rcFilterWalkableLowHeightSpans
+
+// Consolidate the voxel data into a more compact representation
+rcAllocCompactHeightfield
+rcBuildCompactHeightfield
+
+// Further refine the voxel representation
+rcErodeWalkableArea
+rcBuildDistanceField
+rcBuildRegions
+
+// Triangulate the navmesh polygons from the voxel data
+rcAllocContourSet
+rcBuildContours
+rcAllocPolyMesh
+rcBuildPolyMesh
+
+// Package the mesh with additional metadata that's useful at runtime.
+rcAllocPolyMeshDetail
+rcBuildPolyMeshDetail
+
+// Cleanup
+rcFreeHeightField
+rcFreeCompactHeightfield
+rcFreeContourSet
+```
+
+# Recast and Detour (navigation meshes): Building & Integrating
+
+Recast is designed to be integrated into your project as source files and built with whatever build system you use.
+
+For building RecastDemo and for Recast library development there are [premake5](http://premake.github.io/) and [cmake](https://cmake.org/) build scripts.  Premake5 is recommended unless you're already familiar with cmake.
+
+### Building RecastDemo
+
+While Recast and Detour don't require any dependencies, RecastDemo requires SDL (not included), and the unit tests rely on Catch2 (included in the repository).
+
+The following steps outline the process to install SDL2 in the appropriate location and build RecastDemo with Premake and your local .  Before you begin, you'll need to [download](https://github.com/premake/premake-core/releases) and install premake5 and ensure that the `premake5` executable location is included in your system path.
+
+You can also reference the github actions build script `.github/Build.yaml` for examples of building with specific platform and toolchain combinations.
+
+#### Windows
+
+- Grab the latest SDL2 development library release from [here](https://github.com/libsdl-org/SDL) and unzip it into `RecastDemo/Contrib`.  Rename the SDL folder such that the path `RecastDemo/Contrib/SDL/lib/x86` is valid.
+- Navigate to the `RecastDemo` folder and run `premake5 vs2022`
+- Open `Build/vs2022/recastnavigation.sln` in Visual Studio 2022 or Jetbrains Rider.
+- Set `RecastDemo` as the startup project, build, and run.
+
+#### macOS
+
+- Grab the latest SDL2 development library dmg from [here](https://github.com/libsdl-org/SDL) and place `SDL2.framework` in `RecastDemo/Bin`
+- Navigate to the `RecastDemo` folder and run `premake5 xcode4`
+- Open `Build/xcode4/recastnavigation.xcworkspace` in XCode
+- Set the RecastDemo project as the target and build.
+
+#### Linux
+
+- Install SDL2 and its dependencies according to your distro's guidelines.
+- Navigate to the `RecastDemo` folder and run `premake5 gmake`
+- Navigate to `RecastDemo/Build/gmake` and run `make`
+- Navigate to `RecastDemo/Bin` and run `./RecastDemo`
+
+### Preprocessor Defines
+
+There are a few symbols you may wish to define when building Recast.
+
+| Symbol                  | Usage                                                                                                                    |
+|-------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| `RC_DISABLE_ASSERTS`    | Disables assertion macros. Useful for release builds that need to maximize performance. You can also customize Recasts's assetion behavior with your own assertion handler.  See `RecastAssert.h` and `DetourAssert.h`.
+| `DT_POLYREF64`          | Use 64 bit (rather than 32 bit) polygon ID references. Generally not needed, but sometimes useful for very large worlds. |
+| `DT_VIRTUAL_QUERYFILTER`| Define this if you plan to sub-class `dtQueryFilter`. Enables the virtual destructor in `dtQueryFilter`.                 |
+
+### Running Unit tests
+
+- Follow the instructions to build RecastDemo above.  Premake should generate another build target called "Tests".
+- Build the "Tests" project.  This will generate an executable named "Tests" in `RecastDemo/Bin/`
+- Run the "Tests" executable.  It will execute all the unit tests, indicate those that failed, and display a count of those that succeeded.  Check out the [Catch2 documentation](https://github.com/catchorg/Catch2/blob/devel/docs/command-line.md#top) for information on additional command line options.
+
+### Integration
+
+There are a few ways to integrate Recast and Detour into your project.  Source integration is the most popular and most flexible, and is what the project was designed for from the beginning.
+
+#### Source Integration
+
+It is recommended to add the source directories `DebugUtils`, `Detour`, `DetourCrowd`, `DetourTileCache`, and `Recast` directly into your project depending on which parts of the project you need. For example your level building tool could include `DebugUtils`, `Recast`, and `Detour`, and your game runtime could just include `Detour`.
+
+- *Recast*: Core navmesh building system.
+- *Detour*: Runtime navmesh interface and query system
+- *DetourCrowd*: Runtime movement, obstacle avoidance and crowd sim systems
+- *DetourTileCache*: Runtime navmesh dynamic obstacle and re-baking system
+
+#### Installation through vcpkg
+
+If you are using the [vcpkg](https://github.com/Microsoft/vcpkg/) dependency manager you can alternatively download, build, and install Recast with:
+
+```
+vcpkg install recast
+```
+
+### Customizing Allocation Behavior
+
+Recast and Detour strive to avoid heap allocations whenever possible.  In the cases where they are needed, all allocations are routed through allocation functions that by default just wrap `malloc` and `free`.  Additionally, the `rcAllocHint` enum gives some coarse-grained information about the intended lifetime of the allocation.
+
+You can specify your own `rcAllocFunc` and `rcFreeFunc` in `RecastAlloc.cpp` (and similarly in `DetourAlloc.cpp`) to tune heap usage to your specific needs.
+
+### A Note on DLL exports and C API
+
+Recast does not yet provide a stable C API for use in a DLL or as bindings for another language.  The design of Recast relies on some C++ specific features, so providing a stable API is not easy without a few significant changes to Recast.
+
+There are a number of projects that offer unofficial language bindings for Recast, but official support for a C API is currently on our development roadmap.
+
+# Recast and Detour (navigation meshes): FAQ
+
+### Which C++ version and features do Recast use?
+
+All code in Recast and Detour strictly adheres to the following:
+
+* C++98
+* no STL
+* no exceptions
+* no RTTI
+* minimal inheritance
+* minimal templates
+
+RecastDemo is a bit looser with these requirements, as it's only meant to showcase Recast usage and functionality, not be part of a shipped product.
+
+### What coordinate system and triangle winding order does Recast use?
+
+Recast expects clockwise-winding triangles and uses a right-handed, Y-up coordinate system.
+
+### Why doesn't Recast use STL/Exceptions/RTTI/C++11/my favorite C++ feature?
+
+Recast has always strived to maximize its ease of integration into an existing codebase, its portability to unique platforms, and its runtime performance.  Recast was forged in the fires of game development, and as such follows the cultural norms of the games industry.
+
+For example, some platforms have limited C++ compilers and STL implementations, so avoiding newer C++ features and the STL entirely helps tremendously when working in those environments.  Additionally, exceptions and RTTI require a non-trivial runtime overhead to support.  This is in conflict with Recast's goal of maximum performance.
+
+### How do I use Recast to build a navmesh?
+
+The process is thoroughly outlined and documented in the RecastDemo project.  `Sample_SoloMesh.cpp` is a good introduction to the general process of building a navmesh.  It builds a single, unified navmesh and is the simpler and more limited of the two examples.  `Sample_TileMesh.cpp` builds a tiled navmesh that supports all of Recast and Detour's features around dynamic obstacles and runtime re-meshing.
+
+### How do Recast and Detour handle memory allocations?
+
+Recast and Detour strive to avoid heap allocations whenver possible.  When heap allocations are necessary, they are routed through centralized allocation and de-allocation functions.  These centralized functions allow you to optionally override them with custom allocator implementations, but just use `malloc` and `free` by default.  Check out `RecastAlloc.h` and `DetourAlloc.h` for more.
+
+### Does Recast do any logging?
+
+Yes and no: recast provides a `log(...)` function through `rcContext`. There are currently 3 levels: progress, warning, and error. If logging is enabled, the context calls the doLog() virtual function which is empty by default.
+
+### What are the dependencies for RecastDemo?
+
+* SDL 2
+* OpenGL
+* GLU
+
+# Recast and Detour (navigation meshes): 🚀 Features
+
+<h3><b>Recast Navigation</b></h3>
+    <i>State-of-the-art navmesh generation and navigation for games.</i>
+
+* 🤖 **Automatic** - Recast can generate a navmesh from any level geometry you throw at it
+* 🏎️ **Fast** - swift turnaround times for level designers
+* 🧘 **Flexible** - detailed customization options and modular design let you tailor functionality to your specific needs
+* 🚫 **Dependency-Free** - building Recast & Detour only requires a C++98-compliant compiler
+* 💪 **Industry Standard** - Recast powers AI navigation features in Unity, Unreal, Godot, O3DE and countless AAA and indie games and engines
+
+Recast Navigation is divided into multiple modules, each contained in its own folder:
+
+- `Recast/` - Navmesh generation
+- `Detour/` - Runtime loading of navmesh data, pathfinding, navmesh queries
+- `DetourTileCache/` - Navmesh streaming.  Useful for large levels and open-world games
+- `DetourCrowd/` - Agent movement, collision avoidance, and crowd simulation
+- `DebugUtils/` - API for drawing debug visualizations of navigation data and behavior
+- `Tests/` - Unit tests
+- `RecastDemo/` - Standalone, comprehensive demo app showcasing all aspects of Recast & Detour's functionality
+
+### ⚡ Getting Started
+
+Check out BuildingAndIntegrating.md for information on how to build the comprehensive RecastDemo project, as well as guidance on integrating Recast & Detour into your own project.
+
+If you are new to Recast & Detour, check out Sample_SoloMesh.cpp in RecastDemo to get started with building navmeshes and NavMeshTesterTool.cpp for building paths with Detour.
+
+### ⚙ How it Works
+
+Recast constructs a navmesh through a multi-step mesh rasterization process.
+
+1. First Recast rasterizes the input triangle meshes into voxels.
+2. Voxels in areas where agents would not be able to move are filtered and removed.
+3. The walkable areas described by the voxel grid are then divided into sets of polygonal regions.
+4. The navigation polygons are generated by re-triangulating the generated polygonal regions into a navmesh.
+
+You can use Recast to build a single navmesh, or a tiled navmesh.
+Single meshes are suitable for many simple, static cases and are easy to work with.
+Tiled navmeshes are more complex to work with but better support larger, more dynamic environments.  Tiled meshes enable advance Detour features like re-baking, heirarchical path-planning, and navmesh data-streaming.
+
+### 📚 Documentation & Links
+
+Official documentation is available at [recastnav.com](https://recastnav.com)
+
+Docs are generated via [Doxygen](https://www.doxygen.nl/) from source file comments and from markdown files in the `Docs/` directory.
+
+- Development Roadmap
+- Changelog
+- Contribution Guidelines
+- Code of Conduct
+- [Github](https://github.com/recastnavigation/recastnavigation)
+
+### ❤ Community
+
+Ask questions, voice ideas, or request new features over on [Github Discussions](https://github.com/recastnavigation/recastnavigation/discussions) or on our old [Google Group](http://groups.google.com/group/recastnavigation) list.
+
+Check out the Development Roadmap to see what features and functionality you might be able to help with, and the Contribution Guidelines for information on how to make contributions.
+
+Our Code of Conduct applies to all Recast Navigation community channels.
+
+### ⚖ License
+
+Recast & Detour is licensed under the ZLib license. See License.txt for more.
 
 # Lua 5.1: Lua 5.1 Reference Manual
 

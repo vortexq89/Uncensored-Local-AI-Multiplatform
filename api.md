@@ -5,6 +5,33 @@ A collection of openly licensed references. Each page is under the license of it
 - OpenAPI Specification: copyright The Linux Foundation. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. From https://github.com/oai/openapi-specification (4f86429, 2026-10-18), 3 pages.
 - gRPC: copyright The gRPC Authors. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. From https://github.com/grpc/grpc.io (a71aa72, 2026-12-21), 27 pages.
 - GraphQL specification: copyright the GraphQL contributors. Open Web Foundation Agreement 1.0, https://www.openwebfoundation.org/the-agreements. From https://github.com/graphql/graphql-spec (bfcc722, 2026-11-13), 8 pages.
+- mitmproxy (inspecting and changing HTTPS traffic): copyright Aldo Cortesi and the mitmproxy contributors. MIT, text below. From https://github.com/mitmproxy/mitmproxy (484d8a5b, 2026-12-18), 29 pages. Half of them changed in 2025 or later.
+
+## License texts
+
+### mitmproxy (inspecting and changing HTTPS traffic)
+
+```text
+Copyright (c) 2013, Aldo Cortesi. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 # OpenAPI Specification: OpenAPI Specification
 
@@ -26085,3 +26112,3038 @@ encode the same value, they also have observably different property orderings.
 
 Note: This does not violate the JSON spec, as clients may still interpret
 objects in the response as unordered Maps and arrive at a valid value.
+
+# mitmproxy (inspecting and changing HTTPS traffic): API Changelog
+
+We try to avoid them, but this page lists breaking changes in the mitmproxy addon API.
+
+### mitmproxy 12
+
+The Contentviews API has drastically simplified, see the new [contentview documentation] for details.
+
+[contentview documentation]:
+
+`mitmproxy.dns.Message` has been renamed to `mitmproxy.dns.DNSMessage`.
+
+### mitmproxy 9.1
+
+`mitmproxy.connection.Client` and `mitmproxy.connection.Server` now accept keyword arguments only.
+
+### mitmproxy 9.0
+
+##### Logging
+
+We've deprecated mitmproxy's homegrown logging system in favor of Python's builtin `logging` module.
+This means that addons should now use standard logging functionality instead of `mitmproxy.ctx.log`:
+
+```python
+# Deprecated:
+from mitmproxy import ctx
+
+ctx.log.info("hello world")
+
+# New:
+import logging
+
+logging.info("hello world")
+```
+
+Accordingly, the `add_log` event has been deprecated. Developers who rely on log entries should register their own
+`logging.Handler` instead. An example for this can be found in the `EventStore` addon.
+
+### mitmproxy 7.0
+
+##### Connection Events
+
+We've revised mitmproxy's connection-specific event hooks as part of the new proxy core. The `.client_conn` and
+`.server_conn` objects have major API changes across the board. See the new
+event hook documentation for details.
+
+| Attribute      | Client (v6) | Server (v6)       | mitmproxy v7 |
+|----------------|-------------|-------------------|--------------|
+| Remote IP:Port | `.address`  | `.ip_address`     | `.peername`  |
+| Local IP:Port  | ❌          | `.source_address` | `.sockname`  |
+| Remote Domain  | N/A         | `.address`        | `.address`   |
+
+As the passed objects are different now, we've also taken this opportunity to introduce more consistent event names:
+
+| mitmproxy 6        | mitmproxy 7           |
+| ------------------ | --------------------- |
+| `clientconnect`    | `client_connected`    |
+| `clientdisconnect` | `client_disconnected` |
+| ❌                 | `server_connect`      |
+| `serverconnect`    | `server_connected`    |
+| `serverdisconnect` | `server_disconnected` |
+
+##### Logging
+
+The `log` event has been renamed to `add_log`. This fixes a consistent source of errors where users imported
+modules with the name "log", which were then inadvertently picked up.
+
+##### Contentviews
+
+Contentviews now implement `render_priority` instead of `should_render`. This enables additional specialization, for
+example one can now write contentviews that pretty-print only specific JSON responses.
+See the contentview.py example for details.
+
+##### WebSocket Flows
+
+mitmproxy 6 had a custom WebSocketFlow class, which had
+[ugly co-dependencies with the related HTTPFlow](https://github.com/mitmproxy/mitmproxy/issues/4425). Long story short,
+WebSocketFlow is no more and instead HTTPFlow has a neat
+`.websocket` attribute. All WebSocket flows are now passed
+the originating `HTTPFlow` with this attribute set. As always, existing dumpfiles are automatically converted on load.
+
+##### Certificates
+
+mitmproxy now uses `cryptography` instead of `pyOpenSSL` to generate certificates. As a consequence, the API of
+`mitmproxy.certs` has changed.
+
+##### HTTP Headers
+
+`mitmproxy.net.http.Headers` -> `mitmproxy.http.Headers` for consistency.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Custom Commands
+
+## Commands
+
+Commands allow users to actively interact with addons - querying their state,
+commanding them to perform actions, and having them transform data. Like
+options, commands are typed, and both
+invocations and data returned from commands are checked at runtime. Commands are
+a very powerful construct - for instance, all user interaction in mitmproxy
+console are built by binding commands to keys.
+
+### Simple example
+
+Let's begin with a simple example.
+
+To see this example in action, start mitmproxy console with the addon loaded:
+
+```bash
+> mitmproxy -s ./examples/addons/commands-simple.py
+```
+
+Now, make sure the event log is showing, and then execute the command at the
+prompt (started by typing ":"):
+
+```
+:myaddon.inc
+```
+
+Notice that tab completion works - our addon command has complete parity with
+builtin commands. There are a few things to note about this example:
+
+- Commands are declared through the `command.command` decorator. Each command
+  has a unique name - by convention, we use period-separated names, with the
+  name of the addon as a prefix.
+- Annotating commands with types is mandatory, including the return type (in
+  this case `None`). This allows mitmproxy to support addon commands throughout
+  its toolset - runtime invocations are type checked, addon commands are
+  included in the built-in help, the command editor in mitmproxy console can
+  perform sophisticated completion and error checking, and so forth.
+
+### Working with flows
+
+Since command arguments are typed, we can provide special conveniences for
+working with certain important data types. The most useful of these are the
+`Flows` classes that represent mitmproxy traffic.
+
+Consider the following addon:
+
+The `myaddon.addheader` command is quite simple: it takes a sequence of flows,
+and adds a header to every request. The really interesting aspect of this
+example is how users specify flows. Because mitmproxy can inspect the type
+signature, it can expand a text flow selector into a sequence of flows for us
+transparently. This means that the user has the full flexibility of flow
+filters available. Let's try it out.
+
+Start by loading the addon into mitmproxy and sending some traffic through so we
+have flows to work with:
+
+```bash
+> mitmproxy -s ./examples/addons/commands-flows.py
+```
+
+We can now invoke our toy command in various ways. Let's begin by running it
+just on the currently focused flow:
+
+```
+:myaddon.addheader @focus
+```
+
+We can also invoke it on all flows:
+
+```
+:myaddon.addheader @all
+```
+
+Or only flows from **google.com**:
+
+```
+:myaddon.addheader ~d google.com
+```
+
+What's more, we can trivially bind these commands to keyboard shortcuts within
+mitmproxy if we plan to use them frequently. Flow selectors combined with
+commands are amazingly powerful, and lets us build and expose re-usable functions
+for operating on flows.
+
+### Paths
+
+Commands can take an arbitrary number of arguments. Let's build on the previous
+example to illustrate this, and also demonstrate another special type: paths.
+
+Our command calculates a histogram of the domains in the specified set of flows,
+and writes it to a path which is specified as the second argument to the
+command. Try invoking it like this:
+
+```
+:myaddon.histogram @all /tmp/xxx
+```
+
+Notice that mitmproxy provides tab completion both for the flow specification
+and the path.
+
+### Supported Types
+
+The following types are supported for options. If you need to use a type not
+listed here, please send us a pull request.
+
+- Primitive types: `str`, `int`, `bool`
+- Sequences: `typing.Sequence[str]`
+- Flows and flow sequences: `flow.Flow` and `typing.Sequence[flow.Flow]`
+- Multiple choice strings: `types.Choice`
+- Meta-types: `types.Command` and `types.Arg`. These are for constructing
+  commands that invoke other commands. This is most commonly useful in
+  keybinding - see the built-in mitmproxy console keybindings for a rich suite
+  of examples.
+- Data types: `types.CutSpec` and `types.Data`. The cuts mechanism is in alpha
+  at the moment, and provides a convenient way to snip up flow data.
+- Path: `types.Path`
+
+# mitmproxy (inspecting and changing HTTPS traffic): Custom Contentviews
+
+Contentviews pretty-print binary message data (e.g. HTTP response bodies) that would otherwise be hard to understand for
+humans. Some contentviews are also _interactive_, i.e. the pretty-printed representation can be edited and mitmproxy
+will re-encode it into a binary message.
+
+### Simple Example
+
+All contentviews implement the [Contentview] base class:
+
+To use this contentview, load it as a regular addon:
+
+```shell
+mitmproxy -s examples/addons/contentview.py
+```
+
+Like all other mitmproxy addons, contentviews are hot-reloaded when their file contents change.
+mitmproxy (but not mitmweb) will automatically re-render the contentview as well.
+
+For more details, see the [`mitmproxy.contentviews` API documentation].
+
+### Syntax Highlighting
+
+Contentviews always return an unstyled `str`, but they can declare that their output matches one of the
+predefined [`SyntaxHighlight` formats]. In particular, binary formats may prettify to YAML (or JSON) and
+use the YAML highlighter.
+
+The list of supported formats is currently limited, but the implementation is based on [tree-sitter]
+and easy to extend (see the [`mitmproxy-highlight` crate]).
+
+### Interactive Contentviews
+
+The following example implements an interactive contentview that allows users to perform edits on the prettified
+representation:
+
+[`mitmproxy.contentviews` API documentation]:
+[Contentview]:
+[`SyntaxHighlight` formats]:
+[`mitmproxy-highlight` crate]: https://github.com/mitmproxy/mitmproxy_rs/tree/main/mitmproxy-highlight/src
+[tree-sitter]: https://tree-sitter.github.io/tree-sitter/
+
+# mitmproxy (inspecting and changing HTTPS traffic): Event Hooks
+
+Addons hook into mitmproxy's internal mechanisms through event hooks. These are
+implemented on addons as methods with a set of well-known names. Many events
+receive `Flow` objects as arguments - by modifying these objects, addons can
+change traffic on the fly. For instance, here is an addon that adds a response
+header with a count of the number of responses seen:
+
+### Available Hooks
+
+The following addons list all available event hooks.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Custom Options
+
+## Options
+
+At the heart of mitmproxy is a global options store, containing the settings
+that determine the behaviour of both mitmproxy and its addons. Options can be
+read from a configuration file, set on the command-line and changed
+interactively by users on the fly.
+
+All options are annotated with one of a set of supported types. Mitmproxy knows
+how to serialise and deserialise these types, and has standard ways of
+presenting typed values for editing in interactive programs. Attempting to set a
+value with the wrong type will result in an error. This means that addon options
+get full support throughout mitmproxy's toolchain simply by declaring a type.
+
+### Simple example
+
+The `load` event receives an instance of `mitmproxy.addonmanager.Loader`, which
+allows addons declare options and commands. In this case, the addon adds a
+single `addheader` option with type `bool`. Let's try this out by running the
+script in mitmproxy console:
+
+```bash
+> mitmproxy -s ./examples/addons/options-simple.py
+```
+
+You can now use CURL to make a request through the proxy like this:
+
+```bash
+> env http_proxy=http://localhost:8080 curl -I http://google.com
+```
+
+If you run this request immediately, you'll notice that no count header is
+added. This is because our default value for the option was `false`. Press `O`
+to enter the options editor, and find the `addheader` option. You'll notice that
+mitmproxy knows this is a boolean, and lets you toggle the value between true
+and false. Set the value to `true`, and you should see a result something like
+this:
+
+```bash
+> env http_proxy=http://localhost:8080 curl -I http://google.com
+HTTP/1.1 301 Moved Permanently
+Location: http://www.google.com/
+Content-Length: 219
+count: 1
+```
+
+When this addon is loaded, the `addheader` setting is available in the
+persistent YAML configuration file. You can
+also over-ride the value directly from the command-line for any of the tools
+using the `--set` flag:
+
+```bash
+mitmproxy -s ./examples/addons/options-simple.py --set addheader=true
+```
+
+### Handling configuration updates
+
+Sometimes, simply testing the value of an option from an event is not
+sufficient. Instead, we want to act immediately when an option is changed by the
+user. This is what the `configure` event is for - when it is triggered, it
+receives a set of changed options. An addon can check if an option is in this
+set, and then read the value from the options object on the context.
+
+One common use for this function is to check that an option is valid, and give
+the user feedback if it's not. If an `exceptions.OptionsError` exception is
+raised during configure, all the changes in the update are automatically rolled
+back, and an error is displayed to the user. Let's see an example.
+
+There are a few things to note here. First, the option we add uses
+`typing.Optional`. This signals to mitmproxy that `None` is a valid value for
+this option - that is, it can be unset. Second, the `configure` method is first
+called with our default value (`None`), and then later with an updated value if
+the option is changed. If we try to load the script with an incorrect value, we
+now see an error:
+
+```
+> mitmdump -s ./examples/addons/options-configure.py --set addheader=1000
+Loading script: ./examples/addons/options-configure.py
+/Users/cortesi/mitmproxy/mitmproxy/venv/bin/mitmdump: addheader must be <= 100
+```
+
+### Supported Types
+
+The following types are supported for options.
+
+- Primitive types - `str`, `int`, `float`, `bool`.
+- Optional values, annotated using `typing.Optional`.
+- Sequences of values, annotated using `collections.abc.Sequence`.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Overview
+
+## Addons
+
+Mitmproxy's addon mechanism is an exceptionally powerful part of mitmproxy. In fact, much of mitmproxy's own
+functionality is defined in
+[a suite of built-in addons](https://github.com/mitmproxy/mitmproxy/tree/main/mitmproxy/addons),
+implementing everything from functionality like
+anticaching and sticky cookies to our onboarding webapp.
+
+Addons interact with mitmproxy by responding to events, which allow them to hook into and
+change mitmproxy's behaviour. They are configured through options, which can be set in
+mitmproxy's config file, changed interactively by users, or passed on the command-line. Finally, they can expose
+commands, which allows users to invoke their actions either directly or by binding
+them to keys in the interactive tools.
+
+## Anatomy of an addon
+
+Above is a simple addon that keeps track of the number of flows (or more
+specifically HTTP requests) we've seen. Every time it sees a new flow, it
+increments and logs its tally. The output can be found in the event log in the
+interactive tools, or on the console in mitmdump.
+
+Take it for a spin and make sure that it does what it's supposed to, by loading
+it into your mitmproxy tool of choice. We'll use mitmdump in these examples,
+but the flag is identical for all tools:
+
+```bash
+mitmdump -s ./anatomy.py
+```
+
+Here are a few things to note about the code above:
+
+- Mitmproxy picks up the contents of the `addons` global list and loads what it
+  finds into the addons mechanism.
+- Addons are just objects - in this case our addon is an instance of `Counter`.
+- The `request` method is an example of an *event*. Addons simply implement a
+  method for each event they want to handle. Each event and its signature are documented
+  in the API documentation.
+
+## Abbreviated Scripting Syntax
+
+Sometimes, we would like to write a quick script without going through the trouble of creating a class.
+The addons mechanism has a shorthand that allows a module as a whole to be treated as an addon object.
+This lets us place event handler functions in the module scope.
+For instance, here is a complete script that adds a header to every request:
+
+## Developing Addons
+
+### Live Reloading
+
+Scripts loaded with `-s path/to/script.py` are watched for changes.
+Whenever the file's modification time changes, mitmproxy unregisters the
+old module, re-imports the file, and re-registers the new addon — without
+restarting the proxy or losing the state of any other addons or in-flight
+flows. This means you can edit your addon in your editor and the changes
+take effect on the next save (within roughly one second).
+
+Errors raised at import time, in `configure`, or in `running` are logged
+to the event log and the previous version of the addon is left
+unregistered. Fix the error and save the file again to retry. Errors
+raised inside event handlers (`request`, `response`, …) are logged but do
+not unload the addon.
+
+### Testing Addons
+
+Because addons are regular Python files, the easiest way to unit-test
+them is to import the module from your test, instantiate the addon, and
+call the event handler directly. For more complex testing needs,
+see [`test/mitmproxy/addons`](https://github.com/mitmproxy/mitmproxy/tree/main/test/mitmproxy/addons)
+(but please note that internal testing helpers have no guaranteed stable API).
+
+# mitmproxy (inspecting and changing HTTPS traffic): User Interface
+
+First of all, we need to become familiar with mitmproxy's user interface.
+Open the terminal window in which you started mitmproxy.
+You are in the default view of mitmproxy, which shows a list of flows.
+You should see your browser's HTTP requests to load this tutorial.
+mitmproxy adds rows to the view as new requests come in.
+
+In the next lesson, you will learn to intercept requests before sending them to the server.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Intercept Requests
+
+A powerful feature of mitmproxy is the interception of requests.
+An intercepted request is paused so that the user can modify (or discard) the request before sending it to the server.
+mitmproxy's `set intercept` command configures interceptions.
+The command is bound to shortcut `i` by default.
+
+Intercepting *all* requests is usually not desired as it constantly interrupts your browsing.
+Thus, mitmproxy expects a flow filter expression as the first argument to `set intercept` to selectively intercept requests.
+In the tutorial below we use the flow filter `~u <regex>` that filters flows by matching the regular expressing on the URL of the request.
+
+In the next lesson, you will learn to modify intercepted flows before sending them to the server.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Modify Requests
+
+In the previous step we resumed intercepted requests without changes.
+The full power of interceptions comes to play when we modify an intercepted request before forwarding it to its destination.
+You can continue with the window and the already configured interception rule from the previous step.
+
+In the next lesson, you will learn to replay previous flows.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Replay Requests
+
+Another powerful feature of mitmproxy is replaying previous flows.
+Two types of replays are supported:
+
+* **Client-side Replay:** mitmproxy replays previous client requests, i.e., sends the same request to the server again.
+* **Server-side Replay:** mitmproxy replays server responses for requests that match an earlier recorded request.
+
+In this tutorial we focus on the more common use case of client-side replays.
+See the docs for more info on server-side replay.
+
+You are almost done with this tutorial. In the last step you find more mitmproxy-related resources to discover.
+
+# mitmproxy (inspecting and changing HTTPS traffic): What's Next
+
+Congratulations! You have successfully completed the mitmproxy tutorial. 🎉
+
+In this tutorial we have used mitmproxy to inspect requests initiated by curl.
+You probably also want to inspect web traffic from your browser or some other tool.
+To do so, you need to configure mitmproxy as your client's proxy.
+
+This tutorial only covered the most fundamental mitmproxy features. We recommend strongly to skim through the following
+section as well, which describes most core concepts in more detail.
+
+## Feedback?
+
+We hope this tutorial was worthwhile and helped you getting up to speed with mitmproxy.
+Is there anything you feel is missing? Or anything that is not clear? Please let us know in our   dedicated issue on GitHub .
+
+# mitmproxy (inspecting and changing HTTPS traffic): Certificates
+
+## About Certificates
+
+Mitmproxy can decrypt encrypted traffic on the fly, as long as the client trusts
+mitmproxy's built-in certificate authority. Usually this means that the mitmproxy CA
+certificate has to be installed on the client device.
+
+### Quick Setup
+
+By far the easiest way to install the mitmproxy CA certificate is to use the
+built-in certificate installation app. To do this, start mitmproxy and
+configure your target device with the correct proxy settings. Now start a
+browser on the device, and visit the magic domain [mitm.it](http://mitm.it/). You should see
+something like this:
+
+Click on the relevant icon, follow the setup instructions for the platform
+you're on and you are good to go.
+
+### The mitmproxy certificate authority
+
+The first time mitmproxy is run, it creates the keys for a certificate
+authority (CA) in the config directory (`~/.mitmproxy` by default).
+This CA is used for on-the-fly generation of dummy certificates for each visited website.
+Since your browser won't trust the mitmproxy CA out of the box, you will either need to click through a TLS certificate
+warning on every domain, or install the CA certificate once so that it is trusted.
+
+The following files are created:
+
+| Filename              | Contents                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| mitmproxy-ca.pem      | The certificate **and the private key** in PEM format.                               |
+| mitmproxy-ca-cert.pem | The certificate in PEM format. Use this to distribute on most non-Windows platforms. |
+| mitmproxy-ca-cert.p12 | The certificate in PKCS12 format. For use on Windows.                                |
+| mitmproxy-ca-cert.cer | Same file as .pem, but with an extension expected by some Android devices.           |
+
+For security reasons, the mitmproxy CA is generated uniquely on the first start and
+is not shared between mitmproxy installations on different devices. This makes sure
+that other mitmproxy users cannot intercept your traffic.
+
+#### Installing the mitmproxy CA certificate manually
+
+Sometimes using the quick install app is not an option and you need to install the CA manually.
+Below is a list of pointers to manual certificate installation
+documentation for some common platforms. The mitmproxy CA cert is located in
+`~/.mitmproxy` after it has been generated at the first start of mitmproxy.
+
+- curl on the command line:
+  `curl --proxy 127.0.0.1:8080 --cacert ~/.mitmproxy/mitmproxy-ca-cert.pem https://example.com/`
+- wget on the command line:
+  `wget -e https_proxy=127.0.0.1:8080 --ca-certificate ~/.mitmproxy/mitmproxy-ca-cert.pem https://example.com/`
+- [macOS](https://support.apple.com/guide/keychain-access/add-certificates-to-a-keychain-kyca2431/mac)
+- [macOS (automated)](https://www.dssw.co.uk/reference/security.html):
+  `sudo security add-trusted-cert -d -p ssl -p basic -k /Library/Keychains/System.keychain ~/.mitmproxy/mitmproxy-ca-cert.pem`
+- Ubuntu/Debian
+- [Fedora](https://docs.fedoraproject.org/en-US/quick-docs/using-shared-system-certificates/#proc_adding-new-certificates)
+- [Arch Linux](https://wiki.archlinux.org/title/Transport_Layer_Security#Add_a_certificate_to_a_trust_store)
+- [Mozilla Firefox](https://wiki.mozilla.org/MozillaRootCertificate#Mozilla_Firefox)
+- [Chrome on Linux](https://stackoverflow.com/a/15076602/198996)
+- [iOS](http://jasdev.me/intercepting-ios-traffic)
+  On recent iOS versions you also need to enable full trust for the mitmproxy
+  root certificate:
+    1. Go to Settings > General > About > Certificate Trust Settings.
+    2. Under "Enable full trust for root certificates", turn on trust for
+       the mitmproxy certificate.
+- iOS Simulator
+  1. Ensure the macOS machine running the emulator is configured to use mitmproxy in its network settings.
+  2. Open Safari on the emulator and visit `mitm.it` to download the iOS certificate.
+  3. Navigate to Settings > General > VPN & Device Management to install the certificate.
+  4. Go to Settings > About > Certificate Trust Settings and enable trust for the installed root certificate.
+- [Java](https://docs.oracle.com/cd/E19906-01/820-4916/geygn/index.html):
+  `sudo keytool -importcert -alias mitmproxy -storepass changeit -keystore $JAVA_HOME/lib/security/cacerts -trustcacerts -file ~/.mitmproxy/mitmproxy-ca-cert.pem`
+- [Android/Android Simulator](http://wiki.cacert.org/FAQ/ImportRootCert#Android_Phones_.26_Tablets)
+- [Windows](https://web.archive.org/web/20160612045445/http://windows.microsoft.com/en-ca/windows/import-export-certificates-private-keys#1TC=windows-7)
+- [Windows (automated)](https://technet.microsoft.com/en-us/library/cc732443.aspx):
+  `certutil -addstore root mitmproxy-ca-cert.cer`
+
+#### Upstream Certificate Sniffing
+
+When mitmproxy receives a request to establish TLS (in the form of a ClientHello message), it puts the client on hold
+and first makes a connection to the upstream server to "sniff" the contents of its TLS certificate.
+The information gained -- Common Name, Organization, Subject Alternative Names -- is then used to generate a new
+interception certificate on-the-fly, signed by the mitmproxy CA. Mitmproxy then returns to the client and continues
+the handshake with the newly-forged certificate.
+
+Upstream cert sniffing is on by default, and can optionally be disabled by turning the `upstream_cert` option off.
+
+#### Certificate Pinning
+
+Some applications employ [Certificate
+Pinning](https://en.wikipedia.org/wiki/HTTP_Public_Key_Pinning) to prevent
+man-in-the-middle attacks. This means that **mitmproxy's**
+certificates will not be accepted by these applications without modifying them.
+If the contents of these connections are not important, it is recommended to use
+the ignore_hosts feature to prevent
+**mitmproxy** from intercepting traffic to these specific
+domains. If you want to intercept the pinned connections, you need to patch the
+application manually. For Android and (jailbroken) iOS devices, various tools
+exist to accomplish this:
+
+ - [apk-mitm](https://github.com/shroudedcode/apk-mitm) is a CLI application that automatically removes certificate
+   pinning from Android APK files.
+ - [objection](https://github.com/sensepost/objection) is a runtime mobile exploration toolkit powered by Frida,
+   which supports certificate pinning bypasses on iOS and Android.
+ - [ssl-kill-switch2](https://github.com/nabla-c0d3/ssl-kill-switch2) is a blackbox tool to disable certificate pinning
+   within iOS and macOS applications.
+ - [android-unpinner](https://github.com/mitmproxy/android-unpinner) modifies Android APKs to inject Frida and HTTP Toolkit's unpinning scripts.
+
+*Please propose other useful tools using the "Edit on GitHub" button on the top right of this page.*
+
+### Using a custom server certificate
+
+You can use your own (leaf) certificate by passing the `--certs
+[domain=]path_to_certificate` option to mitmproxy. Mitmproxy then uses the
+provided certificate for interception of the specified domain instead of
+generating a certificate signed by its own CA.
+
+The certificate file is expected to be in the PEM format. You can include
+intermediary certificates right below your leaf certificate, so that your PEM
+file roughly looks like this:
+
+    -----BEGIN PRIVATE KEY-----
+    <private key>
+    -----END PRIVATE KEY-----
+    -----BEGIN CERTIFICATE-----
+    <cert>
+    -----END CERTIFICATE-----
+    -----BEGIN CERTIFICATE-----
+    <intermediary cert (optional)>
+    -----END CERTIFICATE-----
+
+For example, you can generate a certificate in this format using these
+instructions:
+
+```bash
+openssl genrsa -out cert.key 2048
+# (Specify the mitm domain as Common Name, e.g. \*.google.com)
+openssl req -new -x509 -key cert.key -out cert.crt
+cat cert.key cert.crt > cert.pem
+```
+
+Now, you can run mitmproxy with the generated certificate:
+
+**For all domain names**
+
+```bash
+mitmproxy --certs *=cert.pem
+```
+
+**For specific domain names**
+
+```bash
+mitmproxy --certs *.example.com=cert.pem
+```
+
+**Note:** `*.example.com` is for all the subdomains. You can also use
+`www.example.com` for a particular subdomain.
+
+### Using a custom certificate authority
+
+By default, mitmproxy will use `~/.mitmproxy/mitmproxy-ca.pem` as the
+certificate authority to generate certificates for all domains for which
+no custom certificate is provided (see above). You can use your own
+certificate authority by passing the `--set confdir=DIRECTORY` option to
+mitmproxy. Mitmproxy will then look for `mitmproxy-ca.pem` in the
+specified directory. If no such file exists, it will be generated
+automatically.
+
+The `mitmproxy-ca.pem` certificate file has to look roughly like this:
+
+    -----BEGIN PRIVATE KEY-----
+    <private key>
+    -----END PRIVATE KEY-----
+    -----BEGIN CERTIFICATE-----
+    <cert>
+    -----END CERTIFICATE-----
+
+When looking at the certificate with
+`openssl x509 -noout -text -in ~/.mitmproxy/mitmproxy-ca.pem`
+it should have at least the following X509v3 extensions so mitmproxy can
+use it to generate certificates:
+
+    X509v3 extensions:
+        X509v3 Key Usage: critical
+            Certificate Sign
+        X509v3 Basic Constraints: critical
+            CA:TRUE
+
+For example, when using OpenSSL, you can create a CA authority as follows:
+
+```shell
+openssl req -x509 -new -nodes -key ca.key -sha256 -out ca.crt -addext keyUsage=critical,keyCertSign
+cat ca.key ca.crt > mitmproxy-ca.pem
+```
+
+### Mutual TLS (mTLS) and client certificates
+
+TLS is typically used in a way where the client verifies the server's identity
+using the server's certificate during the handshake, but the server does not
+verify the client's identity using the TLS protocol. Instead, the client
+transmits cookies or other access tokens over the established secure channel to
+authenticate itself.
+
+Mutual TLS (mTLS) is a mode where the server verifies the client's identity
+not using cookies or access tokens, but using a certificate presented by the
+client during the TLS handshake. With mTLS, both client and server use a
+certificate to authenticate each other.
+
+If a server wants to verify the clients identity using mTLS, it sends an
+additional `CertificateRequest` message to the client during the handshake. The
+client then provides its certificate and proves ownership of the private key
+with a matching signature. This part works just like server authentication, only
+the other way around.
+
+#### mTLS between mitmproxy and upstream server
+
+You can use a client certificate by passing the `--set client_certs=DIRECTORY|FILE`
+option to mitmproxy. Using a directory allows certs to be selected based on
+hostname, while using a filename allows a single specific certificate to be used
+for all TLS connections. Certificate files must be in the PEM format and should
+contain both the unencrypted private key and the certificate.
+
+You can specify a directory to `--set client_certs=DIRECTORY`, in which case the matching
+certificate is looked up by filename. So, if you visit example.org, mitmproxy
+looks for a file named `example.org.pem` in the specified directory and uses
+this as the client cert.
+
+#### mTLS between client and mitmproxy
+
+By default, mitmproxy does not send the `CertificateRequest` TLS handshake
+message to connecting clients. This is because it trips up some clients that do
+not expect a certificate request (most famously old Android versions). However,
+there are other clients -- in particular in the MQTT / IoT environment -- that
+do expect a certificate request and will otherwise fail the TLS handshake.
+
+To instruct mitmproxy to request a client certificate from the connecting
+client, you can pass the `--set request_client_cert=True` option. This will
+generate a `CertificateRequest` TLS handshake message and (if successful)
+establish an mTLS connection. This option only requests a certificate from the
+client, it does not validate the presented identity in any way. For the purposes
+of testing and developing client and server software, this is typically not an
+issue. If you operate mitmproxy in an environment where untrusted clients might
+connect, you need to safeguard against them.
+
+The `request_client_cert` option is typically paired with `client_certs` like so:
+
+```bash
+mitmproxy --set request_client_cert=True --set client_certs=client-cert.pem
+```
+
+# mitmproxy (inspecting and changing HTTPS traffic): Commands
+
+Commands are the mechanism that allows users to actively interact with addons.
+Perhaps the most prominent example of this is the mitmproxy console user
+interface - every interaction in this tool consists of commands bound to keys.
+Commands also form a flexible and very powerful way to interact with mitmproxy
+from the command prompt. In mitmproxy console you can enter the command prompt
+with the `:` key. The prompt has intelligent tab completion for command names
+and many of the built-in argument types - give it a try.
+
+The canonical reference for commands is the `--commands` flag, which is exposed
+by each of the mitmproxy tools. Passing this flag will dump an annotated list of
+all registered commands, their arguments and their return values to screen. In
+mitmproxy console you can also view a palette of all commands in the command
+browser (by default accessible with the `C` key binding).
+
+## Working with Flows
+
+Many of mitmproxy's commands take flows as arguments. For instance, the
+signature for the client replay commands looks like this:
+
+```
+replay.client [flow]
+```
+
+That means that it expects a sequence of one or more flows. This is where flow
+specifications come in - mitmproxy will
+intelligently expand a flexible flow selection language to a list of flows when
+invoking commands.
+
+Fire up mitmproxy console, and intercept some traffic so we have flows to work
+with. Now type the following command:
+
+```
+:replay.client @focus
+```
+
+Make sure you try using tab completion for the command name and the flow
+specification. The `@focus` specifiers expands to the currently focused flow, so
+you should see this flow replay. However, replay can take any number of flows.
+Try the following command:
+
+```
+:replay.client @all
+```
+
+Now you should see all flows replay one by one. We have the full power of the
+mitmproxy filter language at our disposal here, so we could also, for example,
+just replay flows for a specific domain:
+
+```
+:replay.client "~d google.com"
+```
+
+## Custom Key Bindings
+
+Mitmproxy's key bindings can be customized to your needs in the
+`~/.mitmproxy/keys.yaml` file. This file consists of a sequence of maps, with
+the following keys:
+
+* `key` (**mandatory**): The key to bind.
+* `cmd` (**mandatory**): The command to execute when the key is pressed.
+* `context`: A list of contexts in which the key should be bound. By default this is **global** (i.e. the key is bound everywhere). Valid contexts are `chooser`, `commands`, `dataviewer`, `eventlog`, `flowlist`, `flowview`, `global`, `grideditor`, `help`, `keybindings`, `options`.
+* `help`: A help string for the binding which will be shown in the key binding browser.
+
+##### Example
+
+# mitmproxy (inspecting and changing HTTPS traffic): Filter expressions
+
+Many commands in the mitmproxy tool make use of filter expressions. Filter
+expressions consist of the following operators:
+
+- Regexes are Python-style.
+- Regexes can be specified as quoted strings.
+- Regexes containing parentheses, whitespace, or the `~`, `'`, `"` characters must be quoted because these characters are reserved by the filter expression syntax. Otherwise, the expression may be parsed differently or rejected. For example, use ~u "get(Info|Routers)".
+- Regexes are case-insensitive by default.[^1]
+- Header matching (~h, ~hq, ~hs) is against a string of the form "name: value".
+- Strings with no operators are matched against the request URL.
+- The default binary operator is &.
+
+[^1]: This can be disabled by setting `MITMPROXY_CASE_SENSITIVE_FILTERS=1`
+  as an environment variable.
+
+### View flow selectors
+
+In interactive contexts, mitmproxy has a set of convenient flow selectors that
+operate on the current view:
+
+<table class="table filtertable"><tbody>
+<tr><th>@all</th><td>All flows</td></tr>
+<tr><th>@focus</th><td>The currently focused flow</td></tr>
+<tr><th>@shown</th><td>All flows currently shown</td></tr>
+<tr><th>@hidden</th><td>All flows currently hidden</td></tr>
+<tr><th>@marked</th><td>All marked flows</td></tr>
+<tr><th>@unmarked</th><td>All unmarked flows</td></tr>
+</tbody></table>
+
+These are frequently used in commands and key bindings.
+
+### Examples
+
+URL containing "google.com":
+
+    google\.com
+
+Requests whose body contains the string "test":
+
+    ~q ~b test
+
+Anything but requests with a text/html content type:
+
+    !(~q & ~t "text/html")
+
+Replace entire GET string in a request (quotes required to make it work):
+
+    ":~q ~m GET:.*:/replacement.html"
+
+# mitmproxy (inspecting and changing HTTPS traffic): How mitmproxy works
+
+Mitmproxy is an enormously flexible tool. Knowing exactly how the proxying
+process works will help you deploy it creatively, and take into account its
+fundamental assumptions and how to work around them. This document explains
+mitmproxy's proxy mechanism in detail, starting with the simplest unencrypted
+explicit proxying, and working up to the most complicated interaction
+-transparent proxying of TLS-protected traffic[^1] in the presence of [Server
+Name Indication](https://en.wikipedia.org/wiki/Server_Name_Indication).
+
+### Explicit HTTP
+
+Configuring the client to use mitmproxy as an explicit proxy is the
+simplest and most reliable way to intercept traffic. The proxy protocol
+is codified in the [HTTP RFC](https://tools.ietf.org/html/rfc7230), so
+the behaviour of both the client and the server is well defined, and
+usually reliable. In the simplest possible interaction with mitmproxy, a
+client connects directly to the proxy, and makes a request that looks
+like this:
+
+```http
+GET http://example.com/index.html HTTP/1.1
+```
+
+This is a proxy GET request - an extended form of the vanilla HTTP GET
+request that includes a schema and host specification, and it includes
+all the information mitmproxy needs to proceed.
+
+1. The client connects to the proxy and makes a request.
+2. Mitmproxy connects to the upstream server and simply forwards the request on.
+
+### Explicit HTTPS
+
+The process for an explicitly proxied HTTPS connection is quite
+different. The client connects to the proxy and makes a request that
+looks like this:
+
+```http
+CONNECT example.com:443 HTTP/1.1
+```
+
+A conventional proxy can neither view nor manipulate a TLS-encrypted
+data stream, so a CONNECT request simply asks the proxy to open a pipe
+between the client and server. The proxy here is just a facilitator - it
+blindly forwards data in both directions without knowing anything about
+the contents. The negotiation of the TLS connection happens over this
+pipe, and the subsequent flow of requests and responses are completely
+opaque to the proxy.
+
+#### The MITM in mitmproxy
+
+This is where mitmproxy's fundamental trick comes into play. The MITM
+in its name stands for Man-In-The-Middle - a reference to the process we
+use to intercept and interfere with these theoretically opaque data
+streams. The basic idea is to pretend to be the server to the client,
+and pretend to be the client to the server, while we sit in the middle
+decoding traffic from both sides. The tricky part is that the
+[Certificate
+Authority](https://en.wikipedia.org/wiki/Certificate_authority) system
+is designed to prevent exactly this attack, by allowing a trusted
+third-party to cryptographically sign a server's certificates to verify
+that they are legit. If this signature doesn't match or is from a
+non-trusted party, a secure client will simply drop the connection and
+refuse to proceed. Despite the many shortcomings of the CA system as it
+exists today, this is usually fatal to attempts to MITM a TLS connection
+for analysis. Our answer to this conundrum is to become a trusted
+Certificate Authority ourselves. Mitmproxy includes a full CA
+implementation that generates interception certificates on the fly. To
+get the client to trust these certificates, we
+register mitmproxy as a trusted CA with the device
+manually.
+
+#### Complication 1: What's the remote hostname?
+
+To proceed with this plan, we need to know the domain name to use in the
+interception certificate - the client will verify that the certificate is for
+the domain it's connecting to, and abort if this is not the case. At first
+blush, it seems that the CONNECT request above gives us all we need - in this
+example, both of these values are "example.com". But what if the client had
+initiated the connection as follows:
+
+```http
+CONNECT 10.1.1.1:443 HTTP/1.1
+```
+
+Using the IP address is perfectly legitimate because it gives us enough
+information to initiate the pipe, even though it doesn't reveal the
+remote hostname.
+
+Mitmproxy has a cunning mechanism that smooths this over - upstream certificate
+sniffing. As soon as
+we see the CONNECT request, we pause the client part of the conversation, and
+initiate a simultaneous connection to the server. We complete the TLS handshake
+with the server, and inspect the certificates it used. Now, we use the Common
+Name in the upstream certificates to generate the dummy certificate for the
+client. Voila, we have the correct hostname to present to the client, even if it
+was never specified.
+
+#### Complication 2: Subject Alternative Name
+
+Enter the next complication. Sometimes, the certificate Common Name is
+not, in fact, the hostname that the client is connecting to. This is
+because of the optional [Subject Alternative
+Name](https://en.wikipedia.org/wiki/SubjectAltName) field in the
+certificate that allows an arbitrary number of alternative domains to be
+specified. If the expected domain matches any of these, the client will
+proceed, even though the domain doesn't match the certificate CN. The
+answer here is simple: when we extract the CN from the upstream cert, we
+also extract the SANs, and add them to the generated dummy certificate.
+
+#### Complication 3: Server Name Indication
+
+One of the big limitations of vanilla TLS is that each certificate
+requires its own IP address. This means that you couldn't do virtual
+hosting where multiple domains with independent certificates share the
+same IP address. In a world with a rapidly shrinking IPv4 address pool
+this is a problem, and we have a solution in the form of the [Server
+Name Indication](https://en.wikipedia.org/wiki/Server_Name_Indication)
+extension to the TLS protocols. This lets the client specify the remote
+server name at the start of the TLS handshake, which then lets the
+server select the right certificate to complete the process.
+
+SNI breaks our upstream certificate sniffing process, because when we
+connect without using SNI, we get served a default certificate that may
+have nothing to do with the certificate expected by the client. The
+solution is another tricky complication to the client connection
+process. After the client connects, we allow the TLS handshake to
+continue until just **after** the SNI value has been passed to us. Now
+we can pause the conversation, and initiate an upstream connection using
+the correct SNI value, which then serves us the correct upstream
+certificate, from which we can extract the expected CN and SANs.
+
+#### Putting it all together
+
+Lets put all of this together into the complete explicitly proxied HTTPS
+flow.
+
+1. The client makes a connection to mitmproxy, and issues an HTTP CONNECT
+    request.
+2. Mitmproxy responds with a `200 Connection Established`, as if it has set up
+    the CONNECT pipe.
+3. The client believes it's talking to the remote server, and initiates the TLS
+    connection. It uses SNI to indicate the hostname it is connecting to.
+4. Mitmproxy connects to the server, and establishes a TLS connection using the
+    SNI hostname indicated by the client.
+5. The server responds with the matching certificate, which contains the CN and
+    SAN values needed to generate the interception certificate.
+6. Mitmproxy generates the interception cert, and continues the client TLS
+    handshake paused in step 3.
+7. The client sends the request over the established TLS connection.
+8. Mitmproxy passes the request on to the server over the TLS connection
+    initiated in step 4.
+
+### Transparent HTTP
+
+When a transparent proxy is used, the connection is redirected into a
+proxy at the network layer, without any client configuration being
+required. This makes transparent proxying ideal for those situations
+where you can't change client behaviour - proxy-oblivious Android
+applications being a common example.
+
+To achieve this, we need to introduce two extra components. The first is
+a redirection mechanism that transparently reroutes a TCP connection
+destined for a server on the Internet to a listening proxy server. This
+usually takes the form of a firewall on the same host as the proxy
+server - [iptables](http://www.netfilter.org/) on Linux or
+[pf](https://en.wikipedia.org/wiki/PF_\(firewall\)) on OSX. Once the
+client has initiated the connection, it makes a vanilla HTTP request,
+which might look something like this:
+
+```http
+GET /index.html HTTP/1.1
+```
+
+Note that this request differs from the explicit proxy variation, in
+that it omits the scheme and hostname. How, then, do we know which
+upstream host to forward the request to? The routing mechanism that has
+performed the redirection keeps track of the original destination for
+us. Each routing mechanism has a different way of exposing this data, so
+this introduces the second component required for working transparent
+proxying: a host module that knows how to retrieve the original
+destination address from the router. In mitmproxy, this takes the form
+of a built-in set of
+[modules](https://github.com/mitmproxy/mitmproxy/tree/main/mitmproxy/platform)
+that know how to talk to each platform's redirection mechanism. Once we
+have this information, the process is fairly straight-forward.
+
+1. The client makes a connection to the server.
+2. The router redirects the connection to mitmproxy, which is typically
+    listening on a local port of the same host. Mitmproxy then consults
+    the routing mechanism to establish what the original destination
+    was.
+3. Now, we simply read the client's request...
+4. ... and forward it upstream.
+
+### Transparent HTTPS
+
+The first step is to determine whether we should treat an incoming
+connection as HTTPS. The mechanism for doing this is simple - we use the
+routing mechanism to find out what the original destination port is. All
+incoming connections pass through different layers which can determine
+the actual protocol to use. Automatic TLS detection works for SSLv3, TLS
+1.0, TLS 1.1, and TLS 1.2 by looking for a *ClientHello* message at the
+beginning of each connection. This works independently of the used TCP
+port.
+
+From here, the process is a merger of the methods we've described for
+transparently proxying HTTP, and explicitly proxying HTTPS. We use the
+routing mechanism to establish the upstream server address, and then
+proceed as for explicit HTTPS connections to establish the CN and SANs,
+and cope with SNI.
+
+1. The client makes a connection to the server.
+2. The router redirects the connection to mitmproxy, which is typically
+    listening on a local port of the same host. Mitmproxy then consults the
+    routing mechanism to establish what the original destination was.
+3. The client believes it's talking to the remote server, and
+    initiates the TLS connection. It uses SNI to indicate the hostname
+    it is connecting to.
+4. Mitmproxy connects to the server, and establishes a TLS connection
+    using the SNI hostname indicated by the client.
+5. The server responds with the matching certificate, which contains
+    the CN and SAN values needed to generate the interception
+    certificate.
+6. Mitmproxy generates the interception cert, and continues the client
+    TLS handshake paused in step 3.
+7. The client sends the request over the established TLS connection.
+8. Mitmproxy passes the request on to the server over the TLS
+    connection initiated in step 4.
+
+#### Footnotes
+
+[^1]: The use of "TLS" refers to both SSL (outdated and insecure) and TLS (1.0
+    and up) in the generic sense, unless otherwise specified.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Proxy Modes
+
+mitmproxy supports different proxy modes to capture traffic.
+You can use any of the modes with any of the mitmproxy tools (mitmproxy, mitmweb, or mitmdump).
+
+#### Recommended
+
+- Regular: The default mode. Configure your client(s) to use an HTTP(S) proxy.
+- Local Capture: Capture applications on the same device.
+- WireGuard: Capture external devices or individual Android apps.
+- Reverse: Put mitmproxy in front of a server.
+
+#### Advanced Modes
+
+- Transparent: Capture traffic with custom network routes.
+- TUN Interface: Create a virtual network device to capture traffic.
+- Upstream: Chain two HTTP(S) proxies.
+- SOCKS: Run a SOCKS5 proxy server.
+- DNS: Run a scriptable DNS server.
+
+### Regular Proxy
+
+Mitmproxy's regular mode is the simplest and the most robust to set up.
+If your target can be configured to use an HTTP proxy, we recommend you start with this.
+
+1. Start `mitmproxy`, `mitmdump`, or `mitmweb`. You do not need to pass any arguments.
+2. Configure your client to use mitmproxy by explicitly setting an HTTP
+    proxy. By default, mitmproxy listens on port 8080.
+3. Quick Check: You should already be able to visit an unencrypted HTTP
+    site through the proxy.
+4. Open the magic domain **mitm.it** and install the certificate for your
+    device.
+
+#### Troubleshooting
+
+1. If you do not see any traffic in mitmproxy, open mitmproxy's event log.
+   You should be seeing `client connect` messages in there.
+   If you do not see `client connect` messages, your client does not reach the proxy at all:
+      - You have maybe misconfigured the IP address or port.
+      - Alternatively your wireless network may use _client isolation_,
+        which prevents clients from communicating with one another.
+2. There are applications that bypass the operating system's HTTP proxy settings -
+   Android applications are a common example. In these cases, you need to
+   use mitmproxy's WireGuard, Local Capture, or transparent modes.
+
+##### Network Topology
+
+If you are proxying an external device, your network will probably look
+like this:
+
+The square brackets signify the source and destination IP addresses.
+Your client explicitly connects to mitmproxy and mitmproxy explicitly
+connects to the target server.
+
+### Local Capture
+
+Local capture mode transparently captures traffic from applications running on the same device.
+You can capture everything on the current device, or only a particular process name or process ID (PID):
+
+```shell
+mitmproxy --mode local       # Intercept everything on this machine.
+mitmproxy --mode local:curl  # Intercept cURL only.
+mitmproxy --mode local:42    # Intercept PID 42 only.
+```
+
+Local capture is implemented using low-level operating system APIs, so interception is transparent and the targeted
+application is not aware of being proxied.
+
+If you are curious about implementation details, check out the
+[announcement blog posts](https://mitmproxy.org/tags/local-capture/). Local capture is available on Windows, Linux, and macOS.
+
+##### Intercept Specs
+
+The target selection can be negated by prepending an exclamation mark:
+
+```shell
+mitmproxy --mode local:!curl  # Intercept everything on this machine but cURL.
+```
+
+It is also possible to provide a comma-separated list:
+
+```shell
+mitmproxy --mode local:curl,wget    # Intercept cURL and wget only.
+mitmproxy --mode local:!curl,!wget  # Intercept everything but cURL and wget.
+```
+
+##### Local Capture Limitations on Linux
+
+- **Egress only:** mitmproxy will capture outbound connections only.
+  For inbound connections, we recommend reverse proxy mode.
+- **Root privileges:** To load the BPF program, mitmproxy needs to spawn a privileged subprocess using `sudo`.
+  For the web UI, this means that mitmweb needs to be started directly with `--mode local` on the command line
+  to get a sudo password prompt.
+- **Kernel compatibility:** Our eBPF instrumentation requires a reasonably recent kernel.
+  We officially support Linux 6.8 and above, which matches Ubuntu 22.04.
+- **Intercept specs:** Program names are matched on the first 16 characters only (based on the kernel's [TASK_COMM_LEN]).
+- **Containers:** Capturing traffic from containers will fail unless they use the host network.
+  For example, containers can be started with `docker/podman run --network host`.
+- **Windows Subsystem for Linux (WSL 1/2):** WSL is unsupported as eBPF is disabled by default.
+
+[TASK_COMM_LEN]: https://github.com/torvalds/linux/blob/fbfd64d25c7af3b8695201ebc85efe90be28c5a3/include/linux/sched.h#L306
+
+##### Local Capture Limitations on macOS
+
+- **Egress only:** mitmproxy will capture outbound connections only.
+  For inbound connections, we recommend reverse proxy mode.
+
+### WireGuard
+
+In WireGuard mode, mitmproxy starts a WireGuard VPN server. Devices can be connected using standard WireGuard client
+applications and mitmproxy will transparently intercept their traffic.
+
+1. Start `mitmweb --mode wireguard`.
+2. Install a WireGuard client on target device.
+3. Import the WireGuard client configuration provided by mitmproxy.
+
+No additional routing configuration is required. The WireGuard server runs entirely in userspace,
+so no administrative privileges are necessary in this mode.
+
+#### Configuration
+
+##### WireGuard server
+
+By default, the WireGuard server will listen on port `51820/udp`, the default
+port for WireGuard servers. This can be changed by setting the `listen_port`
+option or by specifying an explicit port (`--mode wireguard@51821`).
+
+The encryption keys for WireGuard connections are stored in
+`~/.mitmproxy/wireguard.conf`. It is possible to specify a custom path with
+`--mode wireguard:path`. New keys will be generated automatically if the
+specified file does not yet exist. For example, to connect two clients
+simultaneously, you can run
+`mitmdump --mode wireguard:wg-keys-1.conf --mode wireguard:wg-keys-2.conf@51821`.
+
+##### WireGuard clients
+
+It is possible to limit the IP addresses for which traffic is sent over the
+WireGuard tunnel to specific ranges. In this case, the `AllowedIPs` setting
+in the WireGuard client configuration can be changed from `0.0.0.0/0` (i.e
+"route *all* IPv4 traffic through the WireGuard tunnel") to the desired ranges
+of IP addresses (this setting allows multiple, comma-separated values).
+
+For more complex network layouts it might also be necessary to override the
+automatically detected `Endpoint` IP address (i.e. the address of the host on
+which mitmproxy and its WireGuard server are running).
+
+#### Limitations
+
+##### Transparently proxying mitmproxy host traffic
+
+With the current implementation, it is not possible to proxy all traffic of the
+host that mitmproxy itself is running on, since this would result in outgoing
+WireGuard packets being sent over the WireGuard tunnel themselves.
+
+##### Limited support for IPv6 traffic
+
+The WireGuard server internal to mitmproxy supports receiving IPv6 packets from
+client devices, but support for proxying IPv6 packets themselves is still
+limited. For this reason, the `AllowedIPs` setting in generated WireGuard client
+configurations does not list any IPv6 addresses yet. To enable the incomplete
+support for IPv6 traffic, `::/0` (i.e. "route *all* IPv6 traffic through the
+WireGuard tunnel") or other IPv6 address ranges can be added to the list of
+allowed IP addresses.
+
+### Reverse Proxy
+
+```shell
+mitmdump --mode reverse:https://example.com
+```
+
+In reverse proxy mode, mitmproxy acts as a normal server.
+Requests by clients will be forwarded to a preconfigured target server,
+and responses will be forwarded back to the client:
+
+#### Listen Port
+
+With the exception of DNS, reverse proxy servers will listen on port 8080 by default (DNS uses 53).
+To listen on a different port, append `@portnumber` to the mode. You can
+also pass `--mode` repeatedly to run multiple reverse proxy servers on different ports. For example,
+the following command will run a reverse proxy server to example.com on port 80 and 443:
+
+```text
+mitmdump --mode reverse:https://example.com@80 --mode reverse:https://example.com@443
+```
+
+#### Protocol Specification
+
+The examples above have focused on HTTP reverse proxying, but mitmproxy can also reverse proxy other protocols.
+To adjust the protocol, adjust the scheme in the proxy specification. For example, `--mode reverse:tcp://example.com:80`
+would establish a raw TCP proxy.
+
+| Scheme   | client ↔ mitmproxy                      | mitmproxy ↔ server |
+|----------|-----------------------------------------|--------------------|
+| http://  | HTTP or HTTPS (autodetected)            | HTTP               |
+| https:// | HTTP or HTTPS (autodetected)            | HTTPS              |
+| dns://   | DNS                                     | DNS                |
+| http3:// | HTTP/3                                  | HTTP/3             |
+| quic://  | Raw QUIC                                | Raw QUIC           |
+| tcp://   | Raw TCP or TCP-over-TLS (autodetected)  | Raw TCP            |
+| tls://   | Raw TCP or TCP-over-TLS (autodetected)  | Raw TCP-over-TLS   |
+| udp://   | Raw UDP or UDP-over-DTLS (autodetected) | Raw UDP            |
+| dtls://  | Raw UDP or UDP-over-DTLS (autodetected) | Raw UDP-over-DTLS  |
+
+#### Reverse Proxy Examples
+
+- Say you have an internal API running at <http://example.local/>. You could now
+  set up mitmproxy in reverse proxy mode at <http://debug.example.local/> and
+  dynamically point clients to this new API endpoint, which provides them with
+  the same data and you with debug information. Similarly, you could move your
+  real server to a different IP/port and set up mitmproxy in the original
+  place to debug and or redirect all sessions.
+- Say you're a web developer working on <http://example.com/> (with a
+  development version running on <http://localhost:8000/>). You can modify
+  your hosts file so that example.com points to 127.0.0.1 and then run
+  mitmproxy in reverse proxy mode on port 80. You can test your app on the
+  example.com domain and get all requests recorded in mitmproxy.
+- Say you have some toy project that should get TLS support. Simply set up
+  mitmproxy as a reverse proxy on port 443 and you're done (`mitmdump -p 443
+    --mode reverse:http://localhost:80/`). Mitmproxy auto-detects TLS traffic and intercepts
+  it dynamically. There are better tools for this specific task, but mitmproxy
+  is very quick and simple way to set up an TLS-speaking server.
+- Want to know what goes on over (D)TLS (without HTTP)? With mitmproxy's raw
+  traffic support you can. Use `--mode reverse:tls://example.com:1234` to
+  spawn a TCP instance that connects to `example.com:1234` using TLS, and
+  `--mode reverse:dtls://example.com:1234` to use UDP and DTLS respectively instead.
+  Incoming client connections can either use (D)TLS themselves or raw TCP/UDP.
+  In case you want to inspect raw traffic only for some hosts and HTTP for
+  others, have a look at the tcp_hosts
+  and udp_hosts options.
+- Say you want to capture DNS traffic to Google's Public DNS server? Then you
+  can spawn a reverse instance with `--mode reverse:dns://8.8.8.8`. In case
+  you want to resolve queries locally (ie. using the resolve capabilities
+  provided and configured by your operating system), use DNS Server
+  mode instead.
+
+#### Host Header
+
+In reverse proxy mode, mitmproxy automatically rewrites the Host header to match
+the upstream server. This allows mitmproxy to easily connect to existing
+endpoints on the open web (e.g. `mitmproxy --mode reverse:https://example.com`). You can
+disable this behaviour with the `keep_host_header` option.
+
+However, keep in mind that absolute URLs within the returned document or HTTP
+redirects will NOT be rewritten by mitmproxy. This means that if you click on a
+link for "<http://example.com>" in the returned web page, you will be taken
+directly to that URL, bypassing mitmproxy.
+
+One possible way to address this is to modify the hosts file of your OS so that
+"example.com" resolves to your proxy's IP, and then access the proxy by going
+directly to example.com. Make sure that your proxy can still resolve the
+original IP, or specify an IP in mitmproxy.
+
+#### Caveat: Interactive Use
+
+Reverse Proxy mode is usually not sufficient to create a copy of an
+interactive website at different URL. The HTML served to the client
+remains unchanged - as soon as the user clicks on an non-relative URL
+(or downloads a non-relative image resource), traffic no longer passes
+through mitmproxy.
+
+### Transparent Proxy
+
+Consider using WireGuard and local capture mode instead of transparent mode.
+They are easier to set up and also support UDP-based protocols (which transparent mode currently does not).
+
+*Availability: Linux, macOS*
+
+In transparent mode, traffic is directed into a proxy at the network
+layer, without any client configuration required. This makes transparent
+proxying ideal for situations where you can't change client behaviour:
+
+```shell
+mitmdump --mode transparent
+```
+
+In the graphic below, a machine running mitmproxy has been inserted
+between the router and the internet:
+
+The square brackets signify the source and destination IP addresses.
+Round brackets mark the next hop on the *Ethernet/data link* layer. This
+distinction is important: when the packet arrives at the mitmproxy
+machine, it must still be addressed to the target server. This means
+that Network Address Translation should not be applied before the
+traffic reaches mitmproxy, since this would remove the target
+information, leaving mitmproxy unable to determine the real destination.
+
+#### Common Configurations
+
+There are many ways to configure your network for transparent proxying.
+We'll look at two common scenarios:
+
+1. Configuring the client to use a custom gateway/router/"next hop"
+2. Implementing custom routing on the router
+
+In most cases, the first option is recommended due to its ease of use.
+
+##### (a) Custom Gateway
+
+One simple way to get traffic to the mitmproxy machine with the
+destination IP intact, is to simply configure the client with the
+mitmproxy box as the default gateway.
+
+In this scenario, we would:
+
+1. Configure the proxy machine for transparent mode. You can find instructions
+    in the transparent section.
+2. Configure the client to use the proxy machine's IP as the default gateway.
+3. Quick Check: At this point, you should already be able to visit an
+    unencrypted HTTP site over the proxy.
+4. Open the magic domain **mitm.it** and install the certificate for your
+    device.
+
+Setting the custom gateway on clients can be automated by serving the
+settings out to clients over DHCP. This lets set up an interception
+network where all clients are proxied automatically, which can save time
+and effort.
+
+#### Troubleshooting Transparent Mode
+
+Incorrect transparent mode configurations are a frequent source of
+error. If it doesn't work for you, try the following things:
+
+- Open mitmproxy's event log - do you see clientconnect messages? If not, the
+    packets are not arriving at the proxy. One common cause is the occurrence of
+    ICMP redirects, which means that your machine is telling the client that
+    there's a faster way to the internet by contacting your router directly (see
+    the transparent section on how to disable them). If in doubt,
+    [Wireshark](https://wireshark.org/) may help you to see whether something
+    arrives at your machine or not.
+- Make sure you have not explicitly configured an HTTP proxy on the client. This
+    is not needed in transparent mode.
+- Re-check the instructions in the transparent section. Anything you missed?
+
+If you encounter any other pitfalls that should be listed here, please
+let us know!
+
+##### (b) Custom Routing
+
+In some cases, you may need more fine-grained control of which traffic
+reaches the mitmproxy instance, and which doesn't. You may, for
+instance, choose only to divert traffic to some hosts into the
+transparent proxy. There are a huge number of ways to accomplish this,
+and much will depend on the router or packet filter you're using. In
+most cases, the configuration will look like this:
+
+### TUN Interface
+
+*Availability: Linux*
+
+```shell
+sudo mitmdump --mode tun
+```
+
+In TUN mode, mitmproxy creates a virtual network interface on the system.
+All traffic routed to this interface  will be intercepted by mitmproxy.
+For example, `curl --interface tun0 http://example.com/` will be transparently
+intercepted. For most applications, you will need to manually configure your local routing table.
+
+You can optionally specify a fixed interface name:
+
+```shell
+sudo mitmdump --mode tun:mitm-tun
+```
+
+This mode requires root privileges (or `CAP_NET_ADMIN` on the Python interpreter) to create the tun interface.
+
+##### Usage with Containers
+
+Mitmproxy's [docker-entrypoint.sh] drops all privileges on startup by default.
+To make TUN mode work in a container on Linux, you can do something like this:
+
+```shell
+docker run --privileged --network host mitmproxy/mitmproxy bash -c "mitmdump --mode tun"
+```
+
+[docker-entrypoint.sh]: https://github.com/mitmproxy/mitmproxy/blob/main/release/docker/docker-entrypoint.sh
+
+### Upstream Proxy
+
+```shell
+mitmdump --mode upstream:http://example.com:8081
+```
+
+If you want to chain proxies by adding mitmproxy in front of a different
+proxy appliance, you can use mitmproxy's upstream mode. In upstream
+mode, all requests are unconditionally transferred to an upstream proxy
+of your choice.
+
+mitmproxy supports both explicit HTTP and explicit HTTPS in upstream
+proxy mode. You could in theory chain multiple mitmproxy instances in a
+row, but that doesn't make any sense in practice (i.e. outside of our
+tests).
+
+### SOCKS Proxy
+
+```shell
+mitmdump --mode socks5
+```
+
+In this mode, mitmproxy acts as a SOCKS5 proxy.
+This is similar to the regular proxy mode, but using SOCKS5 instead of HTTP for connection establishment
+with the proxy.
+
+### DNS Server
+
+```shell
+mitmdump --mode dns
+```
+
+This mode will listen for incoming DNS queries and use the resolve
+capabilities of your operating system to return an answer. For A/AAAA
+queries you can opt to ignore the system's hosts file using the
+`dns_use_hosts_file`
+option. Custom name servers for lookups can be specified using the
+`dns_name_servers`
+option. By default port 53 will be used. To specify a different port, say 5353,
+use `--mode dns@5353`.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Options
+
+The mitmproxy tools share a common [YAML](http://yaml.org/) configuration file
+located at `~/.mitmproxy/config.yaml`. This file controls **options** - typed
+values that determine the behaviour of mitmproxy. The options mechanism is very
+comprehensive - in fact, options control all of mitmproxy's runtime behaviour.
+Most command-line flags are simply aliases for underlying options, and
+interactive settings changes made in **mitmproxy** and **mitmweb** just change
+values in our runtime options store. This means that almost any facet of
+mitmproxy's behaviour can be controlled through options.
+
+The canonical reference for options is the `--options` flag, which is exposed by
+each of the mitmproxy tools. Passing this flag will dump an annotated YAML
+configuration to console, which includes all options and their default values.
+
+The options mechanism is extensible - third-party addons can define options that
+are treated exactly like mitmproxy's own. This means that addons can also be
+configured through the central configuration file, and their options will appear
+in the options editors in interactive tools.
+
+### Tools
+
+Both **mitmproxy** and **mitmweb** have built-in editors that let you view and
+manipulate the complete configuration state of mitmproxy. Values you change
+interactively have immediate effect in the running instance, and can be made
+persistent by saving the settings out to a YAML configuration file (please see
+the specific tool's interactive help for details on how to do this).
+
+For all tools, options can be set directly by name using the `--set`
+command-line option. Please see the command-line help (`--help`) for usage. Example:
+```
+mitmproxy --set anticomp=true
+mitmweb --set ignore_hosts=example.com --set ignore_hosts=example.org
+```
+
+### Available Options
+
+This list might not reflect what is actually available in your current mitmproxy
+environment. For an up-to-date list please use the `--options` flag for each of
+the mitmproxy tools.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Protocols
+
+mitmproxy not only supports HTTP, but also other important web protocols.
+This page lists details and known limitations of the respective protocol implementations.
+Most protocols can be disabled by toggling the respective option.
+
+### HTTP/1
+
+HTTP/1.0 and HTTP/1.1 support in mitmproxy is based on our custom HTTP stack based on
+[h11](https://github.com/python-hyper/h11), which is particularly robust to HTTP syntax
+errors. Protocol violations are often deliberately forwarded or inserted at the proxy.
+
+###### Known Limitations
+
+- Trailers: mitmproxy currently does not support trailers with HTTP/1.x, but we are happy to accept contributions.
+
+### HTTP/2
+
+HTTP/2 support in mitmproxy is based on [hyper-h2](https://github.com/python-hyper/hyper-h2). In case the upstream
+server does not speak HTTP/2, mitmproxy seamlessly translates messages to HTTP/1.
+
+###### Known Limitations
+
+- *Priority Information*: mitmproxy currently ignores HTTP/2 PRIORITY frames. This does not affect the transmitted
+  contents, but potentially affects the order in which messages are sent.
+- *Push Promises*: mitmproxy currently does not advertise support for HTTP/2 Push Promises.
+- *Cleartext HTTP/2*: mitmproxy currently does not support unencrypted HTTP/2 (h2c).
+
+### HTTP/3
+
+HTTP/3 support in mitmproxy is based on [aioquic](https://github.com/aiortc/aioquic). Mitmproxy's HTTP/3 functionality
+is available in reverse proxy, local and WireGuard mode.
+
+###### Known Limitations
+
+- *Replay*: Client Replay is currently broken.
+- *Supported Versions*: mitmproxy currently only supports QUIC Version 1. Version 2 (RFC 9369) is not supported yet.
+- *Implementation Compatibility*: mitmproxy's HTTP/3 support has only been extensively tested with cURL.
+  Other implementations are likely to exhibit bugs.
+
+### WebSocket
+
+WebSocket support in mitmproxy is based on [wsproto](https://github.com/python-hyper/wsproto) project, including support
+for message compression.
+
+###### Known Limitations
+
+- *Replay*: Client or server replay is not possible yet.
+- *Ping*: mitmproxy will forward PING and PONG frames, but not store them. The payload is only logged to the event log.
+- *Unknown Extensions*: Unknown WebSocket extensions will cause a warning message to be logged, but are otherwise passed
+  through as-is. This may lead to noncompliant behavior.
+
+### DNS
+
+DNS support in mitmproxy is based on a custom DNS implementation.
+
+###### Known Limitations
+
+- *Replay*: Client or server replay is not possible yet.
+- We have not started any work on DoT/DoH/DoQ (DNS-over-TLS/HTTPS/QUIC) yet. Contributions are welcome.
+
+### Generic TCP/TLS Proxy
+
+Mitmproxy can also act as a generic TCP proxy. In this mode, mitmproxy will still detect the presence of TLS at the
+beginning of a connection and perform a man-in-the-middle attack if necessary, but otherwise forward messages
+unmodified.
+
+Users can explicitly opt into generic TCP proxying by setting the `tcp_hosts` option.
+
+###### Known Limitations
+
+- *Replay*: Client or server replay is not possible yet.
+- *Opportunistic TLS*: mitmproxy will not detect when a plaintext protocol upgrades to TLS (STARTTLS).
+
+### Generic UDP/DTLS Proxy
+
+Mitmproxy can also act as a generic UDP proxy. In this mode, mitmproxy will still detect the presence of DTLS at the
+beginning of a connection and perform a man-in-the-middle attack if necessary, but otherwise forward messages
+unmodified.
+
+Users can explicitly opt into generic UDP proxying by setting the `udp_hosts` option.
+
+###### Known Limitations
+
+- *Replay*: Client or server replay is not possible yet.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Ignoring Domains
+
+There are two main reasons why you may want to exempt some traffic from
+mitmproxy's interception mechanism:
+
+- **Certificate pinning:** Some traffic is protected using [Certificate
+  Pinning](https://security.stackexchange.com/questions/29988/what-is-certificate-pinning)
+  and mitmproxy's interception leads to errors. For example, the Twitter app,
+  Windows Update or the Apple App Store fail to work if mitmproxy is active.
+- **Convenience:** You really don't care about some parts of the traffic and
+  just want them to go away. Note that mitmproxy's view_filter option is often the better alternative here, as it is not affected by the limitations listed below.
+
+If you want to peek into (SSL-protected) non-HTTP connections, check out the
+**tcp_proxy** feature. If you want to ignore traffic from mitmproxy's processing
+because of large response bodies, take a look at the streaming feature.
+
+### ignore_hosts
+
+The `ignore_hosts` option allows you to specify a regex which is matched against
+a `host:port` string (e.g. "example.com:443") of a connection. Matching hosts
+are excluded from interception, and passed on unmodified.
+
+|                    |                                                                    |
+| ------------------ | ------------------------------------------------------------------ |
+| command-line alias | `--ignore-hosts regex`                                             |
+| mitmproxy option   | `ignore_hosts` |
+
+### Limitations
+
+There are two important quirks to consider:
+
+- **In transparent mode, the ignore pattern is matched against the IP and
+  ClientHello SNI host.** While we usually infer the hostname from the Host
+  header if the `ignore_hosts` option is set, we do not have access to this
+  information before the SSL handshake. If the client uses SNI however, then we
+  treat the SNI host as an ignore target.
+- **In regular and upstream proxy mode, explicit HTTP requests are never
+  ignored.**[^1] The ignore pattern is applied on CONNECT requests, which
+  initiate HTTPS or clear-text WebSocket connections.
+
+### Tutorial
+
+If you just want to ignore one specific domain, there's usually a bulletproof
+method to do so:
+
+1. Run mitmproxy or mitmdump and observe the `host:port`
+   information following the `server connect` messages in the event log.
+   mitmproxy will filter on these.
+2. Take the `host:port` string, surround it with ^ and $, escape all dots (.
+    becomes \\.) and use this as your ignore pattern:
+
+```
+>>> mitmdump
+Proxy server listening at http://*:8080
+127.0.0.1:57089: client connect
+127.0.0.1:57089: server connect example.com:443 (93.184.216.34:443)
+127.0.0.1:57089: GET https://example.com/ HTTP/2.0
+     << HTTP/2.0 200 OK 1.23k
+127.0.0.1:57089: client disconnect
+127.0.0.1:57089: server disconnect example.com:443 (93.184.216.34:443)
+^C
+>>> mitmproxy --ignore-hosts '^example\.com:443$'
+```
+
+Here are some other examples for ignore patterns:
+
+```
+# Exempt traffic from the iOS App Store (the regex is lax, but usually just works):
+--ignore-hosts apple.com:443
+# "Correct" version without false-positives:
+--ignore-hosts '^(.+\.)?apple\.com:443$'
+
+# Ignore example.com, but not its subdomains:
+--ignore-hosts '^example.com:'
+
+# Transparent mode:
+--ignore-hosts 17\.178\.96\.59:443
+# IP address range:
+--ignore-hosts 17\.178\.\d+\.\d+:443
+```
+
+If you want to capture some specific domains only, you can use the `--allow-hosts` option, which makes mitmproxy
+ignore all other traffic.
+
+[^1]: This stems from an limitation of explicit HTTP proxying: A single connection
+      can be re-used for multiple target domains - a `GET http://example.com/`
+      request may be followed by a `GET http://evil.com/` request on the same
+      connection. If we start to ignore the connection after the first request, we
+      would miss the relevant second one.
+
+# mitmproxy (inspecting and changing HTTPS traffic): System CA on Android Emulator
+
+## Install System CA Certificate on Android Emulator
+Since Android 7, [apps ignore user provided certificates](https://android-developers.googleblog.com/2016/07/changes-to-trusted-certificate.html), unless they are configured to use them.
+As most applications do not explicitly opt in to use user certificates, we need to place our mitmproxy CA certificate in the system certificate store,
+in order to avoid having to patch each application, which we want to monitor.
+
+Please note, that apps can decide to ignore the system certificate store and maintain their own CA certificates. In this case you have to patch the application.
+
+### 1. Prerequisites
+
+- [Android Studio/Android Sdk](https://developer.android.com/studio) is installed (tested with Version 4.1.3 for Linux 64-bit)
+- An Android Virtual Device (AVD) was created. Setup documentation available [here](https://developer.android.com/studio/run/managing-avds)
+  - AVD production builds (those labeled with "Google Play") will prevent you from using `adb root`. You need to use the Magisk method if you need Google Play installed.
+  - The proxy settings of the AVD are configured to use mitmproxy. Documentation [here](https://developer.android.com/studio/run/emulator-networking#proxy)
+
+- Emulator and adb executables from Android Sdk have been added to $PATH variable
+  - emulator usually located at `/home/<your_user_name>/Android/Sdk/emulator/emulator` on Linux systems
+  - adb usually located at `/home/<your_user_name>/Android/Sdk/platform-tools/adb` on Linux systems
+  - I added these lines to my `.bashrc`
+  ``` bash
+  export PATH=$PATH:$HOME/Android/Sdk/platform-tools
+  export PATH=$PATH:$HOME/Android/Sdk/emulator
+  ```
+
+- Mitmproxy CA certificate has been created
+  - Usually located in `~/.mitmproxy/mitmproxy-ca-cert.cer` on Linux systems
+  - If the folder is empty or does not exist, run `mitmproxy` in order to generate the certificates
+
+### 2. Rename certificate
+
+CA Certificates in Android are stored by the name of their hash, with a '0' as extension (Example: `c8450d0d.0`). It is necessary to figure out the hash of your CA certificate and copy it to a file with this hash as filename. Otherwise Android will ignore the certificate.
+By default, the mitmproxy CA certificate is located in this file: `~/.mitmproxy/mitmproxy-ca-cert.cer`
+
+#### Instructions
+
+- Enter your certificate folder: `cd ~/.mitmproxy/`
+- Generate hash and copy certificate : ``hashed_name=`openssl x509 -inform PEM -subject_hash_old -in mitmproxy-ca-cert.cer | head -1` && cp mitmproxy-ca-cert.cer $hashed_name.0``
+
+### 3. Insert certificate into system certificate store
+
+Now we have to place our CA certificate inside the system certificate store located at `/system/etc/security/cacerts/` in the Android filesystem. By default, the `/system` partition is mounted as read-only. The following steps describe how to gain write permissions on the `/system` partition and how to copy the certificate created in the previous step.
+
+#### Instructions when using Magisk
+If you want to use a production build (labeled "Google Play"; it's those builds that have Google Play installed) you can use Magisk to obtain root in your AVD.
+[Magisk](https://github.com/topjohnwu/Magisk) allows root on your Android device or emulator.
+
+See the [instructions here](https://gitlab.com/newbit/rootAVD) for installing Magisk on your AVD.
+Note: the instructions say to start your AVD. Do not supply an `-http-proxy` directive to mitmproxy at this point.
+
+When you are done with that, your emulator will allow root. You can check this by running a terminal emulator and typing `su`.
+Magisk should ask you if you want to grant root to the program. After granting this, typing `whoami` would display `root`.
+
+However, after you have installed Magisk, you can no longer start your emulator with `-writable-system`. It will cause a boot loop. (Start your AVD with `-show-kernel` to see the error.)
+But you can install your mitmproxy certificate by putting it in a Magisk module, and installing that module.
+Magisk will take care of copying your certificate to `/system/etc/security/cacerts/` during boot.
+
+##### Downloading the Magisk module from mitmweb
+If you run mitmweb, you can get simply download the Magisk module instead of handcrafting it.
+Stop your AVD, and start it again with `-http-proxy 127.0.0.1:8080` (or whatever IP and port combination you are running mitmweb's proxy on).
+
+Then, *inside* the AVD, start a browser and navigate to `http://mitm.it/cert/magisk`.
+You will be prompted to download `mitmproxy-magisk-module.zip`, which is the Magisk module you need. Store that file somewhere (like in 'Downloads').
+
+Then open up Magisk, click on `Modules` and install your module.
+
+Reboot your AVD.
+
+##### Creating the Magisk module containing your certificate
+If you do not run mitmweb, you'll need to create a Magisk module yourself.
+See [here](https://topjohnwu.github.io/Magisk/guides.html#magisk-modules) for in-depth information on Magisk modules, but basically it boils down to this:
+
+Create the following directories:
+- `mitmproxycert` (this will be the root of your module)
+- `mitmproxycert/com/google/android`
+- `mitmproxycert/system/etc/security/cacerts`
+
+Place your renamed certificate from step 2 inside `mitmproxycert/system/etc/security/cacerts` and `chmod 664` it.
+
+Save the content of [https://github.com/topjohnwu/Magisk/blob/master/scripts/module_installer.sh](https://github.com/topjohnwu/Magisk/blob/master/scripts/module_installer.sh) as a local file `update-binary` and place it inside `mitmproxycert/com/google/android`.
+
+Create a file named `updater-script` containing only the string `#MAGISK` and place it inside `mitmproxycert/com/google/android`.
+
+Create a file named `module.prop` and place it inside `mitmproxycert`. The file should contain something like:
+
+```
+id=mitmproxycert
+name=MITM proxy certificate
+version=1
+versionCode=1
+author=mitmproxycert
+description=My shiny MITM proxy certificate to reveal all secrets and obtain world domination!
+```
+
+Zip the module using something like `cd ./mitmproxycert ; zip -r ./../mitmproxycert.zip ./` and push it to your running AVD using `adb push ./../mitmproxycert.zip /storage/emulated/0/Download/`.
+
+The go to your AVD, open up Magisk, click on `Modules` and install your module (you'll find it in the Downloads folder).
+
+Reboot your AVD.
+
+#### Instructions for API LEVEL > 28 using -writable-system
+By default, the `/system` partition is mounted as read-only. The following steps describe how to gain write permissions on the `/system` partition and how to copy the certificate created in chapter 2.
+
+Starting from API LEVEL 29 (Android 10), it seems to be impossible to mount the "/" partition as read-write. Google provided a [workaround for this issue](https://android.googlesource.com/platform/system/core/+/master/fs_mgr/README.overlayfs.md) using OverlayFS. Unfortunately, at the time of writing this (11. April 2021), the instructions in this workaround will result in your emulator getting stuck in a [boot loop](https://issuetracker.google.com/issues/144891973). Some smart guy on Stackoverflow [found a way](https://stackoverflow.com/questions/60867956/android-emulator-sdk-10-api-29-wont-start-after-remount-and-reboot) to get the `/system` directory writable anyway.
+
+**Keep in mind:** You always have to start the emulator using the `-writable-system` option if you want to use your certificate. Otherwise Android will load a "clean" system image.
+
+Tested on emulators running API LEVEL 29 and 30
+
+ #### Instructions
+   - List your AVDs: `emulator -list-avds` (If this yields an empty list, create a new AVD in the Android Studio AVD Manager)
+   - Start the desired AVD: `emulator -avd <avd_name_here> -writable-system` (add `-show-kernel` flag for kernel logs)
+   - restart adb as root: `adb root`
+   - disable secure boot verification: `adb shell avbctl disable-verification`
+   - reboot device: `adb reboot`
+   - restart adb as root: `adb root`
+   - perform remount of partitions as read-write: `adb remount`. (If adb tells you that you need to reboot, reboot again `adb reboot` and run `adb remount` again.)
+   - push your renamed certificate from step 2: `adb push <path_to_certificate> /system/etc/security/cacerts`
+   - set certificate permissions: `adb shell chmod 644 /system/etc/security/cacerts/<name_of_pushed_certificate>`
+   - reboot device: `adb reboot`
+
+#### Instructions for API LEVEL <= 28 using -writable-system
+
+Tested on emulators running API LEVEL 26, 27 and 28
+
+**Keep in mind:** You always have to start the emulator using the `-writable-system` option if you want to use your certificate. Otherwise Android will load a "clean" system image.
+
+   - List your AVDs: `emulator -list-avds` (If this yields an empty list, create a new AVD in the Android Studio AVD Manager)
+   - Start the desired AVD: `emulator -avd <avd_name_here> -writable-system` (add `-show-kernel` flag for kernel logs)
+   - restart adb as root: `adb root`
+   - perform remount of partitions as read-write: `adb remount`. (If adb tells you that you need to reboot, reboot again `adb reboot` and run `adb remount` again.)
+   - push your renamed certificate from step 2: `adb push <path_to_certificate> /system/etc/security/cacerts`
+   - set certificate permissions: `adb shell chmod 644 /system/etc/security/cacerts/<name_of_pushed_certificate>`
+   - reboot device: `adb reboot`
+
+#### Testing that your certificate is loaded from the system certificate store
+
+In your AVD, go to Settings → Security → Advanced → Encryption & credentials → Trusted credentials. Find your certificate (default name is `mitmproxy`) in the list.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Kubernetes Services
+
+The [github.com/soluble-ai/kubetap](https://github.com/soluble-ai/kubetap) project
+provides a kubectl plugin for easily deploying mitmproxy to proxy Kubernetes Services.
+
+For usage and documentation, please refer to the [kubetap project site](https://soluble-ai.github.io/kubetap/).
+
+# mitmproxy (inspecting and changing HTTPS traffic): Transparently Proxying VMs
+
+## Transparently proxify virtual machines
+
+This walkthrough illustrates how to set up transparent proxying with
+mitmproxy. We use VirtualBox VMs with an Ubuntu proxy machine in this
+example, but the general *Internet \<--\> Proxy VM \<--\> (Virtual)
+Internal Network* setup can be applied to other setups.
+
+### 1. Configure Proxy VM
+
+First, we have to find out under which name Ubuntu has mapped our network interfaces. You can find this information with:
+
+```bash
+ip link
+```
+
+Usually with Ubuntu and Virtualbox, **eth0** or **enp0s3** (Ubuntu 15.10 and newer) is connected to the internet and **eth1**  or **enp0s8** (Ubuntu 15.10 and newer) is connected to the internal network that will be proxified and configured to use a static ip (192.168.3.1). If the names differ, use the ones you got from the *ip link* command.
+
+#### VirtualBox configuration
+
+#### VM Network Configuration
+
+### 2. Configure DHCP and DNS
+
+We use dnsmasq to provide DHCP and DNS in our internal network. Dnsmasq is a
+lightweight server designed to provide DNS (and optionally DHCP and TFTP)
+services to a small-scale network. Before we get to that, we need to fix some
+Ubuntu quirks: **Ubuntu \>12.04** runs an internal dnsmasq instance (listening
+on loopback only) by default
+[\[1\]](https://www.stgraber.org/2012/02/24/dns-in-ubuntu-12-04/). For our use
+case, this needs to be disabled by changing `dns=dnsmasq` to `#dns=dnsmasq` in
+**/etc/NetworkManager/NetworkManager.conf** and if on Ubuntu 16.04 or newer
+running:
+
+```bash
+sudo systemctl restart NetworkManager
+```
+
+If on Ubuntu 12.04 or 14.04 running:
+
+```bash
+sudo restart network-manager
+```
+
+afterwards.
+
+Now, dnsmasq can be installed and configured:
+
+```bash
+sudo apt-get install dnsmasq
+```
+
+Replace **/etc/dnsmasq.conf** with the following configuration:
+
+```
+# Listen for DNS requests on the internal network
+interface=eth1
+bind-interfaces
+# Act as a DHCP server, assign IP addresses to clients
+dhcp-range=192.168.3.10,192.168.3.100,96h
+# Broadcast gateway and dns server information
+dhcp-option=option:router,192.168.3.1
+dhcp-option=option:dns-server,192.168.3.1
+```
+
+Apply changes:
+
+If on Ubuntu 16.04 or newer:
+
+```bash
+sudo systemctl restart dnsmasq
+```
+
+If on Ubuntu 12.04 or 14.04:
+
+```bash
+sudo service dnsmasq restart
+```
+
+Your **proxied machine** in the internal virtual network should now receive an
+IP address via DHCP:
+
+### 3. Redirect traffic to mitmproxy
+
+To redirect traffic to mitmproxy, we need to enable IP forwarding and add two iptables
+rules:
+
+```bash
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo iptables -t nat -A PREROUTING -i eth1 -p tcp --dport 80 -j REDIRECT --to-port 8080
+sudo iptables -t nat -A PREROUTING -i eth1 -p tcp --dport 443 -j REDIRECT --to-port 8080
+```
+
+### 4. Run mitmproxy
+
+Finally, we can run mitmproxy in transparent mode with
+
+```bash
+mitmproxy --mode transparent
+```
+
+The proxied machine cannot to leak any data outside of HTTP or DNS requests. If
+required, you can now install the mitmproxy certificates on the proxied
+machine.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Transparent Proxying
+
+When a transparent proxy is used, traffic is redirected into a proxy at the
+network layer, without any client configuration being required. This makes
+transparent proxying ideal for those situations where you can't change client
+behaviour - proxy-oblivious mobile applications being a common example.
+
+The new WireGuard
+and local capture modes
+provides an alternative implementation for transparent proxying. It is much
+easier to set up, as it does not require setting up IP forwarding or modifying
+routing rules.
+
+To set up transparent proxying, we need two new components. The first is a
+redirection mechanism that transparently reroutes a TCP connection destined for
+a server on the Internet to a listening proxy server. This usually takes the
+form of a firewall on the same host as the proxy server -
+[iptables](http://www.netfilter.org/) on Linux or
+[pf](https://en.wikipedia.org/wiki/PF_(firewall)) on OSX. When the proxy
+receives a redirected connection, it sees a vanilla HTTP request, without a host
+specification. This is where the second new component comes in - a host module
+that allows us to query the redirector for the original destination of the TCP
+connection.
+
+At the moment, mitmproxy supports transparent proxying on OSX Lion and above,
+and all current flavors of Linux.
+
+### Linux
+
+On Linux, mitmproxy integrates with the iptables redirection mechanism to
+achieve transparent mode.
+
+#### 1. Enable IP forwarding.
+
+```bash
+sysctl -w net.ipv4.ip_forward=1
+sysctl -w net.ipv6.conf.all.forwarding=1
+```
+
+This makes sure that your machine forwards packets instead of rejecting them.
+
+If you want to persist this across reboots, you need to adjust your `/etc/sysctl.conf` or
+a newly created `/etc/sysctl.d/mitmproxy.conf` (see [here](https://superuser.com/a/625852)).
+
+#### 2. Disable ICMP redirects.
+
+```bash
+sysctl -w net.ipv4.conf.all.send_redirects=0
+```
+
+If your test device is on the same physical network, your machine shouldn't inform the device that
+there's a shorter route available by skipping the proxy.
+
+If you want to persist this across reboots, see above.
+
+#### 3. Create an iptables ruleset that redirects the desired traffic to mitmproxy.
+
+Details will differ according to your setup, but the ruleset should look
+something like this:
+
+```bash
+iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 -j REDIRECT --to-port 8080
+iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -j REDIRECT --to-port 8080
+ip6tables -t nat -A PREROUTING -i eth0 -p tcp --dport 80 -j REDIRECT --to-port 8080
+ip6tables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -j REDIRECT --to-port 8080
+```
+
+If you want to persist this across reboots, you can use the `iptables-persistent` package (see
+[here](http://www.microhowto.info/howto/make_the_configuration_of_iptables_persistent_on_debian.html)).
+
+#### 4. Fire up mitmproxy.
+
+You probably want a command like this:
+
+```bash
+mitmproxy --mode transparent --showhost
+```
+
+The `--mode transparent` option turns on transparent mode, and the `--showhost` argument tells
+ mitmproxy to use the value of the Host header for URL display.
+
+#### 5. Finally, configure your test device.
+
+Set the test device up to use the host on which mitmproxy is running as the default gateway and
+install the mitmproxy certificate authority on the test device.
+
+#### Work-around to redirect traffic originating from the machine itself
+
+Follow steps **1, 2** as above, but *instead* of the commands in step **3**, run the following
+
+Create a user to run the mitmproxy
+
+```bash
+sudo useradd --create-home mitmproxyuser
+sudo -u mitmproxyuser -H bash -c 'cd ~ && pip install --user mitmproxy'
+```
+
+Then, configure the iptables rules to redirect all traffic from our local machine to mitmproxy. **Note**, as soon as you run these, you won't be able to perform successful network calls *until* you start mitmproxy. If you run into issues, `iptables -t nat -F` is a heavy handed way to flush (clear) *all* the rules from the iptables `nat` table (which includes any other rules you had configured).
+
+```bash
+iptables -t nat -A OUTPUT -p tcp -m owner ! --uid-owner mitmproxyuser --dport 80 -j REDIRECT --to-port 8080
+iptables -t nat -A OUTPUT -p tcp -m owner ! --uid-owner mitmproxyuser --dport 443 -j REDIRECT --to-port 8080
+ip6tables -t nat -A OUTPUT -p tcp -m owner ! --uid-owner mitmproxyuser --dport 80 -j REDIRECT --to-port 8080
+ip6tables -t nat -A OUTPUT -p tcp -m owner ! --uid-owner mitmproxyuser --dport 443 -j REDIRECT --to-port 8080
+```
+
+This will redirect the packets from all users other than `mitmproxyuser` on the machine to mitmproxy. To avoid circularity, run mitmproxy as the user `mitmproxyuser`. Hence step **4** should look like:
+
+```bash
+sudo -u mitmproxyuser -H bash -c '$HOME/.local/bin/mitmproxy --mode transparent --showhost --set block_global=false'
+```
+
+### OpenBSD
+
+#### 1. Enable IP forwarding.
+
+```bash
+sudo sysctl -w net.inet.ip.forwarding=1
+```
+
+#### 2. Place the following two lines in /etc/pf.conf.
+
+```
+mitm_if = "re2"
+pass in quick proto tcp from $mitm_if to port { 80, 443 } divert-to 127.0.0.1 port 8080
+```
+
+These rules tell pf to divert all traffic from `$mitm_if` destined for port 80
+or 443 to the local mitmproxy instance running on port 8080. You should replace
+`$mitm_if` value with the interface on which your test device will appear.
+
+#### 3. Configure pf with the rules.
+
+```bash
+doas pfctl -f /etc/pf.conf
+```
+
+#### 4. And now enable it.
+
+```bash
+doas pfctl -e
+```
+
+#### 5. Fire up mitmproxy.
+
+You probably want a command like this:
+
+```bash
+mitmproxy --mode transparent --listen-host 127.0.0.1 --showhost
+```
+
+The `--mode transparent` option turns on transparent mode, and the `--showhost` argument tells
+mitmproxy to use the value of the Host header for URL display.
+
+#### 6. Finally, configure your test device.
+
+Set the test device up to use the host on which mitmproxy is running as the default gateway and
+install the mitmproxy certificate authority on the test device.
+
+Note that the **divert-to** rules in the pf.conf given above only apply
+to inbound traffic. **This means that they will NOT redirect traffic
+coming from the box running pf itself.** We can't distinguish between an
+outbound connection from a non-mitmproxy app, and an outbound connection
+from mitmproxy itself - if you want to intercept your traffic, you
+should use an external host to run mitmproxy. Nonetheless, pf is
+flexible to cater for a range of creative possibilities, like
+intercepting traffic emanating from VMs. See the **pf.conf** man page
+for more.
+
+### macOS
+
+OSX Lion integrated the [pf](https://en.wikipedia.org/wiki/PF_(firewall))
+packet filter from the OpenBSD project, which mitmproxy uses to implement
+transparent mode on OSX. Note that this means we don't support transparent mode
+for earlier versions of OSX.
+
+#### 1. Enable IP forwarding.
+
+```bash
+sudo sysctl -w net.inet.ip.forwarding=1
+```
+
+#### 2. Place the following line in a file called, say, pf.conf.
+
+```
+rdr pass on en0 inet proto tcp to any port {80, 443} -> 127.0.0.1 port 8080
+```
+
+This rule tells pf to redirect all traffic destined for port 80 or 443
+to the local mitmproxy instance running on port 8080. You should replace
+`en0` with the interface on which your test device will appear.
+
+#### 3. Configure pf with the rules.
+
+```bash
+sudo pfctl -f pf.conf
+```
+
+#### 4. And now enable it.
+
+```bash
+sudo pfctl -e
+```
+
+#### 5. Configure sudoers to allow mitmproxy to access pfctl.
+
+Edit the file **/etc/sudoers** on your system as root. Add the following line to
+the end of the file:
+
+```
+ALL ALL=NOPASSWD: /sbin/pfctl -s state
+```
+
+Note that this allows any user on the system to run the command `/sbin/pfctl -s
+state` as root without a password. This only allows inspection of the state
+table, so should not be an undue security risk. If you're special feel free to
+tighten the restriction up to the user running mitmproxy.
+
+#### 6. Fire up mitmproxy.
+
+You probably want a command like this:
+
+```bash
+mitmproxy --mode transparent --showhost
+```
+
+The `--mode transparent` flag turns on transparent mode, and the `--showhost` argument tells
+mitmproxy to use the value of the Host header for URL display.
+
+#### 7. Finally, configure your test device.
+
+Set the test device up to use the host on which mitmproxy is running as the default gateway and
+install the mitmproxy certificate authority on the test device.
+
+Note that the **rdr** rules in the pf.conf given above only apply to
+inbound traffic. **This means that they will NOT redirect traffic coming
+from the box running pf itself.** We can't distinguish between an
+outbound connection from a non-mitmproxy app, and an outbound connection
+from mitmproxy itself. If you want to intercept your own macOS traffic, see the work-around below or use an external host to run mitmproxy. In fact, PF is
+flexible to cater for a range of creative possibilities, like
+intercepting traffic emanating from VMs. See the **pf.conf** man page
+for more.
+
+#### Work-around to redirect traffic originating from the machine itself
+
+Follow steps **1, 2** as above, but in step **2** change the contents of the file **pf.conf** to
+
+```
+#The ports to redirect to proxy
+redir_ports = "{http, https}"
+
+#The address the transparent proxy is listening on
+tproxy = "127.0.0.1 port 8080"
+
+#The user the transparent proxy is running as
+tproxy_user = "nobody"
+
+#The users whose connection must be redirected.
+#
+#This cannot involve the user which runs the
+#transparent proxy as that would cause an infinite loop.
+#
+
+rdr pass proto tcp from any to any port $redir_ports -> $tproxy
+pass out route-to (lo0 127.0.0.1) proto tcp from any to any port $redir_ports user { != $tproxy_user }
+
+# End the file with a blank newline
+
+```
+
+Follow steps **3-5** above. This will redirect the packets from all users other than `nobody` on the machine to mitmproxy. To avoid circularity, run mitmproxy as the user `nobody`. Hence step **6** should look like:
+
+```bash
+sudo -u nobody mitmproxy --mode transparent --showhost
+```
+
+### Windows
+
+All commands will need to be run on Windows 10 or above with elevated privileges. PowerShell should be run as Administrator.
+
+#### 1. Enable IP routing.
+
+```batch
+reg add HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters /v IPEnableRouter /D 1 /t REG_DWORD /f
+```
+
+This enables your Windows to be able act as an IP router. The RemoteAccess service can now be enabled.
+
+```batch
+sc config RemoteAccess start= demand
+```
+
+This command enables the IP routing service. The `demand` option allows the service to manually be started. Alternatively,
+you can replace `demand` with `auto` to enable IP routing on startup.
+
+```batch
+sc start RemoteAccess
+```
+
+Starts the RemoteAccess service. Windows can now route IP's!
+
+#### 2. Block outgoing ICMP redirect.
+
+```batch
+netsh advfirewall firewall add rule name="Don't send ICMP redirects" dir=out protocol=icmpv4:5,any action=block
+```
+
+Command above puts a rule in the advanced firewall to not redirect any ICMP packets.
+
+If your test device is on the same physical network, your machine shouldn't inform the device that
+there's a shorter route available by skipping the proxy.
+
+#### 3. Fire up mitmproxy.
+
+You probably want a command like this:
+
+```batch
+mitmproxy --mode transparent --showhost
+```
+
+The `--mode transparent` option turns on transparent mode, and the `--showhost` argument tells
+mitmproxy to use the value of the Host header for URL display.
+
+#### 4. Finally, configure your test device.
+
+Set the test device up to use the host on which mitmproxy is running as the default gateway and
+install the mitmproxy certificate authority on the test device.
+
+### "Full" transparent mode on Linux
+
+This feature is currently unavailable in mitmproxy 7 and above
+([#4914](https://github.com/mitmproxy/mitmproxy/discussions/4914)).
+
+By default mitmproxy will use its own local IP address for its server-side
+connections. In case this isn't desired, the --spoof-source-address argument can
+be used to use the client's IP address for server-side connections. The
+following config is required for this mode to work:
+
+```bash
+CLIENT_NET=192.168.1.0/24
+TABLE_ID=100
+MARK=1
+
+echo "$TABLE_ID     mitmproxy" >> /etc/iproute2/rt_tables
+iptables -t mangle -A PREROUTING -d $CLIENT_NET -j MARK --set-mark $MARK
+iptables -t nat \
+    -A PREROUTING -p tcp -s $CLIENT_NET \
+    --match multiport --dports 80,443 -j \
+    REDIRECT --to-port 8080
+
+ip rule add fwmark $MARK lookup $TABLE_ID
+ip route add local $CLIENT_NET dev lo table $TABLE_ID
+```
+
+This mode does require root privileges though. There's a wrapper in the examples
+directory called 'full_transparency_shim.c', which will enable you to use this mode with
+dropped privileges. It can be used as follows:
+
+```bash
+gcc examples/contrib/full_transparency_shim.c -o mitmproxy_shim -lcap
+sudo chown root:root mitmproxy_shim
+sudo chmod u+s mitmproxy_shim
+./mitmproxy_shim $(which mitmproxy) --mode transparent --set spoof-source-address
+```
+
+# mitmproxy (inspecting and changing HTTPS traffic): Wireshark and SSL/TLS
+
+## Wireshark and SSL/TLS Master Secrets
+
+The SSL/TLS master keys can be logged by mitmproxy so that external programs can
+decrypt SSL/TLS connections both from and to the proxy. Recent versions of
+Wireshark can use these log files to decrypt packets. See the [Wireshark wiki](https://wiki.wireshark.org/TLS#using-the-pre-master-secret) for more information.
+
+Key logging is enabled by setting the environment variable `SSLKEYLOGFILE` so
+that it points to a writable text file:
+
+```bash
+SSLKEYLOGFILE="$PWD/.mitmproxy/sslkeylogfile.txt" mitmproxy
+```
+
+You can also `export` this environment variable to make it persistent for all applications started from your current shell session.
+
+You can specify the key file path in Wireshark via `Edit -> Preferences ->
+Protocols -> TLS -> (Pre)-Master-Secret log filename`. If your SSLKEYLOGFILE
+does not exist yet, just create an empty text file, so you can select it in
+Wireshark (or run mitmproxy to create and collect master secrets).
+
+Note that `SSLKEYLOGFILE` is respected by other programs as well, e.g., Firefox
+and Chrome. If this creates any issues, you can use `MITMPROXY_SSLKEYLOGFILE`
+instead without affecting other applications.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Features
+
+- Anticache
+- Blocklist
+- Client-side replay
+- Map Local
+- Map Remote
+- Modify Body
+- Modify Headers
+- Proxy Authentication
+- Server-side replay
+- Sticky Auth
+- Sticky Cookies
+- Streaming
+
+### Anticache
+
+When the `anticache` option is set, it removes headers (`if-none-match` and
+`if-modified-since`) that might elicit a `304 Not Modified` response from the
+server. This is useful when you want to make sure you capture an HTTP exchange
+in its totality. It's also often used during client-side replay, when you want
+to make sure the server responds with complete data.
+
+### Blocklist
+
+Using the `block_list` option, you can block particular websites or requests.
+Mitmproxy returns a fixed HTTP status code instead, or no response at all.
+
+`block_list` patterns look like this:
+
+```
+/flow-filter/status-code
+```
+
+* **flow-filter** is an optional mitmproxy filter expression
+  that describes which requests should be blocked.
+* **status-code** is the [HTTP status code](https://en.wikipedia.org/wiki/List_of_HTTP_status_codes)
+  served by mitmproxy for blocked requests.
+  A special status code of 444 instructs mitmproxy to "hang up" and not send any response at all.
+
+The _separator_ is arbitrary, and is defined by the first character.
+
+##### Examples
+
+Pattern | Description
+------- | -----------
+`:~d google-analytics.com:404` | Block all requests to google-analytics.com, and return a "404 Not Found" instead.
+`:~d example.com$:444` | Block all requests to example.com, and do not send an HTTP response.
+`:!~d ^example\.com$:403` | Only allow HTTP requests to *example.com*. Note that this is not secure against an active adversary and can be bypassed, for example by switching to non-HTTP protocols.
+
+### Client-side replay
+
+Client-side replay does what it says on the tin: you provide a previously saved
+HTTP conversation, and mitmproxy replays the client requests one by one. Note
+that mitmproxy serialises the requests, waiting for a response from the server
+before starting the next request. This might differ from the recorded
+conversation, where requests may have been made concurrently.
+
+You may want to use client-side replay in conjunction with the `anticache`
+option, to make sure the server responds with complete data.
+
+### Map Local
+
+The `map_local` option lets you specify an arbitrary number of patterns that
+define redirections of HTTP requests to local files or directories.
+The local file is fetched instead of the original resource
+and transparently returned to the client.
+
+`map_local` patterns look like this:
+
+```
+|url-regex|local-path
+|flow-filter|url-regex|local-path
+```
+
+* **local-path** is the file or directory that should be served to the client.
+
+* **url-regex** is a regular expression applied on the request URL. It must match for a redirect to take place.
+
+* **flow-filter** is an optional mitmproxy filter expression
+that additionally constrains which requests will be redirected.
+
+The _separator_ is arbitrary, and is defined by the first character (`|` in the example above).
+
+##### Examples
+
+Pattern | Description
+------- | -----------
+`\|example.com/main.js\|~/main-local.js` | Replace `example.com/main.js` with `~/main-local.js`.
+`\|example.com/static\|~/static` | Replace `example.com/static/foo/bar.css` with `~/static/foo/bar.css`.
+`\|example.com/static/foo\|~/static` | Replace `example.com/static/foo/bar.css` with `~/static/bar.css`.
+`\|~m GET\|example.com/static\|~/static` | Replace `example.com/static/foo/bar.css` with `~/static/foo/bar.css` (but only for GET requests).
+
+#### Details
+
+If *local-path* is a file, this file will always be served. File changes will be reflected immediately, there is no caching.
+
+If *local-path* is a directory, *url-regex* is used to split the request URL in two parts and part on the right is appended to *local-path*, excluding the query string.
+However, if *url-regex* contains a regex capturing group, this behavior changes and the first capturing group is appended instead (and query strings are not stripped).
+Special characters are mapped to `_`. If the file cannot be found, `/index.html` is appended and we try again. Directory traversal outside of the originally specified directory is not possible.
+
+To illustrate this, consider the following example which maps all requests for `example.org/css*` to the local directory `~/static-css`.
+
+<pre>
+                  ┌── url regex ──┬─ local path ─┐
+map_local option: | example.com/css | ~/static-css
+                            │
+                            │    URL is split here
+                            ▼            ▼
+HTTP Request URL: https:// example.com/css  /print/main.css  ?timestamp=123
+                                               │                ▼
+                                               ▼              query string is ignored
+Served File:      Preferred:  ~/static-css  /print/main.css
+                   Fallback:  ~/static-css  /print/main.css /index.html
+                  Otherwise: 404 response without content
+</pre>
+
+If the file depends on the query string, we can use regex capturing groups. In this example, all `GET` requests for
+`example.org/index.php?page=<page-name>` are mapped to `~/static-dir/<page-name>`:
+
+<pre>
+                    flow
+                  ┌filter┬─────────── url regex ───────────┬─ local path ─┐
+map_local option: |~m GET| example.com/index.php\\?page=  (.+) | ~/static-dir
+                            │                           │
+                            │                           │ regex group = suffix
+                            ▼                           ▼
+HTTP Request URL: https:// example.com/index.php?page=  aboutus
+                                                        │
+                                                        ▼
+Served File:                 Preferred:  ~/static-dir / aboutus
+                              Fallback:  ~/static-dir / aboutus /index.html
+                             Otherwise: 404 response without content
+</pre>
+
+### Map Remote
+
+The `map_remote` option lets you specify an arbitrary number of patterns that
+define replacements within HTTP request URLs before they are sent to a server.
+The substituted URL is fetched instead of the original resource
+and the corresponding HTTP response is returned transparently to the client.
+`map_remote` patterns look like this:
+
+```
+|flow-filter|url-regex|replacement
+|url-regex|replacement
+```
+
+* **flow-filter** is an optional mitmproxy filter expression
+that defines which requests the `map_remote` option applies to.
+
+* **url-regex** is a valid Python regular expression that defines what gets replaced in the URLs of requests.
+
+* **replacement** is a string literal that is substituted in.
+
+The _separator_ is arbitrary, and is defined by the first character (`|` in the example above).
+
+##### Examples
+
+Map all requests ending with `.jpg` to `https://placedog.net/640/480?random`.
+
+```
+|.*\.jpg$|https://placedog.net/640/480?random
+```
+
+Re-route all GET requests from `example.org` to `mitmproxy.org` (using `|` as the separator):
+
+```
+|~m GET|//example.org/|//mitmproxy.org/
+```
+
+### Modify Body
+
+The `modify_body` option lets you specify an arbitrary number of patterns that
+define replacements within bodies of flows. `modify_body` patterns look like this:
+
+```
+/flow-filter/body-regex/replacement
+/flow-filter/body-regex/@file-path
+/body-regex/replacement
+/body-regex/@file-path
+```
+
+* **flow-filter** is an optional mitmproxy filter expression
+that defines which flows a replacement applies to.
+
+* **body-regex** is a valid Python regular expression that defines what gets replaced.
+
+* **replacement** is a string literal that is substituted in. If the replacement string
+literal starts with `@` as in `@file-path`, it is treated as a **file path** from which the replacement is read.
+
+The _separator_ is arbitrary, and is defined by the first character (`/` in the example above).
+
+Modify hooks fire when either a client request or a server response is
+received. Only the matching flow component is affected: so, for example,
+if a modify hook is triggered on server response, the replacement is
+only run on the Response object leaving the Request intact. You control
+whether the hook triggers on the request, response or both using the
+filter pattern. If you need finer-grained control than this, it's simple
+to create a script using the replacement API on Flow components. Body
+modifications have no effect on streamed bodies. See
+Streaming for more detail.
+
+##### Examples
+
+Replace `foo` with `bar` in bodies of requests:
+
+```
+/~q/foo/bar
+```
+
+Replace `foo` with the data read from `~/xss-exploit`:
+
+```bash
+mitmdump --modify-body :~q:foo:@~/xss-exploit
+```
+
+### Modify Headers
+
+The `modify_headers` option lets you specify a set of headers to be modified.
+New headers can be added, and existing headers can be overwritten or removed.
+`modify_headers` patterns look like this:
+
+```
+/flow-filter/name/value
+/flow-filter/name/@file-path
+/name/value
+/name/@file-path
+```
+
+* **flow-filter** is an optional mitmproxy filter expression
+that defines which flows to modify headers on.
+
+* **name** is the header name to be set, replaced or removed.
+
+* **value** is the header value to be set or replaced. An empty **value** removes existing
+headers with **name**. If the value string literal starts with `@` as in
+`@file-path`, it is treated as a **file path** from which the replacement is read.
+
+The _separator_ is arbitrary, and is defined by the first character (`/` in the example above).
+
+Existing headers are overwritten by default. This can be changed using a filter expression.
+
+Modify hooks fire when either a client request or a server response is
+received. Only the matching flow component is affected: so, for example,
+if a modify hook is triggered on server response, the replacement is
+only run on the Response object leaving the Request intact. You control
+whether the hook triggers on the request, response or both using the
+filter pattern. If you need finer-grained control than this, it's simple
+to create a script using the replacement API on Flow components.
+
+##### Examples
+
+Set the `Host` header to `example.org` for all requests (existing `Host`
+headers are replaced):
+
+```
+/~q/Host/example.org
+```
+
+Set the `Host` header to `example.org` for all requests that do not have an
+existing `Host` header:
+
+```
+/~q & !~h Host:/Host/example.org
+```
+
+Set the `User-Agent` header to the data read from `~/useragent.txt` for all requests
+(existing `User-Agent` headers are replaced):
+
+```
+/~q/User-Agent/@~/useragent.txt
+```
+
+Remove existing `Host` headers from all requests:
+
+```
+/~q/Host/
+```
+
+### Proxy Authentication
+
+The `proxyauth` option asks the user for authentication before they are permitted to use the proxy.
+Authentication headers are stripped from the flows, so they are not passed to
+upstream servers. For now, only HTTP Basic Authentication is supported.
+
+Proxy Authentication does not work well in transparent proxy mode by design
+because the client is not aware that it is talking to a proxy.
+Mitmproxy will re-request credentials for every individual domain.
+SOCKS proxy authentication is currently unimplemented
+([#738](https://github.com/mitmproxy/mitmproxy/issues/738)).
+
+### Server-side replay
+
+The `server_replay` option lets us replay server responses from saved HTTP
+conversations. To do this, we use a set of heuristics to match incoming requests
+with saved responses. By default, we exclude request headers when matching
+incoming requests with responses from the replay file, and use only the URL and
+request method for matching. This works in most circumstances, and makes it
+possible to replay server responses in situations where request headers would
+naturally vary, e.g. using a different user agent.
+
+There is a slew of ways to customise the matching heuristic, including
+specifying headers to include, request parameters to exclude, etc. These options
+are collected under the `server_replay` prefix - please see the built-in
+documentation for details.
+
+#### Response refreshing
+
+Simply replaying server responses without modification will often result in
+unexpected behaviour. For example cookie timeouts that were in the future at the
+time a conversation was recorded might be in the past at the time it is
+replayed. By default, mitmproxy refreshes server responses before sending them
+to the client. The **date**, **expires** and **last-modified** headers are all
+updated to have the same relative time offset as they had at the time of
+recording. So, if they were in the past at the time of recording, they will be
+in the past at the time of replay, and vice versa. Cookie expiry times are
+updated in a similar way.
+
+You can turn off this behaviour by setting the `server_replay_refresh` option to
+`false`.
+
+### Sticky auth
+
+The `stickyauth` option is analogous to the sticky cookie option, in that HTTP
+**Authorization** headers are simply replayed to the server once they have been
+seen. This is enough to allow you to access a server resource using HTTP Basic
+authentication through the proxy. Note that  mitmproxy  doesn't (yet) support replay of HTTP Digest
+authentication.
+
+### Sticky cookies
+
+When the `stickycookie` option is set, **mitmproxy** will add the cookie most
+recently set by the server to any cookie-less request. Consider a service that
+sets a cookie to track the session after authentication. Using sticky cookies,
+you can fire up mitmproxy, and authenticate to a service as you usually would
+using a browser. After authentication, you can request authenticated resources
+through mitmproxy as if they were unauthenticated, because mitmproxy will
+automatically add the session tracking cookie to requests. Among other things,
+this lets you script interactions with authenticated resources (using tools like
+wget or curl) without having to worry about authentication.
+
+Sticky cookies are especially powerful when used in conjunction with client
+replay - you can record the
+authentication process once, and simply replay it on startup every time you need
+to interact with the secured resources.
+
+### Streaming
+
+By default, mitmproxy will read an entire request/response, perform any
+indicated manipulations on it, and then send the message on to the other party.
+This can be problematic when downloading or uploading large files. When
+streaming is enabled, message bodies are not buffered on the proxy but instead
+sent directly to the server/client. This currently means that the message body
+will not be accessible within mitmproxy, and body modifications will have no
+effect. HTTP headers are still fully buffered before being sent.
+
+Request/response streaming is enabled by specifying a size cutoff in the
+`stream_large_bodies` option.
+
+#### Customizing Streaming
+
+You can also use a script to customise exactly which requests or responses are
+streamed. Requests/Responses that should be tagged for streaming by setting
+their ``.stream`` attribute to ``True``:
+
+# mitmproxy (inspecting and changing HTTPS traffic): Getting Started
+
+We assume you have already installed mitmproxy on
+your machine.
+
+### Launch the tool you need
+
+You can start any of our three tools from the command line / terminal.
+
+* **mitmproxy** gives you an interactive command-line interface
+* **mitmweb** gives you a browser-based GUI
+* **mitmdump** gives you non-interactive terminal output
+
+### Configure your browser or device
+
+Mitmproxy starts as a regular HTTP proxy by default and listens on `http://localhost:8080`.
+
+You need to configure your browser or device to route all traffic through mitmproxy.
+Browser versions and configurations options frequently change, so we recommend to simply search the
+web on how to configure an HTTP proxy for your system. Some operating system
+have a global settings, some browser have their own, other applications use
+environment variables, etc.
+
+You can check that your web traffic is going through mitmproxy by browsing to
+http://mitm.it - it should present you with a simple page to install the mitmproxy Certificate
+Authority - which is also the next step. Follow the instructions for your OS /
+system and install the CA.
+
+### Verifying everything works
+
+At this point your running mitmproxy instance should already show the first HTTP
+flows from your client. You can test that all TLS-encrypted web traffic is
+working as expected by browsing to https://mitmproxy.org - it should show up as
+new flow and you can inspect it.
+
+### Resources
+
+* [**GitHub**](https://github.com/mitmproxy/mitmproxy): If you want to ask usage questions, contribute
+  to mitmproxy, or submit a bug report, please use GitHub.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Installation
+
+Please follow the steps for your operating system.
+
+### macOS
+
+The recommended way to install mitmproxy on macOS is to use
+[Homebrew](https://brew.sh/):
+
+```bash
+brew install --cask mitmproxy
+```
+
+Alternatively, you can download standalone binaries on [mitmproxy.org](https://mitmproxy.org/).
+
+Only Apple Silicon (arm64) Macs are supported; Intel (x86_64) macOS is no longer supported.
+
+### Linux
+
+The recommended way to install mitmproxy on Linux is to download the
+standalone binaries on [mitmproxy.org](https://mitmproxy.org/).
+
+Some Linux distributions provide community-supported mitmproxy packages through
+their native package repositories (e.g., Arch Linux, Debian, Ubuntu, Kali Linux,
+OpenSUSE, etc.). We are not involved in the maintenance of downstream packaging
+efforts, and they often lag behind the current mitmproxy release. Please contact
+the repository maintainers directly for issues with native packages.
+
+### Windows
+
+To install mitmproxy on Windows, download the installer from [mitmproxy.org](https://mitmproxy.org/).
+Alternatively, mitmproxy is also available on the
+[Microsoft Store](https://apps.microsoft.com/detail/9NWNDLQMNZD7), which installs
+updates automatically.
+We also provide standalone binaries, they take significantly longer to start
+as some files need to be extracted to temporary directories first.
+After installation, mitmproxy, mitmdump and mitmweb are also added to your PATH and can be invoked from the command line.
+
+We highly recommend to [install Windows Terminal](https://aka.ms/terminal) to improve the rendering of the console interface.
+
+All the mitmproxy tools are also supported under
+[WSL (Windows Subsystem for Linux)](https://docs.microsoft.com/en-us/windows/wsl/about). After
+[installing WSL](https://docs.microsoft.com/en-us/windows/wsl/install-win10), follow the mitmproxy installation
+instructions for Linux.
+
+### Advanced Installation
+
+#### Development Setup
+
+If you would like to install mitmproxy directly from source code or the
+GitHub main branch, please see the our
+[CONTRIBUTING.md](https://github.com/mitmproxy/mitmproxy/blob/main/CONTRIBUTING.md)
+on GitHub.
+
+#### Installation from the Python Package Index (PyPI)
+
+If your mitmproxy addons require the installation of additional Python packages,
+you can install mitmproxy from [PyPI](https://pypi.org/project/mitmproxy/).
+
+While there are plenty of options around[^1], we recommend the installation using uv:
+
+[^1]: If you are familiar with the Python ecosystem, you may know that there are a million ways to install Python
+    packages. Most of them (pip, virtualenv, pipenv, etc.) should just work, but we don't have the capacity to
+    provide support for it.
+
+1. Install [uv](https://docs.astral.sh/uv/).
+2. `uv tool install mitmproxy`.
+
+To install additional Python packages, run `uv tool install --with <your-package-name> mitmproxy`.
+
+#### Docker Images
+
+You can use the official mitmproxy images from
+[DockerHub](https://hub.docker.com/r/mitmproxy/mitmproxy/).
+
+#### Security Considerations for Binary Packages
+
+Our pre-compiled binary packages and Docker images include a self-contained
+Python 3 environment, a recent version of OpenSSL, and other dependencies
+that would otherwise be cumbersome to compile and install.
+
+Dependencies in the binary packages are frozen on release, and can't be updated
+in situ. This means that we necessarily capture any bugs or security issues that
+may be present. We don't generally release new binary packages simply to update
+dependencies (though we may do so if we become aware of a really serious issue).
+If you use our binary packages, please make sure you update regularly to ensure
+that everything remains current.
+
+As a general principle, mitmproxy does not "phone home" and consequently will not do any update checks.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Client replay
+
+## Client playback: a 30 second example
+
+My local cafe is serviced by a rickety and unreliable wireless network,
+generously sponsored with ratepayers' money by our city council. After
+connecting, you are redirected to an SSL-protected page that prompts you for a
+username and password. Once you've entered your details, you are free to enjoy
+the intermittent dropouts, treacle-like speeds and incorrectly configured
+transparent proxy.
+
+I tend to automate this kind of thing at the first opportunity, on the theory
+that time spent now will be more than made up in the long run. In this case, I
+might use [Firebug](https://getfirebug.com/) to ferret out the form post
+parameters and target URL, then fire up an editor to write a little script using
+Python's [urllib](https://docs.python.org/library/urllib.html) to simulate a
+submission. That's a lot of futzing about. With mitmproxy we can do the job in
+literally 30 seconds, without having to worry about any of the details. Here's
+how.
+
+### 1. Run mitmdump to record our HTTP conversation to a file.
+
+```bash
+mitmdump -w wireless-login
+```
+
+### 2. Point your browser at the mitmdump instance.
+
+There is a Firefox addon called [FoxyProxy](https://addons.mozilla.org/fi/firefox/addon/foxyproxy-standard/) that
+lets you switch quickly to and from mitmproxy. I'm assuming you've already configured
+your browser with mitmproxy's SSL certificate authority.
+
+### 3. Log in as usual
+
+And that's it\! You now have a serialised version of the login process
+in the file wireless-login, and you can replay it at any time like this:
+
+```bash
+mitmdump -C wireless-login
+```
+
+### Embellishments
+
+We're really done at this point, but there are a couple of embellishments we
+could make if we wanted. I use [wicd](https://launchpad.net/wicd) to
+automatically join wireless networks I frequent, and it lets me specify a
+command to run after connecting. I used the client replay command above and
+voila\! - totally hands-free wireless network startup.
+
+We might also want to prune requests that download CSS, JS, images and so forth.
+These add only a few moments to the time it takes to replay, but they're not
+really needed and I somehow feel compelled to trim them anyway. So, we fire up
+the mitmproxy console tool on our serialised conversation, like so:
+
+```bash
+mitmproxy -r wireless-login
+```
+
+We can now go through and manually delete (using the  d  keyboard shortcut) everything we want to trim. When
+we're done, we use  w  to save the conversation back
+to the file.
+
+# mitmproxy (inspecting and changing HTTPS traffic): Setting highscores on Apple GameCenter
+
+## Setting highscores on Apple's GameCenter
+
+### The setup
+
+In this tutorial, I'm going to show you how simple it is to creatively interfere
+with Apple Game Center traffic using mitmproxy. To set things up, install the
+mitmproxy root certificate. Then start
+mitmproxy on your desktop, and configure the iPhone to use it as a proxy.
+
+### Taking a look at the Game Center traffic
+
+Lets take a first look at the Game Center traffic. The game I'll use in this
+tutorial is [Super Mega
+Worm](https://itunes.apple.com/us/app/super-mega-worm/id388541990?mt=8) - a
+great little retro-apocalyptic sidescroller for the iPhone:
+
+After finishing a game (take your time), watch the traffic flowing through
+mitmproxy:
+
+We see a bunch of things we might expect - initialisation, the retrieval
+of leaderboards and so forth. Then, right at the end, there's a POST to
+this tantalising
+URL:
+
+```
+https://service.gc.apple.com/WebObjects/GKGameStatsService.woa/wa/submitScore
+```
+
+The contents of the submission are particularly interesting:
+
+```xml
+<plist version="1.0">
+  <dict>
+    <key>scores</key>
+    <array>
+      <dict>
+        <key>category</key>
+        <string>SMW_Adv_USA1</string>
+        <key>context</key>
+        <integer>0</integer>
+        <key>score-value</key>
+        <integer>55</integer>
+        <key>timestamp</key>
+        <integer>1363515361321</integer>
+      </dict>
+    </array>
+  </dict>
+</plist>
+```
+
+This is a [property list](https://en.wikipedia.org/wiki/Property_list),
+containing an identifier for the game, a score (55, in this case), and a
+timestamp. Looks pretty simple to mess with.
+
+### Modifying and replaying the score submission
+
+Lets edit the score submission. First, select it in mitmproxy, then
+press  enter  to view it. Make sure you're
+viewing the request, not the response - you can use
+ tab  to flick between the two. Now press
+ e  for edit. You'll be prompted for the part
+of the request you want to change - press  r
+for raw body. Your preferred editor (taken from the EDITOR environment
+variable) will now fire up. Lets bump the score up to something a bit
+more ambitious:
+
+```xml
+<plist version="1.0">
+  <dict>
+    <key>scores</key>
+    <array>
+      <dict>
+        <key>category</key>
+        <string>SMW_Adv_USA1</string>
+        <key>context</key>
+        <integer>0</integer>
+        <key>score-value</key>
+        <integer>2200272667</integer>
+        <key>timestamp</key>
+        <integer>1363515361321</integer>
+      </dict>
+    </array>
+  </dict>
+</plist>
+```
+
+Save the file and exit your editor.
+
+The final step is to replay this modified request. Simply press
+ r  for replay.
+
+### The glorious result and some intrigue
+
+And that's it - according to the records, I am the greatest Super Mega Worm
+player of all time.
+
+There's a curious addendum to this tale. When I first wrote this tutorial, all
+the top competitors' scores were the same: 2,147,483,647 (this is no longer the
+case, because there are now so many fellow cheaters using this tutorial). If you
+think that number seems familiar, you're right: it's 2^31-1, the maximum value
+you can fit into a signed 32-bit int. Now let me tell you another peculiar thing
+about Super Mega Worm - at the end of every game, it submits your highest
+previous score to the Game Center, not your current score. This means that it
+stores your highscore somewhere, and I'm guessing that it reads that stored
+score back into a signed integer. So, if you **were** to cheat by the relatively
+pedestrian means of modifying the saved score on your jailbroken phone, then
+2^31-1 might well be the maximum score you could get. Then again, if the game
+itself stores its score in a signed 32-bit int, you could get the same score
+through perfect play, effectively beating the game. So, which is it in this
+case? I'll leave that for you to decide.

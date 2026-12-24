@@ -2,6 +2,8 @@
 """Builds knowledge packs: one Markdown file for each subject.
 
 SOURCES holds a git clone of every source, at owner/name in lower case.
+The guides folder next to this script holds the pages written for this
+collection.
 fetch_wiki.py downloads the one source that is not a git repository.
 Every page keeps the name of its source, and each pack starts with the
 licenses. The text is only changed to fit in one file: headings move down a
@@ -337,12 +339,22 @@ def files(repo, *globs, convert=None, skip=r'(?i)(^|/)(readme|contributing|summa
         name = str(path.relative_to(base))
         if not path.is_file() or re.search(skip, name): continue
         text = path.read_text(errors='replace')
-        read = convert or {'.md': markdown, '.rst': rst, '.adoc': adoc, '.html': web, '.sgml': docbook}[path.suffix]
+        read = convert or {'.md': markdown, '.mdx': mdx, '.rst': rst, '.adoc': adoc, '.html': web, '.sgml': docbook}[path.suffix]
         if re.search(r'(?m)^status: deprecated', text[:3000]): continue
         yield read(text, path.stem.replace('-', ' ').replace('_', ' '))._replace(changed=changed(repo, name, text))
 
 def readme(repo, name='README.md'):
     return files(repo, name, skip='$^')
+
+
+HOME = 'https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform'
+GUIDES = pathlib.Path(__file__).resolve().parent / 'guides'
+
+
+def guide(name):
+    """Pages written for this collection: the numbered files in guides/NAME next to this script."""
+    for path in sorted((GUIDES / name).glob('[0-9]*.md')):
+        yield markdown(path.read_text(), path.stem)
 
 
 def setext(text, fallback):
@@ -401,6 +413,103 @@ def wow_api():
     for name, payload in re.findall(r'(?m)^---\|"(\w+)"(?: # `([^`]*)`)?', (base / 'Data/Event.lua').read_text()):
         events.setdefault(name.split('_')[0], []).append(f'- {name}' + (f': {payload}' if payload else ''))
     yield Page('Events', 'Frame events and the values each one passes to its handler.\n\n' + '\n\n'.join(f'## {k} events\n\n' + '\n'.join(v) for k, v in sorted(events.items())), changed('ketho/vscode-wow-api', 'Annotations/Core/Data/Event.lua', ''))
+
+def outside_code(text, change):
+    parts = re.split(r'(?ms)(^[ \t]*```.*?^[ \t]*```[ \t]*$)', text)
+    return ''.join(part if i % 2 else change(part) for i, part in enumerate(parts))
+
+
+def docfx(repo, *globs):
+    """Pages that take their text and code samples from other files."""
+    base = ROOT / repo
+    for path in sorted({p for g in globs for p in base.glob(g)}):
+        def include(found):
+            other = (path.parent / found[2]).resolve()
+            if not other.is_file(): return ''
+            words = other.read_text(errors='replace')
+            return words if found[1] == 'INCLUDE' else f'```{other.suffix[1:]}\n{words.strip()}\n```'
+        text = re.sub(r'\[!(INCLUDE|code-\w+)\s*\[[^\]]*\]\(([^)?]*)[^)]*\)\]', include, path.read_text(errors='replace'))
+        yield markdown(text, path.stem)._replace(changed=changed(repo, str(path.relative_to(base)), text))
+
+
+ROBLOX = ('code|img|kbd|AlertTitle|Alert|figure|figcaption|GridContainer|Grid|br|TabItem|Tabs|tbody|table|thead|tr|video|Typography|ul|ol|a|b|BaseAccordion|'
+          'AccordionSummary|AccordionDetails|div|Chip|Button|p|strong|h[1-6]|source|CardContent|CardMedia|Card|iframe|center|Translation|ColorSwatch|'
+          'LuauPlayground|audio|font|blockquote|span|sup|button|StepLabel|Step|BetaAlert|i|u|em')
+
+
+def flat_tables(part):
+    part = re.sub(r'<li\b[^>]*>', '- ', re.sub(r'</t[dh]>', ' | ', re.sub(r'</tr>', '\n', part)))
+    return re.sub(r'</?(?:table|thead|tbody|tfoot|tr|td|th|ul|ol|li|colgroup|col)\b[^>]*>', '', part)
+
+
+def roblox_clean(part):
+    return re.sub(r'</?(?:' + ROBLOX + r')\b[^>]*>', '', flat_tables(part))
+
+
+def roblox_words(text):
+    text = re.sub(r'`(?:Class|Datatype|Library|Global|Enum)\.[^`|]*\|([^`]+)`', r'`\1`', text)
+    return re.sub(r'`(?:Class|Datatype|Library|Global)\.([^`]+)`', r'`\1`', text)
+
+
+def roblox_guides():
+    base = ROOT / 'roblox/creator-docs/content/en-us'
+    folders = ('luau scripting cloud cloud-services players characters input ui physics workspace parts animation sound effects environment '
+               'performance-optimization projects studio tutorials chat matchmaking get-started').split()
+    for path in sorted(p for f in folders for p in (base / f).rglob('*.md')):
+        if path.name == 'mcp.md': continue
+        text = outside_code(roblox_words(path.read_text(errors='replace')), roblox_clean)
+        name = str(path.relative_to(ROOT / 'roblox/creator-docs'))
+        yield markdown(text, path.stem.replace('-', ' '))._replace(changed=changed('roblox/creator-docs', name, text))
+
+
+def roblox_api():
+    base = ROOT / 'roblox/creator-docs/content/en-us/reference/engine'
+    def words(value, deeper=''):
+        value = outside_code(roblox_words((value or '').strip()), roblox_clean)
+        return outside_code(value, lambda part: re.sub(r'(?m)^(#{1,5}) ', r'\1' + deeper + ' ', part)) if deeper else value
+    for kind in ('classes', 'datatypes', 'libraries', 'globals', 'enums'):
+        for path in sorted((base / kind).glob('*.yaml')):
+            data = yaml.load(path.read_text(), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
+            out = [words(data.get('description') or data.get('summary'), '#')]
+            if data.get('inherits'): out.append('Inherits: ' + ', '.join(data['inherits']))
+            if data.get('deprecation_message'): out.append('Deprecated: ' + words(data['deprecation_message']))
+            if data.get('items'):
+                out.append('\n'.join(f"- {item['name']} ({item.get('value')}): " + ' '.join(words(item.get('summary')).split()) for item in data['items']))
+            for group in ('constructors', 'constants', 'properties', 'methods', 'functions', 'events', 'callbacks', 'math_operations'):
+                for member in data.get(group) or []:
+                    if group == 'math_operations':
+                        out.append(f"## {member['type_a']} {member['operation']} {member['type_b']}\n\nReturns {member['return_type']}. " + words(member.get('summary')))
+                        continue
+                    line = member['name']
+                    if 'parameters' in member:
+                        line += '(' + ', '.join(f"{a['name']}: {a.get('type')}" + (f" = {a['default']}" if a.get('default') not in (None, '') else '') for a in member['parameters'] or []) + ')'
+                    result = [r.get('type') for r in member.get('returns') or [] if r.get('type')]
+                    if result or member.get('type'): line += ': ' + (', '.join(result) or str(member.get('type')))
+                    notes = [f'`{line}`']
+                    safe = member.get('security')
+                    safe = ', '.join(f'{k} {v}' for k, v in safe.items() if v != 'None') if isinstance(safe, dict) else ('' if safe in (None, 'None') else str(safe))
+                    if safe: notes.append('Security: ' + safe + '.')
+                    if member.get('tags'): notes.append('Tags: ' + ', '.join(member['tags']) + '.')
+                    if member.get('deprecation_message'):
+                        out.append(f"## {member['name']} (deprecated)\n\n" + ' '.join(notes) + '\n\n' + words(member['deprecation_message']))
+                        continue
+                    for a in member.get('parameters') or []:
+                        if (a.get('summary') or '').strip(): notes.append(f"- {a['name']}: " + ' '.join(words(a['summary']).split()))
+                    for r in member.get('returns') or []:
+                        if (r.get('summary') or '').strip(): notes.append('- Returns: ' + ' '.join(words(r['summary']).split()))
+                    out.append(f"## {member['name']}\n\n" + '\n'.join(notes) + '\n\n' + words(member.get('description') or member.get('summary'), '##'))
+            name = str(path.relative_to(ROOT / 'roblox/creator-docs'))
+            yield Page(data['name'] + (' (enum)' if kind == 'enums' else ''), '\n\n'.join(o for o in out if o), changed('roblox/creator-docs', name, ''))
+
+
+def mdx(text, fallback):
+    def clean(part):
+        return re.sub(r'</?[A-Z][\w.]*\b[^>]*>', '', re.sub(r'(?m)^(?:import|export) .*$', '', flat_tables(part)))
+    return markdown(outside_code(text, clean), fallback)
+
+
+def hugo(text, fallback):
+    return markdown(re.sub(r'\{\{[<%].*?[>%]\}\}', '', text, flags=re.S), fallback)
 
 
 def attack():
@@ -523,6 +632,7 @@ PACKS = {
         ('OpenAPI Specification', 'oai/openapi-specification', 'The Linux Foundation', APACHE, lambda: files('oai/openapi-specification', 'versions/3.0.4.md', 'versions/3.1.2.md', 'versions/3.2.1.md', skip='$^')),
         ('gRPC', 'grpc/grpc.io', 'The gRPC Authors', BY, lambda: files('grpc/grpc.io', 'content/en/docs/what-is-grpc/*.md', 'content/en/docs/guides/*.md', skip=r'(?i)_index')),
         ('GraphQL specification', 'graphql/graphql-spec', 'the GraphQL contributors', 'Open Web Foundation Agreement 1.0, https://www.openwebfoundation.org/the-agreements', lambda: files('graphql/graphql-spec', 'spec/*.md', skip=r'(?i)appendix|grammar|notation')),
+        ('mitmproxy (inspecting and changing HTTPS traffic)', 'mitmproxy/mitmproxy', 'Aldo Cortesi and the mitmproxy contributors', 'MIT, text below', lambda: files('mitmproxy/mitmproxy', 'docs/src/content/**/*.md', convert=hugo, skip=r'(/api/|_index)')),
     ]),
     'games': ('Game reverse engineering, emulation and console hardware', [
         ('Pan Docs (Game Boy hardware)', 'gbdev/pandocs', 'gbdev contributors', 'CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/', lambda: files('gbdev/pandocs', 'src/*.md', skip=r'(?i)(^|/)(404|About|Authors|History|SUMMARY|index)')),
@@ -544,12 +654,44 @@ PACKS = {
         ('Il2CppDumper (Unity IL2CPP)', 'perfare/il2cppdumper', 'Perfare', 'MIT, text below', lambda: readme('perfare/il2cppdumper')),
         ('MelonLoader (Unity mod loader)', 'lavagang/melonloader', 'Lava Gang', APACHE, lambda: readme('lavagang/melonloader')),
         ('REFramework (scripting for RE Engine games)', 'praydog/reframework', 'praydog', 'MIT, text below', lambda: readme('praydog/reframework')),
+        ('Il2CppInterop (Unity IL2CPP from .NET)', 'bepinex/il2cppinterop', 'the BepInEx team', 'LGPL 3.0, text below', lambda: files('bepinex/il2cppinterop', 'README.md', 'Documentation/*.md', skip='$^')),
+        ('Cpp2IL (Unity IL2CPP)', 'samboycoding/cpp2il', 'Sam Byass', 'MIT, text below', lambda: files('samboycoding/cpp2il', 'README.md', 'docs/*.md', 'LibCpp2IL/README.md', skip='$^')),
+        ('Godot RE Tools', 'gdretools/gdsdecomp', 'bruvzg and the GDRE Tools contributors', 'MIT, text below', lambda: readme('gdretools/gdsdecomp')),
+        ('decomp-toolkit (GameCube and Wii decompilation)', 'encounter/decomp-toolkit', 'Luke Street', APACHE, lambda: files('encounter/decomp-toolkit', 'README.md', 'docs/*.md', skip='$^')),
+        ('splat (splitting console game binaries)', 'ethteck/splat', 'Ethan Roseman', 'MIT, text below', lambda: files('ethteck/splat', 'README.md', 'docs/*.md', skip='$^')),
+        ('Recast and Detour (navigation meshes)', 'recastnavigation/recastnavigation', 'Mikko Mononen', 'zlib license, text below', lambda: files('recastnavigation/recastnavigation', 'README.md', 'Docs/_*.md', skip='Roadmap')),
         ('Lua 5.1', 'luadist/lua', 'Lua.org, PUC-Rio', 'MIT, text below', lambda: files('luadist/lua', 'doc/manual.html', skip='$^')),
         ('LuaJIT', 'luajit/luajit', 'Mike Pall', 'MIT, text below', luajit),
         ('PyAutoGUI (mouse, keyboard and screen automation)', 'asweigart/pyautogui', 'Al Sweigart', 'BSD 3-Clause, text below', lambda: files('asweigart/pyautogui', 'docs/*.rst', skip=r'(?i)(^|/)(index|roadmap|tests)\.')),
         ('Airtest (image-based automation for games and apps)', 'airtestproject/airtest', 'NetEase', APACHE, lambda: files('airtestproject/airtest', 'README.md', 'docs/README_MORE.rst', 'docs/wiki/**/*.md', skip=r'_zh\.')),
         ('Poco (UI automation for game engines)', 'airtestproject/poco', 'NetEase', APACHE, lambda: files('airtestproject/poco', 'README.rst', 'doc/**/*.rst', skip=r'(?i)(netease-internal|/index\.)')),
         ('MaaFramework (automation by image recognition)', 'maaxyz/maaframework', 'MaaXYZ', 'LGPL 3.0, text below', lambda: files('maaxyz/maaframework', 'docs/en_us/**/*.md', skip='$^')),
+    ]),
+    'game-methods': ('How game tools work: the methods, at reverse engineering level', [
+        ('Game tool methods', 'guides/game-methods', 'VortexQ8', BY, lambda: guide('game-methods')),
+    ]),
+    'minecraft': ('Minecraft add-ons, mods, servers, commands and bots', [
+        ('Minecraft Creator (Bedrock add-ons, commands and scripting)', 'microsoftdocs/minecraft-creator', 'Microsoft Corporation', BY, lambda: files('microsoftdocs/minecraft-creator', 'creator/Documents/**/*.md', 'creator/Commands/**/*.md', 'creator/ScriptAPI/minecraft/server/**/*.md', convert=mdx, skip=r'(?i)(^|/)(toc|index|readme)\.')),
+        ('NeoForge (Java Edition mods)', 'neoforged/documentation', 'the NeoForged project', 'MIT, text below', lambda: files('neoforged/documentation', 'docs/**/*.md', 'docs/**/*.mdx', convert=mdx, skip=r'(?i)(^|/)(contributing|readme)\.')),
+        ('Paper, Folia and Velocity (servers and plugins)', 'papermc/docs', 'PaperMC', 'BSD 2-Clause, text below', lambda: files('papermc/docs', 'src/content/docs/paper/**/*.md*', 'src/content/docs/folia/**/*.md*', 'src/content/docs/velocity/dev/**/*.md*', skip='$^')),
+        ('Mineflayer (bots that play over the network)', 'prismarinejs/mineflayer', 'Andrew Kelley and the PrismarineJS contributors', 'MIT, text below', lambda: files('prismarinejs/mineflayer', 'docs/*.md', skip=r'(?i)(history|contribut|readme|_sidebar)')),
+        ('Baritone (pathfinding bot)', 'cabaletta/baritone', 'the Baritone contributors', 'LGPL 3.0, text below', lambda: files('cabaletta/baritone', 'README.md', 'USAGE.md', 'FEATURES.md', 'SETUP.md', 'INSTALL.md', skip='$^')),
+    ]),
+    'roblox': ('Roblox scripting, Luau and the engine API', [
+        ('Roblox Creator Docs', 'roblox/creator-docs', 'Roblox Corporation', BY, roblox_guides),
+        ('Roblox engine API', 'roblox/creator-docs', 'Roblox Corporation', BY, roblox_api),
+        ('Luau', 'luau-lang/site', 'Roblox Corporation', 'MIT, text below', lambda: files('luau-lang/site', 'src/content/docs/**/*.md', skip=r'(?i)(^|/)(brand|index)\.')),
+    ]),
+    'game-scripting': ('Plugin and scripting APIs of popular games', [
+        ('Dalamud (Final Fantasy XIV plugins)', 'goatcorp/dalamud-docs', 'Goat Systems Interactive', 'MIT, text below', lambda: files('goatcorp/dalamud-docs', 'docs/**/*.md', 'docs/**/*.mdx', skip=r'(?i)(code-of-conduct|/index\.)')),
+        ('FFXIVClientStructs (Final Fantasy XIV client structures)', 'aers/ffxivclientstructs', 'aers', 'MIT, text below', lambda: readme('aers/ffxivclientstructs')),
+        ('CounterStrikeSharp (Counter-Strike 2 server plugins)', 'roflmuffin/counterstrikesharp', 'Roflmuffin', 'GPL 3.0, text below', lambda: docfx('roflmuffin/counterstrikesharp', 'docfx/docs/**/*.md', 'docfx/examples/*.md')),
+        ('Source 2 Viewer (files of Counter-Strike 2, Dota 2 and Deadlock)', 'valveresourceformat/valveresourceformat', 'ValveResourceFormat Contributors', 'MIT, text below', lambda: files('valveresourceformat/valveresourceformat', 'docs/**/*.md', skip=r'(?i)(privacy|contributing|screenshots|reporting|mcp-server|/index\.)')),
+        ('tModLoader (Terraria mods)', 'tmodloader/tmodloader.wiki', 'tModLoader Team', 'MIT, text below', lambda: files('tmodloader/tmodloader.wiki', '*.md', skip=r'(?i)^(_|home|licensing)')),
+        ('SMAPI (Stardew Valley mods)', 'pathoschild/smapi', 'Pathoschild', 'LGPL 3.0, text below', lambda: files('pathoschild/smapi', 'docs/technical/*.md', 'docs/mod-build-config.md', skip='release-notes')),
+        ('redscript (Cyberpunk 2077 scripts)', 'jac3km4/redscript', 'jac3km4', 'MIT, text below', lambda: files('jac3km4/redscript', 'README.md', 'docs/*.md', 'docs/types/*.md', skip=r'(?i)(future-work|investigations)')),
+        ('EVE Online API (ESI)', 'esi/esi-docs', 'CCP hf.', 'MIT, text below', lambda: files('esi/esi-docs', 'docs/services/**/*.md', 'docs/guides/**/*.md', skip='$^')),
+        ('ArchiSteamFarm (Steam automation)', 'justarchinet/archisteamfarm.wiki', 'JustArchiNET', APACHE, lambda: files('justarchinet/archisteamfarm.wiki', '*.md', skip=r'(?i)^(_|home|license|localization|third-party)')),
     ]),
     'wow-api': ('World of Warcraft addon API and interface programming', [
         ('Warcraft Wiki', 'warcraft.wiki.gg', 'the Warcraft Wiki contributors', BY_SA, wiki),
@@ -572,6 +714,11 @@ PACKS = {
     ]),
 }
 TERMS = {
+    'neoforged/documentation': 'LICENSE', 'papermc/docs': 'LICENSE', 'prismarinejs/mineflayer': 'LICENSE', 'cabaletta/baritone': 'LICENSE',
+    'luau-lang/site': 'LICENSE.md', 'goatcorp/dalamud-docs': 'LICENSE', 'aers/ffxivclientstructs': 'LICENSE', 'roflmuffin/counterstrikesharp': 'LICENSE',
+    'valveresourceformat/valveresourceformat': 'LICENSE', 'tmodloader/tmodloader.wiki': '../tmodloader/LICENSE', 'pathoschild/smapi': 'LICENSE.txt',
+    'jac3km4/redscript': 'LICENSE', 'esi/esi-docs': 'LICENSE', 'bepinex/il2cppinterop': 'LICENSE', 'samboycoding/cpp2il': 'LICENSE',
+    'gdretools/gdsdecomp': 'LICENSE', 'ethteck/splat': 'LICENSE', 'recastnavigation/recastnavigation': 'License.txt', 'mitmproxy/mitmproxy': 'LICENSE',
     'ue4ss-re/re-ue4ss': 'LICENSE', 'pardeike/harmony': 'LICENSE', 'reloaded-project/reloaded-ii': 'LICENSE.md',
     'reloaded-project/reloaded.hooks': 'LICENSE.md', 'microsoft/detours.wiki': '../detours/LICENSE.md', 'tsudakageyu/minhook': 'LICENSE.txt',
     'cursey/safetyhook': 'LICENSE', 'stevemk14ebr/polyhook_2_0': 'LICENSE', 'reclassnet/reclass.net': 'LICENSE', 'scanmem/scanmem': 'COPYING',
@@ -597,7 +744,9 @@ for name, (subject, sources) in PACKS.items():
     if sys.argv[3:] and name not in sys.argv[3:]: continue
     about, terms, pages, seen = [], [], [], {}
     for source, repo, holder, license, read in sources:
-        if (ROOT / repo / '.git').exists():
+        if repo.startswith('guides/'):
+            commit, address = 'written for this collection', f'{HOME}/tree/knowledge-packs/{repo}'
+        elif (ROOT / repo / '.git').exists():
             commit = subprocess.run(['git', '-C', ROOT / repo, 'log', '-1', '--format=%h, %cs'], capture_output=True, text=True, check=True).stdout.strip()
             address = 'https://github.com/' + (repo[:-5] + '/wiki' if repo.endswith('.wiki') else repo)
         else:
@@ -624,8 +773,8 @@ for name, (subject, sources) in PACKS.items():
              'Headings were moved, and pictures and page settings were removed. No source endorses this collection.'
              + (f' Pages that did not change in the last {OLD} years have the year in their title: check those for newer versions.' if any('(last changed ' in p.split(chr(10))[0] for p in pages) else '') + '\n\n'
              + '\n'.join(about) + ('\n\n## License texts\n\n' + '\n\n'.join(terms) if terms else ''))
-    # Malware samples hold the live addresses and passwords of their owners.
-    pages = [re.sub(r'(api/webhooks/\d+/|\bbot\d{8,}:)[\w-]{20,}', r'\1(removed)', p) for p in pages]
+    # Malware samples and some examples hold live addresses and tokens of their owners.
+    pages = [re.sub(r'(api/webhooks/\d+/|\bbot\d{8,}:)[\w-]{20,}|(hooks\.slack\.com/services/)[\w/]{20,}', r'\1\2(removed)', p) for p in pages]
     path = OUT / f'{name}.md'
     path.write_text('\n\n'.join([intro, *pages]) + '\n')
     print(path, path.stat().st_size)
