@@ -8,12 +8,13 @@ level, and pictures, page settings and comments are left out.
 
 Usage: build_packs.py SOURCES OUTPUT [PACK...]
 """
-import collections, html.parser, itertools, json, pathlib, re, subprocess, sys
+import collections, datetime, functools, html.parser, itertools, json, pathlib, re, subprocess, sys
 
 import yaml
 
 ROOT, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-Page = collections.namedtuple('Page', 'title text')
+Page = collections.namedtuple('Page', 'title text changed', defaults=[None])
+OLD = 3  # Years without a change before a page is marked
 
 
 def markdown(text, fallback):
@@ -170,7 +171,22 @@ def capa():
     for path in sorted(p for p in base.rglob('*.yml') if '.git' not in str(p.relative_to(base))):
         text = path.read_text(errors='replace').strip()
         title = re.search(r'^\s+name: (.+)$', text, re.M)
-        yield Page(title[1] if title else path.stem, f'Rule: https://github.com/mandiant/capa-rules/blob/master/{path.relative_to(base)}\n```yaml\n{text}\n```')
+        yield Page(title[1] if title else path.stem, f'Rule: https://github.com/mandiant/capa-rules/blob/master/{path.relative_to(base)}\n```yaml\n{text}\n```', changed('mandiant/capa-rules', str(path.relative_to(base))))
+
+
+def computing():
+    repo = 'pwncollege/computing-101'
+    for module in sorted((ROOT / repo).glob('*/module.yml')):
+        info = yaml.safe_load(module.read_text())
+        for challenge in info.get('challenges', []):
+            for page in files(repo, f"{module.parent.name}/{challenge.get('id')}/DESCRIPTION.md"):
+                yield page._replace(title=f"{info['name']}: {challenge['name']}")
+
+
+def firmware():
+    repo = 'emproof-com/workshop_firmware_reverse_engineering'
+    for page, path in zip(files(repo, 'tasks/*/*.md'), sorted((ROOT / repo).glob('tasks/*/*.md'))):
+        yield page._replace(title=path.parent.name.replace('_', ' ').capitalize())
 
 
 def macos_rules():
@@ -199,6 +215,65 @@ def pdf(repo, name, title):
     yield Page(title, text)
 
 
+@functools.cache
+def history(repo):
+    """The day of the last change to every file, when the clone has its history."""
+    git = lambda *a: subprocess.run(['git', '-C', ROOT / repo, '-c', 'core.quotepath=off', *a], capture_output=True, text=True, errors='replace').stdout
+    if git('rev-parse', '--is-shallow-repository').strip() != 'false': return {}
+    days, day = {}, None
+    for line in git('log', '--format=@%cs', '--name-only', '--no-renames', '--no-merges').split('\n'):
+        if re.fullmatch(r'@\d{4}-\d\d-\d\d', line): day = line[1:]
+        elif line: days.setdefault(line, day)
+    return days
+
+
+def changed(repo, name, text=''):
+    # Microsoft writes the day of the last review in the page.
+    day = re.search(r'(?m)^ms\.date:\s*["\']?(\d\d?)/(\d\d?)/(\d{4})', text[:3000])
+    return f'{day[3]}-{int(day[1]):02}-{int(day[2]):02}' if day else history(repo).get(name)
+
+
+def notebooks(repo, glob, skip):
+    """Notes and code of Jupyter notebooks, without the output and long data."""
+    base = ROOT / repo
+    for path in sorted(base.glob(glob)):
+        if re.search(skip, path.name): continue
+        parts = []
+        for cell in json.loads(path.read_text())['cells']:
+            text = ''.join(cell['source'])
+            if cell['cell_type'] == 'code' and text.strip():
+                text = '\n'.join(l if len(l) <= 300 else l[:120] + ' ... (shortened)' for l in text.split('\n'))
+                parts.append(f'```python\n{text}\n```')
+            elif cell['cell_type'] == 'markdown':
+                parts.append(re.sub(r'(?m)^- (toc|badges|categories|comments|image|hide):.*$|[A-Za-z0-9+/=]{400,}', '', text))
+        page = markdown('\n\n'.join(parts), path.stem)
+        yield page._replace(changed=path.name[:10])
+
+
+def book(repo, name, heading, courses=()):
+    """A PDF with a page for every heading that is not in the table of contents."""
+    text = subprocess.run(['pdftotext', '-layout', ROOT / repo / name, '-'], capture_output=True, text=True, check=True).stdout
+    title, lines, last, course = None, [], 0, 0
+    def page():
+        body = re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
+        return Page(title, body, changed(repo, name))
+    for line in text.replace('\f', '\n').split('\n'):
+        found = re.match(heading, line)
+        number = found and int(re.search(r'\d+', line)[0])
+        # The first match can be a line of the table of contents.
+        if found and (last or number == 1) and not re.search(r'\d\.\d+\.\d+\s*$', line):
+            if title and len(' '.join(lines).split()) >= 15: yield page()
+            title, lines = line.strip(), []
+            course += number < last
+            last = number
+            if courses: title = f'{courses[course]}, {title[0].lower()}{title[1:]}'
+        elif title and title.count('[') > title.count(']') and line.strip() and not lines:
+            title += ' ' + line.strip()  # A long heading goes on in the next line.
+        elif not re.fullmatch(r'\s*\d+\s*|Part 1: Goals|\s*(For a complete table of contents|you a brief of each lesson|cover\. https://github).*', line):
+            lines.append(re.sub(r'^ {4,}', '', line.rstrip()))
+    if title: yield page()
+
+
 def files(repo, *globs, convert=None, skip=r'(?i)(^|/)(readme|contributing|summary|license|changelog|toc|index|cover|metadata|code_of_conduct|security|releases|style_guide)\.'):
     base = ROOT / repo
     for path in sorted({p for g in globs for p in base.glob(g)}):
@@ -206,7 +281,8 @@ def files(repo, *globs, convert=None, skip=r'(?i)(^|/)(readme|contributing|summa
         if not path.is_file() or re.search(skip, name): continue
         text = path.read_text(errors='replace')
         read = convert or {'.md': markdown, '.rst': rst, '.adoc': rst, '.html': web, '.sgml': docbook}[path.suffix]
-        yield read(text, path.stem.replace('-', ' ').replace('_', ' '))
+        if re.search(r'(?m)^status: deprecated', text[:3000]): continue
+        yield read(text, path.stem.replace('-', ' ').replace('_', ' '))._replace(changed=changed(repo, name, text))
 
 
 def attack():
@@ -257,6 +333,16 @@ MASTG = ('OWASP MASTG', 'owasp/mastg', 'The OWASP Foundation', BY_SA)
 
 PACKS = {
     'reverse-engineering': ('Reverse engineering', [
+        # Courses and walkthroughs
+        ('Reversing for Everyone (course)', 'mytechnotalent/reverse-engineering-tutorial', 'Kevin Thomas', APACHE, lambda: book('mytechnotalent/reverse-engineering-tutorial', 'reversing-for-everyone.pdf', r' {4,}Part \d+ ?[:\u2013-] ?\S', ('x86', 'ARM 32-bit 1', 'ARM 32-bit 2', 'x64', 'ARM 64-bit', 'Raspberry Pi Pico'))),
+        ('Embedded Hacking (course)', 'mytechnotalent/embedded-hacking', 'Kevin Thomas', APACHE, lambda: files('mytechnotalent/embedded-hacking', 'WEEK*/*.md')),
+        ('Hacking Windows (course)', 'mytechnotalent/hacking-windows', 'Kevin Thomas', APACHE, lambda: book('mytechnotalent/hacking-windows', 'Hacking_Windows.pdf', r' {4,}Chapter \d+: \S')),
+        ('Computing 101 (assembly course)', 'pwncollege/computing-101', 'pwn.college', 'BSD 2-Clause, text below', computing),
+        ('Firmware workshop', 'emproof-com/workshop_firmware_reverse_engineering', 'emproof', 'GPL 2.0, text below', firmware),
+        ('Time travel debugging (FLARE)', 'mandiant/flare-learning-hub', 'Mandiant', APACHE, lambda: files('mandiant/flare-learning-hub', 'ttd/README.md', 'macc/README.md', skip='$^')),
+        ('Malware analysis notes (OALABS)', 'oalabs/research', 'OALABS', APACHE, lambda: notebooks('oalabs/research', '_notebooks/*.ipynb', 'spectre-ops|claude-hacking')),
+        ('Testing handbook', 'trailofbits/testing-handbook', 'Trail of Bits', BY, lambda: files('trailofbits/testing-handbook', 'content/docs/fuzzing/**/*.md', 'content/docs/static-analysis/**/*.md', 'content/docs/languages/**/*.md', skip=r'(?i)resources|template')),
+        # Tools and references
         (*MASTG, lambda: files('owasp/mastg', 'Document/0x04*.md', 'Document/0x05*.md', 'Document/0x06*.md', 'techniques/**/*.md', 'knowledge/**/*.md', 'tools/**/*.md', 'best-practices/*.md')),
         ('radare2 book', 'radareorg/radare2-book', 'The radare2 book authors', BY_SA, lambda: files('radareorg/radare2-book', 'src/**/*.md')),
         ('Ghidra', 'nationalsecurityagency/ghidra', 'National Security Agency', APACHE, lambda: itertools.chain(pdf('nationalsecurityagency/ghidra', 'GhidraDocs/GhidraClass/Advanced/improvingDisassemblyAndDecompilation.pdf', 'Improving disassembly and decompilation'), files('nationalsecurityagency/ghidra', 'GhidraDocs/languages/**/*.md', 'GhidraDocs/GhidraClass/Debugger/*.md', 'GhidraDocs/GhidraClass/**/*withNotes.html', 'GhidraDocs/GhidraClass/Intermediate/*.html', 'GhidraDocs/GhidraClass/Advanced/*.html', 'GhidraDocs/GhidraClass/AdvancedDevelopment/*.html', 'GhidraDocs/GhidraClass/BSim/*.md', 'GhidraDocs/CheatSheet.html'))),
@@ -266,6 +352,16 @@ PACKS = {
         ('OWASP FSTM (firmware)', 'scriptingxss/owasp-fstm', 'Aaron Guzman and the OWASP Foundation', BY_SA, lambda: files('scriptingxss/owasp-fstm', '*.md', skip=r'(?i)contributing|license|summary')),
         ('x64dbg', 'x64dbg/docs', 'x64dbg', 'MIT, text below', lambda: files('x64dbg/docs', 'commands/**/*.md', 'commands/**/*.rst', 'introduction/*', 'gui/**/*.md', 'gui/**/*.rst', 'developers/**/*.md', 'developers/**/*.rst')),
         ('Rizin book', 'rizinorg/book', 'The Rizin book authors', BY, lambda: files('rizinorg/book', 'src/**/*.md')),
+        ('Binary Ninja', 'vector35/binaryninja-api', 'Vector 35 Inc', 'MIT, text below', lambda: files('vector35/binaryninja-api', 'docs/getting-started.md', 'docs/guide/**/*.md', 'docs/dev/*.md', skip=r'(?i)enterprise|themes|documentation')),
+        ('GEF', 'hugsy/gef', 'crazy rabbidz', 'MIT, text below', lambda: files('hugsy/gef', 'docs/commands/*.md', 'docs/functions/*.md', 'docs/config.md', 'docs/faq.md', 'docs/api.md')),
+        ('jadx', 'skylot/jadx', 'skylot', APACHE, lambda: files('skylot/jadx', 'README.md', skip='$^')),
+        ('capa', 'mandiant/capa', 'Mandiant', APACHE, lambda: files('mandiant/capa', 'doc/*.md', skip='release')),
+        ('FLOSS', 'mandiant/flare-floss', 'Mandiant', APACHE, lambda: files('mandiant/flare-floss', 'doc/*.md', skip='test')),
+        ('GoReSym (Go programs)', 'mandiant/goresym', 'Mandiant', 'MIT, text below', lambda: files('mandiant/goresym', 'README.md', skip='$^')),
+        ('Speakeasy', 'mandiant/speakeasy', 'FireEye, Inc.', 'MIT, text below', lambda: files('mandiant/speakeasy', 'doc/*.md')),
+        ('unblob (firmware extraction)', 'onekey-sec/unblob', 'ONEKEY GmbH', 'MIT, text below', lambda: files('onekey-sec/unblob', 'docs/*.md', skip='privacy|support|index')),
+        ('Time travel debugging API', 'microsoft/windbg-samples', 'Microsoft', 'MIT, text below', lambda: files('microsoft/windbg-samples', 'TTD/docs/**/*.md')),
+        ('Arm ABI', 'arm-software/abi-aa', 'Arm Limited and its affiliates', BY_SA, lambda: files('arm-software/abi-aa', 'aapcs32/*.rst', 'aapcs64/*.rst', 'aaelf32/*.rst', 'aaelf64/*.rst', 'cppabi64/*.rst', 'ehabi32/*.rst', 'pauthabielf64/*.rst', 'sysvabi64/*.rst')),
         ('LIEF (executable formats)', 'lief-project/lief', 'Romain Thomas and others', APACHE, lambda: files('lief-project/lief', 'doc/sphinx/formats/**/*.rst', 'doc/sphinx/formats/**/*.md', 'doc/sphinx/extended/**/*.rst', 'doc/sphinx/extended/**/*.md', 'doc/sphinx/tutorials/*.md')),
         ('YARA', 'virustotal/yara', 'The YARA Authors', 'BSD 3-Clause, text below', lambda: files('virustotal/yara', 'docs/**/*.rst')),
         ('pwndbg', 'pwndbg/pwndbg', "Dominik Czarnota and others", 'MIT, text below', lambda: files('pwndbg/pwndbg', 'docs/commands/**/*.md', 'docs/tutorials/**/*.md', 'docs/features/**/*.md')),
@@ -311,6 +407,10 @@ PACKS = {
     ]),
 }
 TERMS = {
+    'mandiant/goresym': 'LICENSE',
+    'pwncollege/computing-101': 'LICENSE', 'vector35/binaryninja-api': 'LICENSE.txt', 'hugsy/gef': 'LICENSE',
+    'mandiant/speakeasy': 'LICENSE.txt', 'onekey-sec/unblob': 'LICENSE', 'microsoft/windbg-samples': 'LICENSE',
+    'emproof-com/workshop_firmware_reverse_engineering': 'LICENSE',
     'x64dbg/docs': 'LICENSE', 'virustotal/yara': 'COPYING', 'pwndbg/pwndbg': 'LICENSE.md',
     'apple-oss-distributions/xnu': 'APPLE_LICENSE', 'drduh/macos-security-and-privacy-guide': 'LICENSE',
     'python/cpython': 'LICENSE', 'rust-lang/book': 'LICENSE-MIT', 'rust-lang/reference': 'LICENSE-MIT',
@@ -328,12 +428,20 @@ for name, (subject, sources) in PACKS.items():
         commit = subprocess.run(['git', '-C', ROOT / repo, 'log', '-1', '--format=%h, %cs'], capture_output=True, text=True, check=True).stdout.strip()
         found = [p for p in read() if len(p.text.split()) >= 15]
         about.append(f'- {source}: copyright {holder}. {license}. From https://github.com/{repo} ({commit}), {len(found)} pages.')
+        years = sorted(p.changed[:4] for p in found if p.changed)
+        if years: about[-1] += f' Half of them changed in {years[len(years) // 2]} or later.'
         if repo in TERMS: terms.append(f'### {source}\n\n```text\n{(ROOT / repo / TERMS[repo]).read_text().strip()}\n```')
-        pages += [f'# {source}: {p.title}\n\n{re.sub(chr(10) + "{3,}", chr(10) * 2, p.text).strip()}' for p in found]
+        def title(p):
+            old = p.changed and datetime.date.today().year - int(p.changed[:4]) > OLD
+            return p.title + (f' (last changed {p.changed[:4]})' if old else '')
+        pages += [f'# {source}: {title(p)}\n\n{re.sub(chr(10) + "{3,}", chr(10) * 2, p.text).strip()}' for p in found]
         print(name, source, len(found), sum(len(p.text) for p in found))
     intro = (f'# About this pack: {subject}\n\nA collection of openly licensed references. Each page is under the license of its source. '
-             'Headings were moved, and pictures and page settings were removed. No source endorses this collection.\n\n'
+             'Headings were moved, and pictures and page settings were removed. No source endorses this collection.'
+             + (f' Pages that did not change in the last {OLD} years have the year in their title: check those for newer versions.' if any('(last changed ' in p.split(chr(10))[0] for p in pages) else '') + '\n\n'
              + '\n'.join(about) + ('\n\n## License texts\n\n' + '\n\n'.join(terms) if terms else ''))
+    # Malware samples hold the live addresses and passwords of their owners.
+    pages = [re.sub(r'(api/webhooks/\d+/|\bbot\d{8,}:)[\w-]{20,}', r'\1(removed)', p) for p in pages]
     path = OUT / f'{name}.md'
     path.write_text('\n\n'.join([intro, *pages]) + '\n')
     print(path, path.stat().st_size)

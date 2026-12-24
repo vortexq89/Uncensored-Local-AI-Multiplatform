@@ -4,7 +4,7 @@ Offline reference packs for local AI models, free for everyone. Each pack is one
 
 | Pack | Size | What is in it |
 |------|------|---------------|
-| [Reverse engineering](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/reverse-engineering.md) | 14.9 MB | Android and iOS apps, Ghidra, radare2, Rizin, x64dbg, WinDbg, pwndbg, angr, Frida, LIEF, YARA, capa rules, RISC-V, firmware, malware behavior |
+| [Reverse engineering](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/reverse-engineering.md) | 20.8 MB | Step-by-step courses (x86, x64, ARM, embedded, Windows), malware analysis walkthroughs, Android and iOS apps, firmware, fuzzing, and guides for Ghidra, Binary Ninja, radare2, Rizin, x64dbg, WinDbg, GDB, angr, Frida and more |
 | [Security](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/security.md) | 17.9 MB | MITRE ATT&CK techniques, groups and tools, web and API security, secure coding, Sigma detection rules |
 | [Windows](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/windows.md) | 7.1 MB | Win32 programming and internals, Sysinternals |
 | [Linux](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/linux.md) | 14.2 MB | Linux kernel documentation |
@@ -25,6 +25,8 @@ The Knowledge Library is new and not in the released app yet. It is on the [feat
 
 Every pack starts with a list of its sources, their copyright holders, licenses and versions, and each page names its source. The pages stay under the license of their source, so check it before you reuse them. The full license texts are in the packs or in [licenses](licenses).
 
+In the reverse engineering pack, pages that did not change for more than three years have the year in their title, so you know which ones to check for newer versions.
+
 Headings were moved, and pictures and page settings were removed. None of the sources endorses this collection. Use what you learn only on systems that you own or have permission to test.
 
-To build the packs yourself, install PyYAML and `pdftotext`, then run `build_packs.py` with a folder of source clones and an output folder.
+To build the packs yourself, install PyYAML and `pdftotext`, then run `build_packs.py` with a folder of source clones and an output folder. Clone the sources with their history (`git clone --filter=blob:none`) to get the years.
