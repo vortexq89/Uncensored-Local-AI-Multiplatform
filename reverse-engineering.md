@@ -24,6 +24,11 @@ A collection of openly licensed references. Each page is under the license of it
 - jadx: copyright skylot. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. From https://github.com/skylot/jadx (a7e6766e, 2026-12-22), 1 pages. Half of them changed in 2026 or later.
 - capa: copyright Mandiant. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. From https://github.com/mandiant/capa (a7fe30eb, 2026-12-23), 5 pages. Half of them changed in 2026 or later.
 - FLOSS: copyright Mandiant. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. From https://github.com/mandiant/flare-floss (27384f2, 2026-12-23), 6 pages. Half of them changed in 2026 or later.
+- Go internals: copyright The Go Authors. BSD 3-Clause, text below. From https://github.com/golang/go (e4ef5a2, 2026-12-23), 4 pages.
+- Delve (Go debugger): copyright Derek Parker and contributors. MIT, text below. From https://github.com/go-delve/delve (3dec383, 2026-12-18), 24 pages.
+- binwalk (firmware): copyright ReFirmLabs. MIT, text below. From https://github.com/refirmlabs/binwalk (2671397, 2026-08-11), 1 pages.
+- unsquashfs and mksquashfs: copyright Phillip Lougher. GPL 2.0, text below. From https://github.com/plougher/squashfs-tools (3bd46f8, 2026-11-08), 5 pages.
+- UBI Reader (firmware): copyright Jason Pruitt and contributors. GPL 3.0, https://www.gnu.org/licenses/gpl-3.0.txt. From https://github.com/onekey-sec/ubi_reader (5f45e50, 2026-09-13), 1 pages.
 - GoReSym (Go programs): copyright Mandiant. MIT, text below. From https://github.com/mandiant/goresym (c12751d, 2026-12-02), 1 pages. Half of them changed in 2026 or later.
 - Speakeasy: copyright FireEye, Inc.. MIT, text below. From https://github.com/mandiant/speakeasy (7006c55, 2026-12-18), 20 pages. Half of them changed in 2026 or later.
 - unblob (firmware extraction): copyright ONEKEY GmbH. MIT, text below. From https://github.com/onekey-sec/unblob (f07f7d7, 2026-12-16), 9 pages. Half of them changed in 2025 or later.
@@ -599,6 +604,433 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+### Go internals
+
+```text
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### Delve (Go debugger)
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2014 Derek Parker
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+### binwalk (firmware)
+
+```text
+MIT License
+
+Copyright (c) 2024 devttys0
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### unsquashfs and mksquashfs
+
+```text
+GNU GENERAL PUBLIC LICENSE
+                       Version 2, June 1991
+
+ Copyright (C) 1989, 1991 Free Software Foundation, Inc.,
+ 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The licenses for most software are designed to take away your
+freedom to share and change it.  By contrast, the GNU General Public
+License is intended to guarantee your freedom to share and change free
+software--to make sure the software is free for all its users.  This
+General Public License applies to most of the Free Software
+Foundation's software and to any other program whose authors commit to
+using it.  (Some other Free Software Foundation software is covered by
+the GNU Lesser General Public License instead.)  You can apply it to
+your programs, too.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+this service if you wish), that you receive source code or can get it
+if you want it, that you can change the software or use pieces of it
+in new free programs; and that you know you can do these things.
+
+  To protect your rights, we need to make restrictions that forbid
+anyone to deny you these rights or to ask you to surrender the rights.
+These restrictions translate to certain responsibilities for you if you
+distribute copies of the software, or if you modify it.
+
+  For example, if you distribute copies of such a program, whether
+gratis or for a fee, you must give the recipients all the rights that
+you have.  You must make sure that they, too, receive or can get the
+source code.  And you must show them these terms so they know their
+rights.
+
+  We protect your rights with two steps: (1) copyright the software, and
+(2) offer you this license which gives you legal permission to copy,
+distribute and/or modify the software.
+
+  Also, for each author's protection and ours, we want to make certain
+that everyone understands that there is no warranty for this free
+software.  If the software is modified by someone else and passed on, we
+want its recipients to know that what they have is not the original, so
+that any problems introduced by others will not reflect on the original
+authors' reputations.
+
+  Finally, any free program is threatened constantly by software
+patents.  We wish to avoid the danger that redistributors of a free
+program will individually obtain patent licenses, in effect making the
+program proprietary.  To prevent this, we have made it clear that any
+patent must be licensed for everyone's free use or not licensed at all.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                    GNU GENERAL PUBLIC LICENSE
+   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+  0. This License applies to any program or other work which contains
+a notice placed by the copyright holder saying it may be distributed
+under the terms of this General Public License.  The "Program", below,
+refers to any such program or work, and a "work based on the Program"
+means either the Program or any derivative work under copyright law:
+that is to say, a work containing the Program or a portion of it,
+either verbatim or with modifications and/or translated into another
+language.  (Hereinafter, translation is included without limitation in
+the term "modification".)  Each licensee is addressed as "you".
+
+Activities other than copying, distribution and modification are not
+covered by this License; they are outside its scope.  The act of
+running the Program is not restricted, and the output from the Program
+is covered only if its contents constitute a work based on the
+Program (independent of having been made by running the Program).
+Whether that is true depends on what the Program does.
+
+  1. You may copy and distribute verbatim copies of the Program's
+source code as you receive it, in any medium, provided that you
+conspicuously and appropriately publish on each copy an appropriate
+copyright notice and disclaimer of warranty; keep intact all the
+notices that refer to this License and to the absence of any warranty;
+and give any other recipients of the Program a copy of this License
+along with the Program.
+
+You may charge a fee for the physical act of transferring a copy, and
+you may at your option offer warranty protection in exchange for a fee.
+
+  2. You may modify your copy or copies of the Program or any portion
+of it, thus forming a work based on the Program, and copy and
+distribute such modifications or work under the terms of Section 1
+above, provided that you also meet all of these conditions:
+
+    a) You must cause the modified files to carry prominent notices
+    stating that you changed the files and the date of any change.
+
+    b) You must cause any work that you distribute or publish, that in
+    whole or in part contains or is derived from the Program or any
+    part thereof, to be licensed as a whole at no charge to all third
+    parties under the terms of this License.
+
+    c) If the modified program normally reads commands interactively
+    when run, you must cause it, when started running for such
+    interactive use in the most ordinary way, to print or display an
+    announcement including an appropriate copyright notice and a
+    notice that there is no warranty (or else, saying that you provide
+    a warranty) and that users may redistribute the program under
+    these conditions, and telling the user how to view a copy of this
+    License.  (Exception: if the Program itself is interactive but
+    does not normally print such an announcement, your work based on
+    the Program is not required to print an announcement.)
+
+These requirements apply to the modified work as a whole.  If
+identifiable sections of that work are not derived from the Program,
+and can be reasonably considered independent and separate works in
+themselves, then this License, and its terms, do not apply to those
+sections when you distribute them as separate works.  But when you
+distribute the same sections as part of a whole which is a work based
+on the Program, the distribution of the whole must be on the terms of
+this License, whose permissions for other licensees extend to the
+entire whole, and thus to each and every part regardless of who wrote it.
+
+Thus, it is not the intent of this section to claim rights or contest
+your rights to work written entirely by you; rather, the intent is to
+exercise the right to control the distribution of derivative or
+collective works based on the Program.
+
+In addition, mere aggregation of another work not based on the Program
+with the Program (or with a work based on the Program) on a volume of
+a storage or distribution medium does not bring the other work under
+the scope of this License.
+
+  3. You may copy and distribute the Program (or a work based on it,
+under Section 2) in object code or executable form under the terms of
+Sections 1 and 2 above provided that you also do one of the following:
+
+    a) Accompany it with the complete corresponding machine-readable
+    source code, which must be distributed under the terms of Sections
+    1 and 2 above on a medium customarily used for software interchange; or,
+
+    b) Accompany it with a written offer, valid for at least three
+    years, to give any third party, for a charge no more than your
+    cost of physically performing source distribution, a complete
+    machine-readable copy of the corresponding source code, to be
+    distributed under the terms of Sections 1 and 2 above on a medium
+    customarily used for software interchange; or,
+
+    c) Accompany it with the information you received as to the offer
+    to distribute corresponding source code.  (This alternative is
+    allowed only for noncommercial distribution and only if you
+    received the program in object code or executable form with such
+    an offer, in accord with Subsection b above.)
+
+The source code for a work means the preferred form of the work for
+making modifications to it.  For an executable work, complete source
+code means all the source code for all modules it contains, plus any
+associated interface definition files, plus the scripts used to
+control compilation and installation of the executable.  However, as a
+special exception, the source code distributed need not include
+anything that is normally distributed (in either source or binary
+form) with the major components (compiler, kernel, and so on) of the
+operating system on which the executable runs, unless that component
+itself accompanies the executable.
+
+If distribution of executable or object code is made by offering
+access to copy from a designated place, then offering equivalent
+access to copy the source code from the same place counts as
+distribution of the source code, even though third parties are not
+compelled to copy the source along with the object code.
+
+  4. You may not copy, modify, sublicense, or distribute the Program
+except as expressly provided under this License.  Any attempt
+otherwise to copy, modify, sublicense or distribute the Program is
+void, and will automatically terminate your rights under this License.
+However, parties who have received copies, or rights, from you under
+this License will not have their licenses terminated so long as such
+parties remain in full compliance.
+
+  5. You are not required to accept this License, since you have not
+signed it.  However, nothing else grants you permission to modify or
+distribute the Program or its derivative works.  These actions are
+prohibited by law if you do not accept this License.  Therefore, by
+modifying or distributing the Program (or any work based on the
+Program), you indicate your acceptance of this License to do so, and
+all its terms and conditions for copying, distributing or modifying
+the Program or works based on it.
+
+  6. Each time you redistribute the Program (or any work based on the
+Program), the recipient automatically receives a license from the
+original licensor to copy, distribute or modify the Program subject to
+these terms and conditions.  You may not impose any further
+restrictions on the recipients' exercise of the rights granted herein.
+You are not responsible for enforcing compliance by third parties to
+this License.
+
+  7. If, as a consequence of a court judgment or allegation of patent
+infringement or for any other reason (not limited to patent issues),
+conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot
+distribute so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you
+may not distribute the Program at all.  For example, if a patent
+license would not permit royalty-free redistribution of the Program by
+all those who receive copies directly or indirectly through you, then
+the only way you could satisfy both it and this License would be to
+refrain entirely from distribution of the Program.
+
+If any portion of this section is held invalid or unenforceable under
+any particular circumstance, the balance of the section is intended to
+apply and the section as a whole is intended to apply in other
+circumstances.
+
+It is not the purpose of this section to induce you to infringe any
+patents or other property right claims or to contest validity of any
+such claims; this section has the sole purpose of protecting the
+integrity of the free software distribution system, which is
+implemented by public license practices.  Many people have made
+generous contributions to the wide range of software distributed
+through that system in reliance on consistent application of that
+system; it is up to the author/donor to decide if he or she is willing
+to distribute software through any other system and a licensee cannot
+impose that choice.
+
+This section is intended to make thoroughly clear what is believed to
+be a consequence of the rest of this License.
+
+  8. If the distribution and/or use of the Program is restricted in
+certain countries either by patents or by copyrighted interfaces, the
+original copyright holder who places the Program under this License
+may add an explicit geographical distribution limitation excluding
+those countries, so that distribution is permitted only in or among
+countries not thus excluded.  In such case, this License incorporates
+the limitation as if written in the body of this License.
+
+  9. The Free Software Foundation may publish revised and/or new versions
+of the General Public License from time to time.  Such new versions will
+be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+Each version is given a distinguishing version number.  If the Program
+specifies a version number of this License which applies to it and "any
+later version", you have the option of following the terms and conditions
+either of that version or of any later version published by the Free
+Software Foundation.  If the Program does not specify a version number of
+this License, you may choose any version ever published by the Free Software
+Foundation.
+
+  10. If you wish to incorporate parts of the Program into other free
+programs whose distribution conditions are different, write to the author
+to ask for permission.  For software which is copyrighted by the Free
+Software Foundation, write to the Free Software Foundation; we sometimes
+make exceptions for this.  Our decision will be guided by the two goals
+of preserving the free status of all derivatives of our free software and
+of promoting the sharing and reuse of software generally.
+
+                            NO WARRANTY
+
+  11. BECAUSE THE PROGRAM IS LICENSED FREE OF CHARGE, THERE IS NO WARRANTY
+FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW.  EXCEPT WHEN
+OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES
+PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED
+OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.  THE ENTIRE RISK AS
+TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU.  SHOULD THE
+PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING,
+REPAIR OR CORRECTION.
+
+  12. IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MAY MODIFY AND/OR
+REDISTRIBUTE THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES,
+INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING
+OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED
+TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY
+YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER
+PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGES.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+convey the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    <one line to give the program's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License along
+    with this program; if not, write to the Free Software Foundation, Inc.,
+    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+
+Also add information on how to contact you by electronic and paper mail.
+
+If the program is interactive, make it output a short notice like this
+when it starts in an interactive mode:
+
+    Gnomovision version 69, Copyright (C) year name of author
+    Gnomovision comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+    This is free software, and you are welcome to redistribute it
+    under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate
+parts of the General Public License.  Of course, the commands you use may
+be called something other than `show w' and `show c'; they could even be
+mouse-clicks or menu items--whatever suits your program.
+
+You should also get your employer (if you work as a programmer) or your
+school, if any, to sign a "copyright disclaimer" for the program, if
+necessary.  Here is a sample; alter the names:
+
+  Yoyodyne, Inc., hereby disclaims all copyright interest in the program
+  `Gnomovision' (which makes passes at compilers) written by James Hacker.
+
+  <signature of Ty Coon>, 1 April 1989
+  Ty Coon, President of Vice
+
+This General Public License does not permit incorporating your program into
+proprietary programs.  If your program is a subroutine library, you may
+consider it more useful to permit linking proprietary applications with the
+library.  If this is what you want to do, use the GNU Lesser General
+Public License instead of this License.
 ```
 
 ### GoReSym (Go programs)
@@ -295242,6 +295674,7865 @@ see results_document.md:
 - `section`, `structure`, and `tags` on each static and language string
 - `md5`, `sha1`, and `sha256` in `metadata`
 - `enable_language_strings`, `enable_layout`, and `enable_tags` in `analysis`
+
+# Go internals: Go, Backwards Compatibility, and GODEBUG
+
+### Introduction
+
+Go's emphasis on backwards compatibility is one of its key strengths.
+There are, however, times when we cannot maintain complete compatibility.
+If code depends on buggy (including insecure) behavior,
+then fixing the bug will break that code.
+New features can also have similar impacts:
+enabling the HTTP/2 use by the HTTP client broke programs
+connecting to servers with buggy HTTP/2 implementations.
+These kinds of changes are unavoidable and
+permitted by the Go 1 compatibility rules.
+Even so, Go provides a mechanism called GODEBUG to
+reduce the impact such changes have on Go developers
+using newer toolchains to compile old code.
+
+A GODEBUG setting is a `key=value` pair
+that controls the execution of certain parts of a Go program.
+The environment variable `GODEBUG`
+can hold a comma-separated list of these settings.
+For example, if a Go program is running in an environment that contains
+
+	GODEBUG=http2client=0,http2server=0
+
+then that Go program will disable the use of HTTP/2 by default in both
+the HTTP client and the HTTP server.
+Unrecognized settings in the `GODEBUG` environment variable are ignored.
+It is also possible to set the default `GODEBUG` for a given program
+(discussed below).
+
+When preparing any change that is permitted by Go 1 compatibility
+but may nonetheless break some existing programs,
+we first engineer the change to keep as many existing programs working as possible.
+For the remaining programs,
+we define a new GODEBUG setting that
+allows individual programs to opt back in to the old behavior.
+A GODEBUG setting may not be added if doing so is infeasible,
+but that should be extremely rare.
+
+GODEBUG settings added for compatibility will be maintained
+for a minimum of two years (four Go releases).
+Some, such as `http2client` and `http2server`,
+will be maintained much longer, even indefinitely.
+
+When possible, each GODEBUG setting has an associated
+runtime/metrics counter
+named `/godebug/non-default-behavior/<name>:events`
+that counts the number of times a particular program's
+behavior has changed based on a non-default value
+for that setting.
+For example, when `GODEBUG=http2client=0` is set,
+`/godebug/non-default-behavior/http2client:events`
+counts the number of HTTP transports that the program
+has configured without HTTP/2 support.
+
+### Default GODEBUG Values
+
+When a GODEBUG setting is not listed in the environment variable,
+its value is derived from three sources:
+the defaults for the Go toolchain used to build the program,
+amended to match the Go version listed in `go.mod`,
+and then overridden by explicit `//go:debug` lines in the program.
+
+The GODEBUG History gives the exact defaults for each Go toolchain version.
+For example, Go 1.21 introduces the `panicnil` setting,
+controlling whether `panic(nil)` is allowed;
+it defaults to `panicnil=0`, making `panic(nil)` a run-time error.
+Using `panicnil=1` restores the behavior of Go 1.20 and earlier.
+
+When compiling a work module or workspace that declares
+an older Go version, the Go toolchain amends its defaults
+to match that older Go version as closely as possible.
+For example, when a Go 1.21 toolchain compiles a program,
+if the work module's `go.mod` or the workspace's `go.work`
+says `go` `1.20`, then the program defaults to `panicnil=1`,
+matching Go 1.20 instead of Go 1.21.
+
+As an exception, GODEBUGs introduced for security releases
+will have the new behavior apply to all versions.
+
+Because this method of setting GODEBUG defaults was introduced only in Go 1.21,
+programs listing versions of Go earlier than Go 1.20 are configured to match Go 1.20,
+not the older version.
+
+To override these defaults, starting in Go 1.23, the work module's `go.mod`
+or the workspace's `go.work` can list one or more `godebug` lines:
+
+	godebug (
+		default=go1.21
+		panicnil=1
+		asynctimerchan=0
+	)
+
+The special key `default` indicates a Go version to take unspecified
+settings from. This allows setting the GODEBUG defaults separately
+from the Go language version in the module.
+In this example, the program is asking for Go 1.21 semantics and
+then asking for the old pre-Go 1.21 `panic(nil)` behavior and the
+new Go 1.23 `asynctimerchan=0` behavior.
+
+Only the work module's `go.mod` is consulted for `godebug` directives.
+Any directives in required dependency modules are ignored.
+It is an error to list a `godebug` with an unrecognized setting.
+(Toolchains older than Go 1.23 reject all `godebug` lines, since they do not
+understand `godebug` at all.) When a workspace is in use, `godebug`
+directives in `go.mod` files are ignored, and `go.work` will be consulted
+for `godebug` directives instead.
+
+The defaults from the `go` and `godebug` lines apply to all main
+packages that are built. For more fine-grained control,
+starting in Go 1.21, a main package's source files
+can include one or more `//go:debug` directives at the top of the file
+(preceding the `package` statement).
+The `godebug` lines in the previous example would be written:
+
+	//go:debug default=go1.21
+	//go:debug panicnil=1
+	//go:debug asynctimerchan=0
+
+Starting in Go 1.21, the Go toolchain treats a `//go:debug` directive
+with an unrecognized GODEBUG setting as an invalid program.
+Programs with more than one `//go:debug` line for a given setting
+are also treated as invalid.
+(Older toolchains ignore `//go:debug` directives entirely.)
+
+The defaults that will be compiled into a main package
+are reported by the command:
+
+	go list -f '{{.DefaultGODEBUG}}' my/main/package
+
+Only differences from the base Go toolchain defaults are reported.
+
+When testing a package, `//go:debug` lines in the `*_test.go`
+files are treated as directives for the test's main package.
+In any other context, `//go:debug` lines are ignored by the toolchain;
+`go` `vet` reports such lines as misplaced.
+
+### GODEBUG History
+
+This section documents the GODEBUG settings introduced and removed in each major Go release
+for compatibility reasons.
+Packages or programs may define additional settings for internal debugging purposes;
+for example,
+see the runtime documentation
+and the go command documentation.
+
+#### Go 1.28
+
+Go 1.28 moved P-384 and P-521 ahead of X25519 and P-256 in the TLS group preference order.
+By default, TLS 1.3 clients send key shares for X25519MLKEM768 and P-384 in
+the initial ClientHello, or just P-384 when post-quantum key exchanges are
+disabled. This applies even when the main module declares an older Go version.
+Setting `tlsdemote256ecc=0` restores
+the previous group order and key shares.
+
+Go 1.28 changed the long-deprecated
+`net/http.Transport.CancelRequest` method
+to do nothing. The `httptransportcancelrequest=1` setting restores its previous behavior.
+We plan to remove this setting in Go 1.32.
+
+Go 1.28 added a new `tlsechgrease` setting that controls whether crypto/tls
+sends a GREASE'd `encrypted_client_hello` extension on outer ClientHellos when
+no real ECH configuration is available (RFC 9849, Section 6.2). The default
+`tlsechgrease=1` enables GREASE for TLS 1.3-capable handshakes. Setting
+`tlsechgrease=0` disables it and restores the pre-Go 1.28 behavior of sending
+no ECH extension when none is configured.
+
+Go 1.28 changed
+`net/http.FileServer`,
+`net/http.FileServerFS`,
+`net/http.ServeContent`,
+`net/http.ServeFile`, and
+`net/http.ServeFileFS` to
+limit the maximum number of ranges in a Range header.
+When the number of ranges in a header exceeds the new
+`httpservecontentmaxranges` setting, the header is ignored.
+The default value is `httpservecontentmaxranges=200`.
+Setting `httpservecontentmaxranges=0` disables the limit.
+To avoid denial of service attacks, this setting and default
+was backported to Go 1.27.2 and Go 1.26.9.
+
+Go 1.28 added a new `netmarshal` setting that controls whether
+the text marshaling of the types `net.IPMask`, `net.IPNet`, and
+`net.HardwareAddr` is readable. The value `netmarshal=0` will
+JSON encode those types using an unreadable base64 encoding.
+The value `netmarshal=1` will use a readable version such as the IP address.
+For Go 1.28 and 1.29 the default value remains `netmarshal=0`.
+This ensures that JSON or other marshaled data generated by those
+versions will be readable by older versions of Go.
+The expectation is that Go 1.30 will change the default to be netmarshal=1.
+Go 1.28 and all future releases will support both the old and new
+encodings when reading data. This setting may be removed in a future Go release,
+Go 1.34 at the earliest.
+
+Go 1.28 stopped sending the TLS `signature_algorithms_cert` extension, which
+some middleboxes reject when it lists ML-DSA. The `tlssigalgscert=1` setting
+restores it, without ML-DSA.
+
+Go 1.28 added checking of server certificates against a local UPKI
+revocation cache to `crypto/tls` clients. The
+`tlsupki` setting controls checks that use the platform-default cache.
+Programs targeting Go 1.28 or later default to `tlsupki=1`, enabling
+these checks. Programs targeting Go 1.27 or earlier default to `tlsupki=0`,
+disabling them. A `crypto/tls.Config` that
+names a cache directory explicitly uses it with either setting.
+
+Go 1.28 added new `tlskex` and `tlsauth` settings that control which key
+exchanges and which authentication algorithms `crypto/tls`
+allows, regardless of the `crypto/tls.Config`.
+Both settings default to `all`. An empty value uses
+the default for that setting. Setting `tlskex=all` or `tlsauth=all`
+applies no additional restriction to key exchange or authentication, respectively.
+Setting `tlskex=no256ecc` disables P-256 and X25519 key exchanges, except
+in post-quantum hybrids. Setting `tlsauth=no256ecc` disables P-256 and
+Ed25519 authentication keys.
+Setting `tlskex=pq` or `tlsauth=pq` only allows post-quantum algorithms,
+including hybrids, and disables TLS 1.2 and earlier.
+The `tlskex` setting also applies to Encrypted Client Hello.
+Any other value causes a panic at startup, as does `tlsauth=pq` when ML-DSA
+is not available: in Go 1.26, and with the v1.0.0 FIPS 140-3 module.
+These settings were backported to Go 1.26.12 and Go 1.27.5.
+
+#### Go 1.27
+
+Go 1.27 removed the `gotypesalias` setting, as noted in the Go 1.22 section.
+
+Go 1.27 removed the `tlsunsafeekm` setting, as noted in the Go 1.22 section.
+
+Go 1.27 removed the `tlsrsakex` setting, as noted in the Go 1.22 section.
+
+Go 1.27 removed the `tls3des` setting, as noted in the Go 1.23 section.
+
+Go 1.27 removed the `tls10server` setting, as noted in the Go 1.22 section.
+
+Go 1.27 removed the `x509keypairleaf` setting, as noted in the Go 1.23 section.
+
+Go 1.27 removed the `asynctimerchan` setting, as noted in the Go 1.23 section.
+
+Go 1.27 added a new `htmlmetacontenturlescape` setting that controls whether
+html/template will escape URLs in the `url=` portion of the content attribute of
+HTML meta tags. The default `htmlmetacontentescape=1` will cause URLs to be
+escaped. Setting `htmlmetacontentescape=0` disables this behavior. To avoid
+content injection attacks, this setting and default was backported to Go 1.25.8
+and Go 1.26.1.
+
+Go 1.27 changes the default for `tracebacklabels` (added in Go 1.26)
+to `1`. This opt-out is expected to be kept indefinitely in case goroutine
+labels acquire sensitive information that shouldn't be made available in
+tracebacks.
+
+Go 1.27 added a new `x509sslcertoverrideplatform` setting that controls whether
+crypto/x509 will load roots from disk on Windows and Darwin when `SSL_CERT_FILE`
+or `SSL_CERT_DIR` are set. The default value `x509sslcertoverrideplatform=1` will
+cause roots to be loaded from disk when these environment variables are set.
+Setting `x509sslcertoverrideplatform=0` disables this behavior in favor of using
+the platform certificate store instead of honoring the environment variables. We
+plan to remove this setting in Go 1.31.
+
+Go 1.27 added a `fips140ems` setting that when set to `0` disables the
+enforcement of Extended Master Secret in FIPS 140-3 mode. There is no change in
+default behavior. This setting was backported to Go 1.26.6 and Go 1.25.13.
+We plan to remove this setting in Go 1.31.
+
+#### Go 1.26
+
+Go 1.26 added a new `httpcookiemaxnum` setting that controls the maximum number
+of cookies that net/http will accept when parsing HTTP headers. If the number of
+cookies in a header exceeds the number set in `httpcookiemaxnum`, cookie parsing
+will fail early. The default value is `httpcookiemaxnum=3000`. Setting
+`httpcookiemaxnum=0` will allow the cookie parsing to accept an indefinite
+number of cookies. To avoid denial of service attacks, this setting and default
+was backported to Go 1.25.2 and Go 1.24.8.
+
+Go 1.26 added a new `urlmaxqueryparams` setting that controls the maximum number
+of query parameters that net/url will accept when parsing a URL-encoded query string.
+If the number of parameters exceeds the number set in `urlmaxqueryparams`,
+parsing will fail early. The default value is `urlmaxqueryparams=10000`.
+Setting `urlmaxqueryparams=0` disables the limit. To avoid denial of service
+attacks, this setting and default was backported to Go 1.25.6 and Go 1.24.12.
+
+Go 1.26 added a new `urlstrictcolons` setting that controls whether `net/url.Parse`
+allows malformed hostnames containing colons outside of a bracketed IPv6 address.
+The default `urlstrictcolons=1` rejects URLs such as `http://localhost:1:2` or `http://::1/`.
+Colons are permitted as part of a bracketed IPv6 address, such as `http://[::1]/`.
+Go 1.27 limited this validation to `http` and `https` URLs, so the setting has no
+effect on URLs with other schemes.
+
+Go 1.26 enabled two additional post-quantum key exchange mechanisms:
+SecP256r1MLKEM768 and SecP384r1MLKEM1024. The default can be reverted using the
+`tlssecpmlkem` setting.
+
+Go 1.26 added a new `tracebacklabels` setting that controls the inclusion of
+goroutine labels set through the `runtime/pprof` package. Setting `tracebacklabels=1`
+includes these key/value pairs in the goroutine status header of runtime
+tracebacks and debug=2 runtime/pprof stack dumps. This format may change in the future.
+(see go.dev/issue/76349)
+
+Go 1.26 added a new `cryptocustomrand` setting that controls whether most crypto/...
+APIs ignore the random `io.Reader` parameter. For Go 1.26, it defaults
+to `cryptocustomrand=0`, ignoring the random parameters. Using `cryptocustomrand=1`
+reverts to the pre-Go 1.26 behavior.
+
+#### Go 1.25
+
+Go 1.25 added a new `decoratemappings` setting that controls whether the Go
+runtime annotates OS anonymous memory mappings with context about their
+purpose. These annotations appear in /proc/self/maps and /proc/self/smaps as
+"[anon: Go: ...]". This setting is only used on Linux. For Go 1.25, it defaults
+to `decoratemappings=1`, enabling annotations. Using `decoratemappings=0`
+reverts to the pre-Go 1.25 behavior. This setting is fixed at program startup
+time, and can't be modified by changing the `GODEBUG` environment variable
+after the program starts.
+
+Go 1.25 added a new `embedfollowsymlinks` setting that controls whether the
+Go command will follow symlinks to regular files embedding files.
+The default value `embedfollowsymlinks=0` does not allow following
+symlinks. `embedfollowsymlinks=1` will allow following symlinks.
+
+Go 1.25 added a new `containermaxprocs` setting that controls whether the Go
+runtime will consider cgroup CPU limits when setting the default GOMAXPROCS.
+The default value `containermaxprocs=1` will use cgroup limits in addition to
+the total logical CPU count and CPU affinity. `containermaxprocs=0` will
+disable consideration of cgroup limits. This setting only affects Linux.
+
+Go 1.25 added a new `updatemaxprocs` setting that controls whether the Go
+runtime will periodically update GOMAXPROCS for new CPU affinity or cgroup
+limits. The default value `updatemaxprocs=1` will enable periodic updates.
+`updatemaxprocs=0` will disable periodic updates.
+
+Go 1.25 disabled SHA-1 signature algorithms in TLS 1.2 according to RFC 9155.
+The default can be reverted using the `tlssha1=1` setting.
+
+Go 1.25 switched to SHA-256 to fill in missing SubjectKeyId in
+crypto/x509.CreateCertificate. The setting `x509sha256skid=0` reverts to SHA-1.
+
+Go 1.25 corrected the semantics of contention reports for runtime-internal locks,
+and so removed the `runtimecontentionstacks` setting.
+
+Go 1.25 (starting with Go 1.25 RC 2) disabled build information stamping when
+multiple VCS are detected due to concerns around VCS injection attacks. This
+behavior and setting was backported to Go 1.24.5 and Go 1.23.11. This behavior
+can be renabled with the setting `allowmultiplevcs=1`.
+
+#### Go 1.24
+
+Go 1.24 added a new `fips140` setting that controls whether the Go
+Cryptographic Module operates in FIPS 140-3 mode.
+The possible values are:
+- "off": no special support for FIPS 140-3 mode. This is the default.
+- "on": the Go Cryptographic Module operates in FIPS 140-3 mode.
+- "only": like "on", but cryptographic algorithms not approved by
+  FIPS 140-3 return an error or panic.
+For more information, see FIPS 140-3 Compliance.
+This setting is fixed at program startup time, and can't be modified
+by changing the `GODEBUG` environment variable after the program starts.
+
+Go 1.24 changed the global `math/rand.Seed` to be a
+no-op. This behavior is controlled by the `randseednop` setting.
+For Go 1.24 it defaults to `randseednop=1`.
+Using `randseednop=0` reverts to the pre-Go 1.24 behavior.
+
+Go 1.24 added new values for the `multipathtcp` setting.
+The possible values for `multipathtcp` are now:
+- "0": disable MPTCP on dialers and listeners by default
+- "1": enable MPTCP on dialers and listeners by default
+- "2": enable MPTCP on listeners only by default
+- "3": enable MPTCP on dialers only by default
+
+For Go 1.24, it now defaults to multipathtcp="2", thus
+enabled by default on listeners. Using multipathtcp="0" reverts to the
+pre-Go 1.24 behavior.
+
+Go 1.24 changed the behavior of `go test -json` to emit build errors as JSON
+instead of text.
+These new JSON events are distinguished by new `Action` values,
+but can still cause problems with CI systems that aren't robust to these events.
+This behavior can be controlled with the `gotestjsonbuildtext` setting.
+Using `gotestjsonbuildtext=1` restores the 1.23 behavior.
+This setting will be removed in a future release, Go 1.28 at the earliest.
+
+Go 1.24 changed `crypto/rsa` to require RSA keys to be at
+least 1024 bits. This behavior can be controlled with the `rsa1024min` setting.
+Using `rsa1024min=0` restores the Go 1.23 behavior.
+
+Go 1.24 introduced a mechanism for enabling platform specific Data Independent
+Timing (DIT) modes in the `crypto/subtle` package. This
+mode can be enabled for an entire program with the `dataindependenttiming` setting.
+For Go 1.24 it defaults to `dataindependenttiming=0`. There is no change in default
+behavior from Go 1.23 when `dataindependenttiming` is unset.
+Using `dataindependenttiming=1` enables the DIT mode for the entire Go program.
+When enabled, DIT will be enabled when calling into C from Go. When enabled,
+calling into Go code from C will enable DIT, and disable it before returning to
+C if it was not enabled when Go code was entered.
+This currently only affects arm64 programs. For all other platforms it is a no-op.
+
+Go 1.24 removed the `x509sha1` setting.  `crypto/x509` no longer supports verifying
+signatures on certificates that use SHA-1 based signature algorithms.
+
+Go 1.24 changes the default value of the `x509usepolicies`
+setting. from `0` to `1`. When marshalling
+certificates, policies are now taken from the
+`Certificate.Policies` field rather
+than the
+`Certificate.PolicyIdentifiers`
+field by default.
+
+Go 1.24 enabled the post-quantum key exchange mechanism
+X25519MLKEM768 by default. The default can be reverted using the
+`tlsmlkem` setting.
+This can be useful when dealing with buggy TLS servers that do not handle large records correctly,
+causing a timeout during the handshake (see [TLS post-quantum TL;DR fail](https://tldr.fail/)).
+Go 1.24 also removed X25519Kyber768Draft00 and the Go 1.23 `tlskyber` setting.
+
+Go 1.24 made `ParsePKCS1PrivateKey`
+use and validate the CRT parameters in the encoded private key. This behavior
+can be controlled with the `x509rsacrt` setting. Using `x509rsacrt=0` restores
+the Go 1.23 behavior.
+
+#### Go 1.23
+
+Go 1.23 changed the channels created by package time to be unbuffered
+(synchronous), which makes correct use of the `Timer.Stop`
+and `Timer.Reset` method results much easier.
+The `asynctimerchan` setting disables this change.
+There are no runtime metrics for this change.
+This setting will be removed in Go 1.27.
+
+Go 1.23 changed the mode bits reported by `os.Lstat` and `os.Stat`
+for reparse points, which can be controlled with the `winsymlink` setting.
+As of Go 1.23 (`winsymlink=1`), mount points no longer have `os.ModeSymlink`
+set, and reparse points that are not symlinks, Unix sockets, or dedup files now
+always have `os.ModeIrregular` set. As a result of these changes,
+`filepath.EvalSymlinks` no longer evaluates
+mount points, which was a source of many inconsistencies and bugs.
+At previous versions (`winsymlink=0`), mount points are treated as symlinks,
+and other reparse points with non-default `os.ModeType` bits
+(such as `os.ModeDir`) do not have the `ModeIrregular` bit set.
+
+Go 1.23 changed `os.Readlink` and `filepath.EvalSymlinks`
+to avoid trying to normalize volumes to drive letters, which was not always even possible.
+This behavior is controlled by the `winreadlinkvolume` setting.
+For Go 1.23, it defaults to `winreadlinkvolume=1`.
+Previous versions default to `winreadlinkvolume=0`.
+
+Go 1.23 enabled the experimental post-quantum key exchange mechanism
+X25519Kyber768Draft00 by default. The default can be reverted using the
+`tlskyber` setting.
+This can be useful when dealing with buggy TLS servers that do not handle large records correctly,
+causing a timeout during the handshake (see [TLS post-quantum TL;DR fail](https://tldr.fail/)).
+
+Go 1.23 changed the behavior of
+crypto/x509.ParseCertificate to reject
+serial numbers that are negative. This change can be reverted with
+the `x509negativeserial` setting.
+
+Go 1.23 re-enabled support in html/template for ECMAScript 6 template literals by default.
+The `jstmpllitinterp` setting no longer has any effect.
+
+Go 1.23 changed the default TLS cipher suites used by clients and servers when
+not explicitly configured, removing 3DES cipher suites. The default can be reverted
+using the `tls3des` setting.
+This setting will be removed in Go 1.27.
+
+Go 1.23 changed the behavior of `tls.X509KeyPair`
+and `tls.LoadX509KeyPair` to populate the
+Leaf field of the returned `tls.Certificate`.
+This behavior is controlled by the `x509keypairleaf` setting. For Go 1.23, it
+defaults to `x509keypairleaf=1`. Previous versions default to
+`x509keypairleaf=0`.
+This setting will be removed in Go 1.27.
+
+Go 1.23 changed
+`net/http.ServeContent`,
+`net/http.ServeFile`, and
+`net/http.ServeFS` to
+remove Cache-Control, Content-Encoding, Etag, and Last-Modified headers
+when serving an error. This behavior is controlled by
+the `httpservecontentkeepheaders` setting.
+Using `httpservecontentkeepheaders=1` restores the pre-Go 1.23 behavior.
+
+#### Go 1.22
+
+Go 1.22 adds a configurable limit to control the maximum acceptable RSA key size
+that can be used in TLS handshakes, controlled by the `tlsmaxrsasize` setting.
+The default is tlsmaxrsasize=8192, limiting RSA to 8192-bit keys. To avoid
+denial of service attacks, this setting and default was backported to Go
+1.19.13, Go 1.20.8, and Go 1.21.1.
+
+Go 1.22 made it an error for a request or response read by a net/http
+client or server to have an empty Content-Length header.
+This behavior is controlled by the `httplaxcontentlength` setting.
+
+Go 1.22 changed the behavior of ServeMux to accept extended
+patterns and unescape both patterns and request paths by segment.
+This behavior can be controlled by the
+`httpmuxgo121` setting.
+
+Go 1.22 added the Alias type to go/types
+for the explicit representation of type aliases.
+Whether the type checker produces `Alias` types or not is controlled by the
+`gotypesalias` setting.
+For Go 1.22 it defaults to `gotypesalias=0`.
+For Go 1.23, `gotypesalias=1` will become the default.
+This setting will be removed in Go 1.27.
+
+Go 1.22 changed the default minimum TLS version supported by both servers
+and clients to TLS 1.2. The default can be reverted to TLS 1.0 using the
+`tls10server` setting.
+This setting will be removed in Go 1.27.
+
+Go 1.22 changed the default TLS cipher suites used by clients and servers when
+not explicitly configured, removing the cipher suites which used RSA based key
+exchange. The default can be reverted using the `tlsrsakex` setting.
+This setting will be removed in Go 1.27.
+
+Go 1.22 disabled
+`ConnectionState.ExportKeyingMaterial`
+when the connection supports neither TLS 1.3 nor Extended Master Secret
+(implemented in Go 1.21). It can be reenabled with the `tlsunsafeekm`
+setting.
+This setting will be removed in Go 1.27.
+
+Go 1.22 changed how the runtime interacts with transparent huge pages on Linux.
+In particular, a common default Linux kernel configuration can result in
+significant memory overheads, and Go 1.22 no longer works around this default.
+To work around this issue without adjusting kernel settings, transparent huge
+pages can be disabled for Go memory with the
+`disablethp` setting.
+This behavior was backported to Go 1.21.1, but the setting is only available
+starting with Go 1.21.6.
+This setting may be removed in a future release, and users impacted by this issue
+should adjust their Linux configuration according to the recommendations in the
+GC guide, or switch to a Linux
+distribution that disables transparent huge pages altogether.
+
+Go 1.22 added contention on runtime-internal locks to the `mutex`
+profile. Contention on these locks is always
+reported at `runtime._LostContendedRuntimeLock`. Complete stack traces of
+runtime locks can be enabled with the `runtimecontentionstacks`
+setting. These stack traces have
+non-standard semantics, see setting documentation for details.
+
+Go 1.22 added a new `crypto/x509.Certificate`
+field, `Policies`, which supports
+certificate policy OIDs with components larger than 31 bits. By default this
+field is only used during parsing, when it is populated with policy OIDs, but
+not used during marshaling. It can be used to marshal these larger OIDs, instead
+of the existing PolicyIdentifiers field, by using the
+`x509usepolicies` setting.
+
+#### Go 1.21
+
+Go 1.21 made it a run-time error to call `panic` with a nil interface value,
+controlled by the `panicnil` setting.
+
+Go 1.21 made it an error for html/template actions to appear inside of an ECMAScript 6
+template literal, controlled by the
+`jstmpllitinterp` setting.
+This behavior was backported to Go 1.19.8+ and Go 1.20.3+.
+
+Go 1.21 introduced a limit on the maximum number of MIME headers and multipart
+forms, controlled by the
+`multipartmaxheaders` and `multipartmaxparts` settings
+respectively.
+This behavior was backported to Go 1.19.8+ and Go 1.20.3+.
+
+Go 1.21 adds the support of Multipath TCP but it is only used if the application
+explicitly asked for it. This behavior can be controlled by the
+`multipathtcp` setting.
+
+There is no plan to remove any of these settings.
+
+#### Go 1.20
+
+Go 1.20 introduced support for rejecting insecure paths in tar and zip archives,
+controlled by the `tarinsecurepath` setting
+and the `zipinsecurepath` setting.
+These default to `tarinsecurepath=1` and `zipinsecurepath=1`,
+preserving the behavior of earlier versions of Go.
+A future version of Go may change the defaults to
+`tarinsecurepath=0` and `zipinsecurepath=0`.
+
+Go 1.20 introduced automatic seeding of the
+`math/rand` global random number generator,
+controlled by the `randautoseed` setting.
+
+Go 1.20 introduced the concept of fallback roots for use during certificate verification,
+controlled by the `x509usefallbackroots` setting.
+
+Go 1.20 removed the preinstalled `.a` files for the standard library
+from the Go distribution.
+Installations now build and cache the standard library like
+packages in other modules.
+The `installgoroot` setting
+restores the installation and use of preinstalled `.a` files.
+
+There is no plan to remove any of these settings.
+
+#### Go 1.19
+
+Go 1.19 made it an error for path lookups to resolve to binaries in the current directory,
+controlled by the `execerrdot` setting.
+There is no plan to remove this setting.
+
+Go 1.19 started sending EDNS0 additional headers on DNS requests.
+This can reportedly break the DNS server provided on some routers,
+such as CenturyLink Zyxel C3000Z.
+This can be changed by the `netedns0` setting.
+This setting is available in Go 1.21.12, Go 1.22.5, Go 1.23, and later.
+There is no plan to remove this setting.
+
+#### Go 1.18
+
+Go 1.18 removed support for SHA1 in most X.509 certificates,
+controlled by the `x509sha1` setting.
+This setting was removed in Go 1.24.
+
+#### Go 1.10
+
+Go 1.10 changed how build caching worked and added test caching, along
+with the `gocacheverify`, `gocachehash`, and `gocachetest` settings.
+There is no plan to remove these settings.
+
+#### Go 1.6
+
+Go 1.6 introduced transparent support for HTTP/2,
+controlled by the `http2client`, `http2server`, and `http2debug` settings.
+There is no plan to remove these settings.
+
+#### Go 1.5
+
+Go 1.5 introduced a pure Go DNS resolver,
+controlled by the `netdns` setting.
+There is no plan to remove this setting.
+
+# Go internals: Go internal ABI specification
+
+Self-link: [go.dev/s/regabi](https://go.dev/s/regabi)
+
+This document describes Go’s internal application binary interface
+(ABI), known as ABIInternal.
+Go's ABI defines the layout of data in memory and the conventions for
+calling between Go functions.
+This ABI is *unstable* and will change between Go versions.
+If you’re writing assembly code, please instead refer to Go’s
+assembly documentation, which describes Go’s stable
+ABI, known as ABI0.
+
+All functions defined in Go source follow ABIInternal.
+However, ABIInternal and ABI0 functions are able to call each other
+through transparent *ABI wrappers*, described in the [internal calling
+convention proposal](https://golang.org/design/27539-internal-abi).
+
+Go uses a common ABI design across all architectures.
+We first describe the common ABI, and then cover per-architecture
+specifics.
+
+*Rationale*: For the reasoning behind using a common ABI across
+architectures instead of the platform ABI, see the [register-based Go
+calling convention proposal](https://golang.org/design/40724-register-calling).
+
+### Memory layout
+
+Go's built-in types have the following sizes and alignments.
+Many, though not all, of these sizes are guaranteed by the language
+specification.
+Those that aren't guaranteed may change in future versions of Go (for
+example, we've considered changing the alignment of int64 on 32-bit).
+
+| Type                        | 64-bit |       | 32-bit |       |
+|-----------------------------|--------|-------|--------|-------|
+|                             | Size   | Align | Size   | Align |
+| bool, uint8, int8           | 1      | 1     | 1      | 1     |
+| uint16, int16               | 2      | 2     | 2      | 2     |
+| uint32, int32               | 4      | 4     | 4      | 4     |
+| uint64, int64               | 8      | 8     | 8      | 4     |
+| int, uint                   | 8      | 8     | 4      | 4     |
+| float32                     | 4      | 4     | 4      | 4     |
+| float64                     | 8      | 8     | 8      | 4     |
+| complex64                   | 8      | 4     | 8      | 4     |
+| complex128                  | 16     | 8     | 16     | 4     |
+| uintptr, *T, unsafe.Pointer | 8      | 8     | 4      | 4     |
+
+The types `byte` and `rune` are aliases for `uint8` and `int32`,
+respectively, and hence have the same size and alignment as these
+types.
+
+The layout of `map`, `chan`, and `func` types is equivalent to *T.
+
+To describe the layout of the remaining composite types, we first
+define the layout of a *sequence* S of N fields with types
+t 1 , t 2 , ..., t N .
+We define the byte offset at which each field begins relative to a
+base address of 0, as well as the size and alignment of the sequence
+as follows:
+
+```
+offset(S, i) = 0  if i = 1
+             = align(offset(S, i-1) + sizeof(t_(i-1)), alignof(t_i))
+alignof(S)   = 1  if N = 0
+             = max(alignof(t_i) | 1 <= i <= N)
+sizeof(S)    = 0  if N = 0
+             = align(offset(S, N) + sizeof(t_N), alignof(S))
+```
+
+Where sizeof(T) and alignof(T) are the size and alignment of type T,
+respectively, and align(x, y) rounds x up to a multiple of y.
+
+The `interface{}` type is a sequence of 1. a pointer to the runtime type
+description for the interface's dynamic type and 2. an `unsafe.Pointer`
+data field.
+Any other interface type (besides the empty interface) is a sequence
+of 1. a pointer to the runtime "itab" that gives the method pointers and
+the type of the data field and 2. an `unsafe.Pointer` data field.
+An interface can be "direct" or "indirect" depending on the dynamic
+type: a direct interface stores the value directly in the data field,
+and an indirect interface stores a pointer to the value in the data
+field.
+An interface can only be direct if the value consists of a single
+pointer word.
+
+An array type `[N]T` is a sequence of N fields of type T.
+
+The slice type `[]T` is a sequence of a `*[cap]T` pointer to the slice
+backing store, an `int` giving the `len` of the slice, and an `int`
+giving the `cap` of the slice.
+
+The `string` type is a sequence of a `*[len]byte` pointer to the
+string backing store, and an `int` giving the `len` of the string.
+
+A struct type `struct { f1 t1; ...; fM tM }` is laid out as the
+sequence t1, ..., tM, tP, where tP is either:
+
+- Type `byte` if sizeof(tM) = 0 and any of sizeof(t*i*) ≠ 0.
+- Empty (size 0 and align 1) otherwise.
+
+The padding byte prevents creating a past-the-end pointer by taking
+the address of the final, empty fN field.
+
+Note that user-written assembly code should generally not depend on Go
+type layout and should instead use the constants defined in
+`go_asm.h`.
+
+### Function call argument and result passing
+
+Function calls pass arguments and results using a combination of the
+stack and machine registers.
+Each argument or result is passed either entirely in registers or
+entirely on the stack.
+Because access to registers is generally faster than access to the
+stack, arguments and results are preferentially passed in registers.
+However, any argument or result that contains a non-trivial array or
+does not fit entirely in the remaining available registers is passed
+on the stack.
+
+Each architecture defines a sequence of integer registers and a
+sequence of floating-point registers.
+At a high level, arguments and results are recursively broken down
+into values of base types and these base values are assigned to
+registers from these sequences.
+
+Arguments and results can share the same registers, but do not share
+the same stack space.
+Beyond the arguments and results passed on the stack, the caller also
+reserves spill space on the stack for all register-based arguments
+(but does not populate this space).
+
+The receiver, arguments, and results of function or method F are
+assigned to registers or the stack using the following algorithm:
+
+1. Let NI and NFP be the length of integer and floating-point register
+   sequences defined by the architecture.
+   Let I and FP be 0; these are the indexes of the next integer and
+   floating-point register.
+   Let S, the type sequence defining the stack frame, be empty.
+1. If F is a method, assign F’s receiver.
+1. For each argument A of F, assign A.
+1. Add a pointer-alignment field to S. This has size 0 and the same
+   alignment as `uintptr`.
+1. Reset I and FP to 0.
+1. For each result R of F, assign R.
+1. Add a pointer-alignment field to S.
+1. For each register-assigned receiver and argument of F, let T be its
+   type and add T to the stack sequence S.
+   This is the argument's (or receiver's) spill space and will be
+   uninitialized at the call.
+1. Add a pointer-alignment field to S.
+
+Assigning a receiver, argument, or result V of underlying type T works
+as follows:
+
+1. Remember I and FP.
+1. If T has zero size, add T to the stack sequence S and return.
+1. Try to register-assign V.
+1. If step 3 failed, reset I and FP to the values from step 1, add T
+   to the stack sequence S, and assign V to this field in S.
+
+Register-assignment of a value V of underlying type T works as follows:
+
+1. If T is a boolean or integral type that fits in an integer
+   register, assign V to register I and increment I.
+1. If T is an integral type that fits in two integer registers, assign
+   the least significant and most significant halves of V to registers
+   I and I+1, respectively, and increment I by 2
+1. If T is a floating-point type and can be represented without loss
+   of precision in a floating-point register, assign V to register FP
+   and increment FP.
+1. If T is a complex type, recursively register-assign its real and
+   imaginary parts.
+1. If T is a pointer type, map type, channel type, or function type,
+   assign V to register I and increment I.
+1. If T is a string type, interface type, or slice type, recursively
+   register-assign V’s components (2 for strings and interfaces, 3 for
+   slices).
+1. If T is a struct type, recursively register-assign each field of V.
+1. If T is an array type of length 0, do nothing.
+1. If T is an array type of length 1, recursively register-assign its
+   one element.
+1. If T is an array type of length > 1, fail.
+1. If I > NI or FP > NFP, fail.
+1. If any recursive assignment above fails, fail.
+
+The above algorithm produces an assignment of each receiver, argument,
+and result to registers or to a field in the stack sequence.
+The final stack sequence looks like: stack-assigned receiver,
+stack-assigned arguments, pointer-alignment, stack-assigned results,
+pointer-alignment, spill space for each register-assigned argument,
+pointer-alignment.
+The following diagram shows what this stack frame looks like on the
+stack, using the typical convention where address 0 is at the bottom:
+
+    +------------------------------+
+    |             . . .            |
+    | 2nd reg argument spill space |
+    | 1st reg argument spill space |
+    | <pointer-sized alignment>    |
+    |             . . .            |
+    | 2nd stack-assigned result    |
+    | 1st stack-assigned result    |
+    | <pointer-sized alignment>    |
+    |             . . .            |
+    | 2nd stack-assigned argument  |
+    | 1st stack-assigned argument  |
+    | stack-assigned receiver      |
+    +------------------------------+ ↓ lower addresses
+
+To perform a call, the caller reserves space starting at the lowest
+address in its stack frame for the call stack frame, stores arguments
+in the registers and argument stack fields determined by the above
+algorithm, and performs the call.
+At the time of a call, spill space, result stack fields, and result
+registers are left uninitialized.
+Upon return, the callee must have stored results to all result
+registers and result stack fields determined by the above algorithm.
+
+There are no callee-save registers, so a call may overwrite any
+register that doesn’t have a fixed meaning, including argument
+registers.
+
+#### Example
+
+Consider the function `func f(a1 uint8, a2 [2]uintptr, a3 uint8) (r1
+struct { x uintptr; y [2]uintptr }, r2 string)` on a 64-bit
+architecture with hypothetical integer registers R0–R9.
+
+On entry, `a1` is assigned to `R0`, `a3` is assigned to `R1` and the
+stack frame is laid out in the following sequence:
+
+    a2      [2]uintptr
+    r1.x    uintptr
+    r1.y    [2]uintptr
+    a1Spill uint8
+    a3Spill uint8
+    _       [6]uint8  // alignment padding
+
+In the stack frame, only the `a2` field is initialized on entry; the
+rest of the frame is left uninitialized.
+
+On exit, `r2.base` is assigned to `R0`, `r2.len` is assigned to `R1`,
+and `r1.x` and `r1.y` are initialized in the stack frame.
+
+There are several things to note in this example.
+First, `a2` and `r1` are stack-assigned because they contain arrays.
+The other arguments and results are register-assigned.
+Result `r2` is decomposed into its components, which are individually
+register-assigned.
+On the stack, the stack-assigned arguments appear at lower addresses
+than the stack-assigned results, which appear at lower addresses than
+the argument spill area.
+Only arguments, not results, are assigned a spill area on the stack.
+
+#### Rationale
+
+Each base value is assigned to its own register to optimize
+construction and access.
+An alternative would be to pack multiple sub-word values into
+registers, or to simply map an argument's in-memory layout to
+registers (this is common in C ABIs), but this typically adds cost to
+pack and unpack these values.
+Modern architectures have more than enough registers to pass all
+arguments and results this way for nearly all functions (see the
+appendix), so there’s little downside to spreading base values across
+registers.
+
+Arguments that can’t be fully assigned to registers are passed
+entirely on the stack in case the callee takes the address of that
+argument.
+If an argument could be split across the stack and registers and the
+callee took its address, it would need to be reconstructed in memory,
+a process that would be proportional to the size of the argument.
+
+Non-trivial arrays are always passed on the stack because indexing
+into an array typically requires a computed offset, which generally
+isn’t possible with registers.
+Arrays in general are rare in function signatures (only 0.7% of
+functions in the Go 1.15 standard library and 0.2% in kubelet).
+We considered allowing array fields to be passed on the stack while
+the rest of an argument’s fields are passed in registers, but this
+creates the same problems as other large structs if the callee takes
+the address of an argument, and would benefit <0.1% of functions in
+kubelet (and even these very little).
+
+We make exceptions for 0 and 1-element arrays because these don’t
+require computed offsets, and 1-element arrays are already decomposed
+in the compiler’s SSA representation.
+
+The ABI assignment algorithm above is equivalent to Go’s stack-based
+ABI0 calling convention if there are zero architecture registers.
+This is intended to ease the transition to the register-based internal
+ABI and make it easy for the compiler to generate either calling
+convention.
+An architecture may still define register meanings that aren’t
+compatible with ABI0, but these differences should be easy to account
+for in the compiler.
+
+The assignment algorithm assigns zero-sized values to the stack
+(assignment step 2) in order to support ABI0-equivalence.
+While these values take no space themselves, they do result in
+alignment padding on the stack in ABI0.
+Without this step, the internal ABI would register-assign zero-sized
+values even on architectures that provide no argument registers
+because they don't consume any registers, and hence not add alignment
+padding to the stack.
+
+The algorithm reserves spill space for arguments in the caller’s frame
+so that the compiler can generate a stack growth path that spills into
+this reserved space.
+If the callee has to grow the stack, it may not be able to reserve
+enough additional stack space in its own frame to spill these, which
+is why it’s important that the caller do so.
+These slots also act as the home location if these arguments need to
+be spilled for any other reason, which simplifies traceback printing.
+
+There are several options for how to lay out the argument spill space.
+We chose to lay out each argument according to its type's usual memory
+layout but to separate the spill space from the regular argument
+space.
+Using the usual memory layout simplifies the compiler because it
+already understands this layout.
+Also, if a function takes the address of a register-assigned argument,
+the compiler must spill that argument to memory in its usual memory
+layout and it's more convenient to use the argument spill space for
+this purpose.
+
+Alternatively, the spill space could be structured around argument
+registers.
+In this approach, the stack growth spill path would spill each
+argument register to a register-sized stack word.
+However, if the function takes the address of a register-assigned
+argument, the compiler would have to reconstruct it in memory layout
+elsewhere on the stack.
+
+The spill space could also be interleaved with the stack-assigned
+arguments so the arguments appear in order whether they are register-
+or stack-assigned.
+This would be close to ABI0, except that register-assigned arguments
+would be uninitialized on the stack and there's no need to reserve
+stack space for register-assigned results.
+We expect separating the spill space to perform better because of
+memory locality.
+Separating the space is also potentially simpler for `reflect` calls
+because this allows `reflect` to summarize the spill space as a single
+number.
+Finally, the long-term intent is to remove reserved spill slots
+entirely – allowing most functions to be called without any stack
+setup and easing the introduction of callee-save registers – and
+separating the spill space makes that transition easier.
+
+### Closures
+
+A func value (e.g., `var x func()`) is a pointer to a closure object.
+A closure object begins with a pointer-sized program counter
+representing the entry point of the function, followed by zero or more
+bytes containing the closed-over environment.
+
+Closure calls follow the same conventions as static function and
+method calls, with one addition. Each architecture specifies a
+*closure context pointer* register and calls to closures store the
+address of the closure object in the closure context pointer register
+prior to the call.
+
+### Software floating-point mode
+
+In "softfloat" mode, the ABI simply treats the hardware as having zero
+floating-point registers.
+As a result, any arguments containing floating-point values will be
+passed on the stack.
+
+*Rationale*: Softfloat mode is about compatibility over performance
+and is not commonly used.
+Hence, we keep the ABI as simple as possible in this case, rather than
+adding additional rules for passing floating-point values in integer
+registers.
+
+### Architecture specifics
+
+This section describes per-architecture register mappings, as well as
+other per-architecture special cases.
+
+#### amd64 architecture
+
+The amd64 architecture uses the following sequence of 9 registers for
+integer arguments and results:
+
+    RAX, RBX, RCX, RDI, RSI, R8, R9, R10, R11
+
+It uses X0 – X14 for floating-point arguments and results.
+
+*Rationale*: These sequences are chosen from the available registers
+to be relatively easy to remember.
+
+Registers R12 and R13 are permanent scratch registers.
+R15 is a scratch register except in dynamically linked binaries.
+
+*Rationale*: Some operations such as stack growth and reflection calls
+need dedicated scratch registers in order to manipulate call frames
+without corrupting arguments or results.
+
+Special-purpose registers are as follows:
+
+| Register | Call meaning | Return meaning | Body meaning |
+| --- | --- | --- | --- |
+| RSP | Stack pointer | Same | Same |
+| RBP | Frame pointer | Same | Same |
+| RDX | Closure context pointer | Scratch | Scratch |
+| R12 | Scratch | Scratch | Scratch |
+| R13 | Scratch | Scratch | Scratch |
+| R14 | Current goroutine | Same | Same |
+| R15 | GOT reference temporary if dynlink | Same | Same |
+| X15 | Zero value (*) | Same | Scratch |
+
+(*) Except on Plan 9, where X15 is a scratch register because SSE
+registers cannot be used in note handlers (so the compiler avoids
+using them except when absolutely necessary).
+
+*Rationale*: These register meanings are compatible with Go’s
+stack-based calling convention except for R14 and X15, which will have
+to be restored on transitions from ABI0 code to ABIInternal code.
+In ABI0, these are undefined, so transitions from ABIInternal to ABI0
+can ignore these registers.
+
+*Rationale*: For the current goroutine pointer, we chose a register
+that requires an additional REX byte.
+While this adds one byte to every function prologue, it is hardly ever
+accessed outside the function prologue and we expect making more
+single-byte registers available to be a net win.
+
+*Rationale*: We could allow R14 (the current goroutine pointer) to be
+a scratch register in function bodies because it can always be
+restored from TLS on amd64.
+However, we designate it as a fixed register for simplicity and for
+consistency with other architectures that may not have a copy of the
+current goroutine pointer in TLS.
+
+*Rationale*: We designate X15 as a fixed zero register because
+functions often have to bulk zero their stack frames, and this is more
+efficient with a designated zero register.
+
+*Implementation note*: Registers with fixed meaning at calls but not
+in function bodies must be initialized by "injected" calls such as
+signal-based panics.
+
+##### Stack layout
+
+The stack pointer, RSP, grows down and is always aligned to 8 bytes.
+
+The amd64 architecture does not use a link register.
+
+A function's stack frame is laid out as follows:
+
+    +------------------------------+
+    | return PC                    |
+    | RBP on entry                 |
+    | ... locals ...               |
+    | ... outgoing arguments ...   |
+    +------------------------------+ ↓ lower addresses
+
+The "return PC" is pushed as part of the standard amd64 `CALL`
+operation.
+On entry, a function subtracts from RSP to open its stack frame and
+saves the value of RBP directly below the return PC.
+A leaf function that does not require any stack space may omit the
+saved RBP.
+
+The Go ABI's use of RBP as a frame pointer register is compatible with
+amd64 platform conventions so that Go can inter-operate with platform
+debuggers and profilers.
+
+##### Flags
+
+The direction flag (D) is always cleared (set to the “forward”
+direction) at a call.
+The arithmetic status flags are treated like scratch registers and not
+preserved across calls.
+All other bits in RFLAGS are system flags.
+
+At function calls and returns, the CPU is in x87 mode (not MMX
+technology mode).
+
+*Rationale*: Go on amd64 does not use either the x87 registers or MMX
+registers. Hence, we follow the SysV platform conventions in order to
+simplify transitions to and from the C ABI.
+
+At calls, the MXCSR control bits are always set as follows:
+
+| Flag | Bit | Value | Meaning |
+| --- | --- | --- | --- |
+| FZ | 15 | 0 | Do not flush to zero |
+| RC | 14/13 | 0 (RN) | Round to nearest |
+| PM | 12 | 1 | Precision masked |
+| UM | 11 | 1 | Underflow masked |
+| OM | 10 | 1 | Overflow masked |
+| ZM | 9 | 1 | Divide-by-zero masked |
+| DM | 8 | 1 | Denormal operations masked |
+| IM | 7 | 1 | Invalid operations masked |
+| DAZ | 6 | 0 | Do not zero de-normals |
+
+The MXCSR status bits are callee-save.
+
+*Rationale*: Having a fixed MXCSR control configuration allows Go
+functions to use SSE operations without modifying or saving the MXCSR.
+Functions are allowed to modify it between calls (as long as they
+restore it), but as of this writing Go code never does.
+The above fixed configuration matches the process initialization
+control bits specified by the ELF AMD64 ABI.
+
+The x87 floating-point control word is not used by Go on amd64.
+
+#### arm64 architecture
+
+The arm64 architecture uses R0 – R15 for integer arguments and results.
+
+It uses F0 – F15 for floating-point arguments and results.
+
+*Rationale*: 16 integer registers and 16 floating-point registers are
+more than enough for passing arguments and results for practically all
+functions (see Appendix). While there are more registers available,
+using more registers provides little benefit. Additionally, it will add
+overhead on code paths where the number of arguments are not statically
+known (e.g. reflect call), and will consume more stack space when there
+is only limited stack space available to fit in the nosplit limit.
+
+Registers R16 and R17 are permanent scratch registers. They are also
+used as scratch registers by the linker (Go linker and external
+linker) in trampolines.
+
+Register R18 is reserved and never used. It is reserved for the OS
+on some platforms (e.g. macOS).
+
+Registers R19 – R25 are permanent scratch registers. In addition,
+R27 is a permanent scratch register used by the assembler when
+expanding instructions.
+
+Floating-point registers F16 – F31 are also permanent scratch
+registers.
+
+Special-purpose registers are as follows:
+
+| Register | Call meaning | Return meaning | Body meaning |
+| --- | --- | --- | --- |
+| RSP | Stack pointer | Same | Same |
+| R30 | Link register | Same | Scratch (non-leaf functions) |
+| R29 | Frame pointer | Same | Same |
+| R28 | Current goroutine | Same | Same |
+| R27 | Scratch | Scratch | Scratch |
+| R26 | Closure context pointer | Scratch | Scratch |
+| R18 | Reserved (not used) | Same | Same |
+| ZR  | Zero value | Same | Same |
+
+*Rationale*: These register meanings are compatible with Go’s
+stack-based calling convention.
+
+*Rationale*: The link register, R30, holds the function return
+address at the function entry. For functions that have frames
+(including most non-leaf functions), R30 is saved to stack in the
+function prologue and restored in the epilogue. Within the function
+body, R30 can be used as a scratch register.
+
+*Implementation note*: Registers with fixed meaning at calls but not
+in function bodies must be initialized by "injected" calls such as
+signal-based panics.
+
+##### Stack layout
+
+The stack pointer, RSP, grows down and is always aligned to 16 bytes.
+
+*Rationale*: The arm64 architecture requires the stack pointer to be
+16-byte aligned.
+
+A function's stack frame, after the frame is created, is laid out as
+follows:
+
+    +------------------------------+
+    | ... locals ...               |
+    | ... outgoing arguments ...   |
+    | return PC                    | ← RSP points to
+    | frame pointer on entry       |
+    +------------------------------+ ↓ lower addresses
+
+The "return PC" is loaded to the link register, R30, as part of the
+arm64 `CALL` operation.
+
+On entry, a function subtracts from RSP to open its stack frame, and
+saves the values of R30 and R29 at the bottom of the frame.
+Specifically, R30 is saved at 0(RSP) and R29 is saved at -8(RSP),
+after RSP is updated.
+
+A leaf function that does not require any stack space may omit the
+saved R30 and R29.
+
+The Go ABI's use of R29 as a frame pointer register is compatible with
+arm64 architecture requirement so that Go can inter-operate with platform
+debuggers and profilers.
+
+This stack layout is used by both register-based (ABIInternal) and
+stack-based (ABI0) calling conventions.
+
+##### Flags
+
+The arithmetic status flags (NZCV) are treated like scratch registers
+and not preserved across calls.
+All other bits in PSTATE are system flags and are not modified by Go.
+
+The floating-point status register (FPSR) is treated like scratch
+registers and not preserved across calls.
+
+At calls, the floating-point control register (FPCR) bits are always
+set as follows:
+
+| Flag | Bit | Value | Meaning |
+| --- | --- | --- | --- |
+| DN  | 25 | 0 | Propagate NaN operands |
+| FZ  | 24 | 0 | Do not flush to zero |
+| RC  | 23/22 | 0 (RN) | Round to nearest, choose even if tied |
+| IDE | 15 | 0 | Denormal operations trap disabled |
+| IXE | 12 | 0 | Inexact trap disabled |
+| UFE | 11 | 0 | Underflow trap disabled |
+| OFE | 10 | 0 | Overflow trap disabled |
+| DZE | 9 | 0 | Divide-by-zero trap disabled |
+| IOE | 8 | 0 | Invalid operations trap disabled |
+| NEP | 2 | 0 | Scalar operations do not affect higher elements in vector registers |
+| AH  | 1 | 0 | No alternate handling of de-normal inputs |
+| FIZ | 0 | 0 | Do not zero de-normals |
+
+*Rationale*: Having a fixed FPCR control configuration allows Go
+functions to use floating-point and vector (SIMD) operations without
+modifying or saving the FPCR.
+Functions are allowed to modify it between calls (as long as they
+restore it), but as of this writing Go code never does.
+
+#### loong64 architecture
+
+The loong64 architecture uses R4 – R19 for integer arguments and integer results.
+
+It uses F0 – F15 for floating-point arguments and results.
+
+Registers R20 - R21, R23 – R28, R30 - R31, F16 – F31 are permanent scratch registers.
+
+Register R2 is reserved and never used.
+
+Special-purpose registers used within Go generated code and Go assembly code
+are as follows:
+
+| Register | Call meaning | Return meaning | Body meaning |
+| --- | --- | --- | --- |
+| R0 | Zero value | Same | Same |
+| R1 | Link register | Link register | Scratch |
+| R3 | Stack pointer | Same | Same |
+| R22 | Current goroutine | Same | Same |
+| R29 | Closure context pointer | Same | Same |
+| R30, R31 | used by the assembler | Same | Same |
+
+*Rationale*: These register meanings are compatible with Go’s stack-based
+calling convention.
+
+##### Stack layout
+
+The stack pointer, R3, grows down and is aligned to 8 bytes.
+
+A function's stack frame, after the frame is created, is laid out as
+follows:
+
+    +------------------------------+
+    | ... locals ...               |
+    | ... outgoing arguments ...   |
+    | return PC                    | ← R3 points to
+    +------------------------------+ ↓ lower addresses
+
+This stack layout is used by both register-based (ABIInternal) and
+stack-based (ABI0) calling conventions.
+
+The "return PC" is loaded to the link register, R1, as part of the
+loong64 `JAL` operation.
+
+##### Flags
+All bits in CSR are system flags and are not modified by Go.
+
+#### ppc64 architecture
+
+The ppc64 architecture uses R3 – R10 and R14 – R17 for integer arguments
+and results.
+
+It uses F1 – F12 for floating-point arguments and results.
+
+Register R31 is a permanent scratch register in Go.
+
+Special-purpose registers used within Go generated code and Go
+assembly code are as follows:
+
+| Register | Call meaning | Return meaning | Body meaning |
+| --- | --- | --- | --- |
+| R0  | Zero value | Same | Same |
+| R1  | Stack pointer | Same | Same |
+| R2  | TOC register | Same | Same |
+| R11 | Closure context pointer | Scratch | Scratch |
+| R12 | Function address on indirect calls | Scratch | Scratch |
+| R13 | TLS pointer | Same | Same |
+| R20,R21 | Scratch | Scratch | Used by duffcopy, duffzero |
+| R30 | Current goroutine | Same | Same |
+| R31 | Scratch | Scratch | Scratch |
+| LR  | Link register | Link register | Scratch |
+*Rationale*: These register meanings are compatible with Go’s
+stack-based calling convention.
+
+The link register, LR, holds the function return
+address at the function entry and is set to the correct return
+address before exiting the function. It is also used
+in some cases as the function address when doing an indirect call.
+
+The register R2 contains the address of the TOC (table of contents) which
+contains data or code addresses used when generating position independent
+code. Non-Go code generated when using cgo contains TOC-relative addresses
+which depend on R2 holding a valid TOC. Go code compiled with -shared or
+-dynlink initializes and maintains R2 and uses it in some cases for
+function calls; Go code compiled without these options does not modify R2.
+
+When making a function call R12 contains the function address for use by the
+code to generate R2 at the beginning of the function. R12 can be used for
+other purposes within the body of the function, such as trampoline generation.
+
+R20 and R21 are used in duffcopy and duffzero which could be generated
+before arguments are saved so should not be used for register arguments.
+
+The Count register CTR can be used as the call target for some branch instructions.
+It holds the return address when preemption has occurred.
+
+On PPC64 when a float32 is loaded it becomes a float64 in the register, which is
+different from other platforms and that needs to be recognized by the internal
+implementation of reflection so that float32 arguments are passed correctly.
+
+Registers R18 - R29 and F13 - F31 are considered scratch registers.
+
+The floating-point registers F0 - F31 alias the lower VSX registers VS0 - VS31,
+and the vector registers V0 - V31 (the VMX/Altivec registers) alias the upper VSX
+registers VS32 - VS63. Together they form the 64-entry VSX register file used for
+SIMD operations. Currently ppc64 doesn't yet expose SIMD types (so vector args
+don't arise today). This is future work and when they do they'll follow the FP-arg
+convention (F1–F12 = low VSX bank VS1–VS12). None of V0 - V31 are preserved across
+a call; like F0 - F31 they are all caller-saved.
+
+##### Stack layout
+
+The stack pointer, R1, grows down and is aligned to 8 bytes in Go, but changed
+to 16 bytes when calling cgo.
+
+A function's stack frame, after the frame is created, is laid out as
+follows:
+
+    +------------------------------+
+    | ... locals ...               |
+    | ... outgoing arguments ...   |
+    | 24  TOC register R2 save     | When compiled with -shared/-dynlink
+    | 16  Unused in Go             | Not used in Go
+    |  8  CR save                  | nonvolatile CR fields
+    |  0  return PC                | ← R1 points to
+    +------------------------------+ ↓ lower addresses
+
+The "return PC" is loaded to the link register, LR, as part of the
+ppc64 `BL` operations.
+
+On entry to a non-leaf function, the stack frame size is subtracted from R1 to
+create its stack frame, and saves the value of LR at the bottom of the frame.
+
+A leaf function that does not require any stack space does not modify R1 and
+does not save LR.
+
+*NOTE*: We might need to save the frame pointer on the stack as
+in the PPC64 ELF v2 ABI so Go can inter-operate with platform debuggers
+and profilers.
+
+This stack layout is used by both register-based (ABIInternal) and
+stack-based (ABI0) calling conventions.
+
+##### Flags
+
+The condition register consists of 8 condition code register fields
+CR0-CR7. Go generated code only sets and uses CR0, commonly set by
+compare functions and use to determine the target of a conditional
+branch. The generated code does not set or use CR1-CR7.
+
+The floating point status and control register (FPSCR) is initialized
+to 0 by the kernel at startup of the Go program and not changed by
+the Go generated code.
+
+#### riscv64 architecture
+
+The riscv64 architecture uses X10 – X17, X8, X9, X18 – X23 for integer arguments
+and results.
+
+It uses F10 – F17, F8, F9, F18 – F23 for floating-point arguments and results.
+
+Special-purpose registers used within Go generated code and Go
+assembly code are as follows:
+
+| Register | Call meaning | Return meaning | Body meaning |
+| --- | --- | --- | --- |
+| X0  | Zero value | Same | Same |
+| X1  | Link register | Link register | Scratch |
+| X2  | Stack pointer | Same | Same |
+| X3  | Global pointer | Same | Used by dynamic linker |
+| X4  | TLS (thread pointer) | TLS | Scratch |
+| X26 | Closure context pointer | Scratch | Scratch |
+| X27 | Current goroutine | Same | Same |
+| X31 | Scratch | Scratch | Scratch |
+
+*Rationale*: These register meanings are compatible with Go’s
+stack-based calling convention.
+X10 – X17, X8, X9, X18 – X23, is the same order as A0 – A7, S0 – S7 in platform ABI.
+F10 – F17, F8, F9, F18 – F23, is the same order as FA0 – FA7, FS0 – FS7 in platform ABI.
+X8 – X23, F8 – F15 are used for compressed instruction (RVC) which benefits code size.
+
+##### Stack layout
+
+The stack pointer, X2, grows down and is aligned to 8 bytes.
+
+A function's stack frame, after the frame is created, is laid out as
+follows:
+
+    +------------------------------+
+    | ... locals ...               |
+    | ... outgoing arguments ...   |
+    | return PC                    | ← X2 points to
+    +------------------------------+ ↓ lower addresses
+
+The "return PC" is loaded to the link register, X1, as part of the
+riscv64 `CALL` operation.
+
+##### Flags
+
+The riscv64 has Zicsr extension for control and status register (CSR) and
+treated as scratch register.
+All bits in CSR are system flags and are not modified by Go.
+
+#### s390x architecture
+
+The s390x architecture uses R2 – R9 for integer arguments and integer results.
+
+It uses F0 – F15 for floating-point arguments and results.
+
+Special-purpose registers used within Go generated code and Go assembly code
+are as follows:
+
+| Register | Call meaning | Return meaning | Body meaning |
+| --- | --- | --- | --- |
+| R0 | Zero value | Same | Same |
+| R1 | Scratch | Scratch | Scratch |
+| R10, R11 | used by the assembler | Same | Same |
+| R12 | Closure context pointer | Same | Same |
+| R13 | Current goroutine | Same | Same |
+| R14 | Link register | Link register | Scratch |
+| R15 | Stack pointer | Same | Same |
+
+*Rationale*: These register meanings are compatible with Go’s stack-based
+calling convention.
+
+##### Stack layout
+
+The stack pointer, R15, grows down and is aligned to 8 bytes.
+
+A function's stack frame, after the frame is created, is laid out as
+follows:
+
+    +------------------------------+
+    | ... locals ...               |
+    | ... outgoing arguments ...   |
+    | return PC                    | ← R15 points to
+    +------------------------------+ ↓ lower addresses
+
+This stack layout is used by both register-based (ABIInternal) and
+stack-based (ABI0) calling conventions.
+
+The "return PC" is loaded to the link register R14, as part of the
+s390x `BL` operation.
+
+##### Flags
+The s390x architecture maintains a single condition code (CC) field in the Program Status Word (PSW).
+Go-generated code sets and tests this condition code to control conditional branches.
+
+#### wasm32 architecture
+
+The wasm32 architecture has 32-bit pointers and `int` values. It uses
+the WebAssembly backend with 64-bit integer locals. Its register size,
+stack alignment, and `int64` alignment are 8 bytes. Arguments and
+results are passed on the stack. The result sequence starts at a
+pointer-aligned offset, as specified by the general assignment algorithm.
+
+WebAssembly has no native program counter or link register. A wasm32
+function value stores a non-zero `call_indirect` table index in its
+code word. The runtime identifies resume points with 32-bit logical
+PCs. An 8-byte return-PC slot stores the logical PC in its low word
+and the function handle in its high word. The runtime uses both words
+to resume a suspended function. Keeping the handle separate avoids
+reserving a fixed high-address region for PCs.
+
+### Future directions
+
+#### Spill path improvements
+
+The ABI currently reserves spill space for argument registers so the
+compiler can statically generate an argument spill path before calling
+into `runtime.morestack` to grow the stack.
+This ensures there will be sufficient spill space even when the stack
+is nearly exhausted and keeps stack growth and stack scanning
+essentially unchanged from ABI0.
+
+However, this wastes stack space (the median wastage is 16 bytes per
+call), resulting in larger stacks and increased cache footprint.
+A better approach would be to reserve stack space only when spilling.
+One way to ensure enough space is available to spill would be for
+every function to ensure there is enough space for the function's own
+frame *as well as* the spill space of all functions it calls.
+For most functions, this would change the threshold for the prologue
+stack growth check.
+For `nosplit` functions, this would change the threshold used in the
+linker's static stack size check.
+
+Allocating spill space in the callee rather than the caller may also
+allow for faster reflection calls in the common case where a function
+takes only register arguments, since it would allow reflection to make
+these calls directly without allocating any frame.
+
+The statically-generated spill path also increases code size.
+It is possible to instead have a generic spill path in the runtime, as
+part of `morestack`.
+However, this complicates reserving the spill space, since spilling
+all possible register arguments would, in most cases, take
+significantly more space than spilling only those used by a particular
+function.
+Some options are to spill to a temporary space and copy back only the
+registers used by the function, or to grow the stack if necessary
+before spilling to it (using a temporary space if necessary), or to
+use a heap-allocated space if insufficient stack space is available.
+These options all add enough complexity that we will have to make this
+decision based on the actual code size growth caused by the static
+spill paths.
+
+#### Clobber sets
+
+As defined, the ABI does not use callee-save registers.
+This significantly simplifies the garbage collector and the compiler's
+register allocator, but at some performance cost.
+A potentially better balance for Go code would be to use *clobber
+sets*: for each function, the compiler records the set of registers it
+clobbers (including those clobbered by functions it calls) and any
+register not clobbered by function F can remain live across calls to
+F.
+
+This is generally a good fit for Go because Go's package DAG allows
+function metadata like the clobber set to flow up the call graph, even
+across package boundaries.
+Clobber sets would require relatively little change to the garbage
+collector, unlike general callee-save registers.
+One disadvantage of clobber sets over callee-save registers is that
+they don't help with indirect function calls or interface method
+calls, since static information isn't available in these cases.
+
+#### Large aggregates
+
+Go encourages passing composite values by value, and this simplifies
+reasoning about mutation and races.
+However, this comes at a performance cost for large composite values.
+It may be possible to instead transparently pass large composite
+values by reference and delay copying until it is actually necessary.
+
+### Appendix: Register usage analysis
+
+In order to understand the impacts of the above design on register
+usage, we
+[analyzed](https://github.com/aclements/go-misc/tree/master/abi) the
+impact of the above ABI on a large code base: cmd/kubelet from
+[Kubernetes](https://github.com/kubernetes/kubernetes) at tag v1.18.8.
+
+The following table shows the impact of different numbers of available
+integer and floating-point registers on argument assignment:
+
+```
+|      |        |       |      stack args |          spills |     stack total |
+| ints | floats | % fit | p50 | p95 | p99 | p50 | p95 | p99 | p50 | p95 | p99 |
+|    0 |      0 |  6.3% |  32 | 152 | 256 |   0 |   0 |   0 |  32 | 152 | 256 |
+|    0 |      8 |  6.4% |  32 | 152 | 256 |   0 |   0 |   0 |  32 | 152 | 256 |
+|    1 |      8 | 21.3% |  24 | 144 | 248 |   8 |   8 |   8 |  32 | 152 | 256 |
+|    2 |      8 | 38.9% |  16 | 128 | 224 |   8 |  16 |  16 |  24 | 136 | 240 |
+|    3 |      8 | 57.0% |   0 | 120 | 224 |  16 |  24 |  24 |  24 | 136 | 240 |
+|    4 |      8 | 73.0% |   0 | 120 | 216 |  16 |  32 |  32 |  24 | 136 | 232 |
+|    5 |      8 | 83.3% |   0 | 112 | 216 |  16 |  40 |  40 |  24 | 136 | 232 |
+|    6 |      8 | 87.5% |   0 | 112 | 208 |  16 |  48 |  48 |  24 | 136 | 232 |
+|    7 |      8 | 89.8% |   0 | 112 | 208 |  16 |  48 |  56 |  24 | 136 | 232 |
+|    8 |      8 | 91.3% |   0 | 112 | 200 |  16 |  56 |  64 |  24 | 136 | 232 |
+|    9 |      8 | 92.1% |   0 | 112 | 192 |  16 |  56 |  72 |  24 | 136 | 232 |
+|   10 |      8 | 92.6% |   0 | 104 | 192 |  16 |  56 |  72 |  24 | 136 | 232 |
+|   11 |      8 | 93.1% |   0 | 104 | 184 |  16 |  56 |  80 |  24 | 128 | 232 |
+|   12 |      8 | 93.4% |   0 | 104 | 176 |  16 |  56 |  88 |  24 | 128 | 232 |
+|   13 |      8 | 94.0% |   0 |  88 | 176 |  16 |  56 |  96 |  24 | 128 | 232 |
+|   14 |      8 | 94.4% |   0 |  80 | 152 |  16 |  64 | 104 |  24 | 128 | 232 |
+|   15 |      8 | 94.6% |   0 |  80 | 152 |  16 |  64 | 112 |  24 | 128 | 232 |
+|   16 |      8 | 94.9% |   0 |  16 | 152 |  16 |  64 | 112 |  24 | 128 | 232 |
+|    ∞ |      8 | 99.8% |   0 |   0 |   0 |  24 | 112 | 216 |  24 | 120 | 216 |
+```
+
+The first two columns show the number of available integer and
+floating-point registers.
+The first row shows the results for 0 integer and 0 floating-point
+registers, which is equivalent to ABI0.
+We found that any reasonable number of floating-point registers has
+the same effect, so we fixed it at 8 for all other rows.
+
+The “% fit” column gives the fraction of functions where all arguments
+and results are register-assigned and no arguments are passed on the
+stack.
+The three “stack args” columns give the median, 95th and 99th
+percentile number of bytes of stack arguments.
+The “spills” columns likewise summarize the number of bytes in
+on-stack spill space.
+And “stack total” summarizes the sum of stack arguments and on-stack
+spill slots.
+Note that these are three different distributions; for example,
+there’s no single function that takes 0 stack argument bytes, 16 spill
+bytes, and 24 total stack bytes.
+
+From this, we can see that the fraction of functions that fit entirely
+in registers grows very slowly once it reaches about 90%, though
+curiously there is a small minority of functions that could benefit
+from a huge number of registers.
+Making 9 integer registers available on amd64 puts it in this realm.
+We also see that the stack space required for most functions is fairly
+small.
+While the increasing space required for spills largely balances out
+the decreasing space required for stack arguments as the number of
+available registers increases, there is a general reduction in the
+total stack space required with more available registers.
+This does, however, suggest that eliminating spill slots in the future
+would noticeably reduce stack requirements.
+
+# Go internals: Introduction to the Go compiler's SSA backend
+
+This package contains the compiler's Static Single Assignment form component. If
+you're not familiar with SSA, its [Wikipedia
+article](https://en.wikipedia.org/wiki/Static_single_assignment_form) is a good
+starting point.
+
+It is recommended that you first read cmd/compile/README.md
+if you are not familiar with the Go compiler already. That document gives an
+overview of the compiler, and explains what is SSA's part and purpose in it.
+
+#### Key concepts
+
+The names described below may be loosely related to their Go counterparts, but
+note that they are not equivalent. For example, a Go block statement has a
+variable scope, yet SSA has no notion of variables nor variable scopes.
+
+It may also be surprising that values and blocks are named after their unique
+sequential IDs. They rarely correspond to named entities in the original code,
+such as variables or function parameters. The sequential IDs also allow the
+compiler to avoid maps, and it is always possible to track back the values to Go
+code using debug and position information.
+
+##### Values
+
+Values are the basic building blocks of SSA. Per SSA's very definition, a
+value is defined exactly once, but it may be used any number of times. A value
+mainly consists of a unique identifier, an operator, a type, and some arguments.
+
+An operator or `Op` describes the operation that computes the value. The
+semantics of each operator can be found in `_gen/*Ops.go`. For example, `OpAdd8`
+takes two value arguments holding 8-bit integers and results in their addition.
+Here is a possible SSA representation of the addition of two `uint8` values:
+
+	// var c uint8 = a + b
+	v4 = Add8 <uint8> v2 v3
+
+A value's type will usually be a Go type. For example, the value in the example
+above has a `uint8` type, and a constant boolean value will have a `bool` type.
+However, certain types don't come from Go and are special; below we will cover
+`memory`, the most common of them.
+
+Some operators contain an auxiliary field. The aux fields are usually printed as
+enclosed in `[]` or `{}`, and could be the constant op argument, argument type,
+etc. For example:
+
+	v13 (?) = Const64 <int> [1]
+
+Here the aux field is the constant op argument, the op is creating a `Const64`
+value of 1. One more example:
+
+	v17 (361) = Store <mem> {int} v16 v14 v8
+
+Here the aux field is the type of the value being `Store`ed, which is int.
+
+See value.go and `_gen/*Ops.go` for more information.
+
+##### Memory types
+
+`memory` represents the global memory state. An `Op` that takes a memory
+argument depends on that memory state, and an `Op` which has the memory type
+impacts the state of memory. This ensures that memory operations are kept in the
+right order. For example:
+
+	// *a = 3
+	// *b = *a
+	v10 = Store <mem> {int} v6 v8 v1
+	v14 = Store <mem> {int} v7 v8 v10
+
+Here, `Store` stores its second argument (of type `int`) into the first argument
+(of type `*int`). The last argument is the memory state; since the second store
+depends on the memory value defined by the first store, the two stores cannot be
+reordered.
+
+See cmd/compile/internal/types/type.go for more information.
+
+##### Blocks
+
+A block represents a basic block in the control flow graph of a function. It is,
+essentially, a list of values that define the operation of this block. Besides
+the list of values, blocks mainly consist of a unique identifier, a kind, and a
+list of successor blocks.
+
+The simplest kind is a `plain` block; it simply hands the control flow to
+another block, thus its successors list contains one block.
+
+Another common block kind is the `exit` block. These have a final value, called
+control value, which must return a memory state. This is necessary for functions
+to return some values, for example - the caller needs some memory state to
+depend on, to ensure that it receives those return values correctly.
+
+The last important block kind we will mention is the `if` block. It has a single
+control value that must be a boolean value, and it has exactly two successor
+blocks. The control flow is handed to the first successor if the bool is true,
+and to the second otherwise.
+
+Here is a sample if-else control flow represented with basic blocks:
+
+	// func(b bool) int {
+	// 	if b {
+	// 		return 2
+	// 	}
+	// 	return 3
+	// }
+	b1:
+	  v1 = InitMem <mem>
+	  v2 = SP <uintptr>
+	  v5 = Addr <*int> {~r1} v2
+	  v6 = Arg <bool> {b}
+	  v8 = Const64 <int> [2]
+	  v12 = Const64 <int> [3]
+	  If v6 -> b2 b3
+	b2: <- b1
+	  v10 = VarDef <mem> {~r1} v1
+	  v11 = Store <mem> {int} v5 v8 v10
+	  Ret v11
+	b3: <- b1
+	  v14 = VarDef <mem> {~r1} v1
+	  v15 = Store <mem> {int} v5 v12 v14
+	  Ret v15
+
+See block.go for more information.
+
+##### Functions
+
+A function represents a function declaration along with its body. It mainly
+consists of a name, a type (its signature), a list of blocks that form its body,
+and the entry block within said list.
+
+When a function is called, the control flow is handed to its entry block. If the
+function terminates, the control flow will eventually reach an exit block, thus
+ending the function call.
+
+Note that a function may have zero or multiple exit blocks, just like a Go
+function can have any number of return points, but it must have exactly one
+entry point block.
+
+Also note that some SSA functions are autogenerated, such as the hash functions
+for each type used as a map key.
+
+For example, this is what an empty function can look like in SSA, with a single
+exit block that returns an uninteresting memory state:
+
+	foo func()
+	  b1:
+	    v1 = InitMem <mem>
+	    Ret v1
+
+See func.go for more information.
+
+#### Compiler passes
+
+Having a program in SSA form is not very useful on its own. Its advantage lies
+in how easy it is to write optimizations that modify the program to make it
+better. The way the Go compiler accomplishes this is via a list of passes.
+
+Each pass transforms a SSA function in some way. For example, a dead code
+elimination pass will remove blocks and values that it can prove will never be
+executed, and a nil check elimination pass will remove nil checks which it can
+prove to be redundant.
+
+Compiler passes work on one function at a time, and by default run sequentially
+and exactly once.
+
+The `lower` pass is special; it converts the SSA representation from being
+machine-independent to being machine-dependent. That is, some abstract operators
+are replaced with their non-generic counterparts, potentially reducing or
+increasing the final number of values.
+
+See the `passes` list defined in compile.go for more information.
+
+#### Playing with SSA
+
+A good way to see and get used to the compiler's SSA in action is via
+`GOSSAFUNC`. For example, to see func `Foo`'s initial SSA form and final
+generated assembly, one can run:
+
+	GOSSAFUNC=Foo go build
+
+The generated `ssa.html` file will also contain the SSA func at each of the
+compile passes, making it easy to see what each pass does to a particular
+program. You can also click on values and blocks to highlight them, to help
+follow the control flow and values.
+
+The value specified in GOSSAFUNC can also be a package-qualified function
+name, e.g.
+
+	GOSSAFUNC=blah.Foo go build
+
+This will match any function named "Foo" within a package whose final
+suffix is "blah" (e.g. something/blah.Foo, anotherthing/extra/blah.Foo).
+
+The users may also print the Control Flow Graph(CFG) by specifying in
+`GOSSAFUNC` value in the following format:
+
+	GOSSAFUNC="$FunctionName:$PassName1,$PassName2,..." go build
+
+For example, the following command will print SSA with CFGs attached to the
+`sccp` and `generic deadcode` pass columns:
+
+	GOSSAFUNC="blah.Foo:sccp,generic deadcode" go build
+
+If non-HTML dumps are needed, append a "+" to the GOSSAFUNC value
+and dumps will be written to stdout:
+
+	GOSSAFUNC=Bar+ go build
+
+#### Hacking on SSA
+
+While most compiler passes are implemented directly in Go code, some others are
+code generated. This is currently done via rewrite rules, which have their own
+syntax and are maintained in `_gen/*.rules`. Simpler optimizations can be written
+easily and quickly this way, but rewrite rules are not suitable for more complex
+optimizations.
+
+To read more on rewrite rules, have a look at the top comments in
+_gen/generic.rules and _gen/rulegen.go.
+
+Similarly, the code to manage operators is also code generated from
+`_gen/*Ops.go`, as it is easier to maintain a few tables than a lot of code.
+After changing the rules or operators, run `go generate cmd/compile/internal/ssa`
+to generate the Go code again.
+
+# Go internals: HACKING
+
+This is a living document and at times it will be out of date. It is
+intended to articulate how programming in the Go runtime differs from
+writing normal Go. It focuses on pervasive concepts rather than
+details of particular interfaces.
+
+Scheduler structures
+====================
+
+The scheduler manages three types of resources that pervade the
+runtime: Gs, Ms, and Ps. It's important to understand these even if
+you're not working on the scheduler.
+
+Gs, Ms, Ps
+----------
+
+A "G" is simply a goroutine. It's represented by type `g`. When a
+goroutine exits, its `g` object is returned to a pool of free `g`s and
+can later be reused for some other goroutine.
+
+An "M" is an OS thread that can be executing user Go code, runtime
+code, a system call, or be idle. It's represented by type `m`. There
+can be any number of Ms at a time since any number of threads may be
+blocked in system calls.
+
+Finally, a "P" represents the resources required to execute user Go
+code, such as scheduler and memory allocator state. It's represented
+by type `p`. There are exactly `GOMAXPROCS` Ps. A P can be thought of
+like a CPU in the OS scheduler and the contents of the `p` type like
+per-CPU state. This is a good place to put state that needs to be
+sharded for efficiency, but doesn't need to be per-thread or
+per-goroutine.
+
+The scheduler's job is to match up a G (the code to execute), an M
+(where to execute it), and a P (the rights and resources to execute
+it). When an M stops executing user Go code, for example by entering a
+system call, it returns its P to the idle P pool. In order to resume
+executing user Go code, for example on return from a system call, it
+must acquire a P from the idle pool.
+
+All `g`, `m`, and `p` objects are heap allocated, but are never freed,
+so their memory remains type stable. As a result, the runtime can
+avoid write barriers in the depths of the scheduler.
+
+`getg()` and `getg().m.curg`
+----------------------------
+
+To get the current user `g`, use `getg().m.curg`.
+
+`getg()` alone returns the current `g`, but when executing on the
+system or signal stacks, this will return the current M's "g0" or
+"gsignal", respectively. This is usually not what you want.
+
+To determine if you're running on the user stack or the system stack,
+use `getg() == getg().m.curg`.
+
+Stacks
+======
+
+Every non-dead G has a *user stack* associated with it, which is what
+user Go code executes on. User stacks start small (e.g., 2K) and grow
+or shrink dynamically.
+
+When a goroutine exits, its stack memory may be freed immediately or
+retained for reuse by another goroutine. If the stack has the default
+starting size, it is kept with the `g` object for reuse. If the stack
+has grown beyond the starting size, it is freed and a new stack will
+be allocated when the `g` is reused. Note that the `g` object itself
+is never freed (as described above), but its associated stack memory
+is managed separately and can be reclaimed.
+
+Every M has a *system stack* associated with it (also known as the M's
+"g0" stack because it's implemented as a stub G) and, on Unix
+platforms, a *signal stack* (also known as the M's "gsignal" stack).
+System and signal stacks cannot grow, but are large enough to execute
+runtime and cgo code (8K in a pure Go binary; system-allocated in a
+cgo binary).
+
+Runtime code often temporarily switches to the system stack using
+`systemstack`, `mcall`, or `asmcgocall` to perform tasks that must not
+be preempted, that must not grow the user stack, or that switch user
+goroutines. Code running on the system stack is implicitly
+non-preemptible and the garbage collector does not scan system stacks.
+While running on the system stack, the current user stack is not used
+for execution.
+
+nosplit functions
+-----------------
+
+Most functions start with a prologue that inspects the stack pointer
+and the current G's stack bound and calls `morestack` if the stack
+needs to grow.
+
+Functions can be marked `//go:nosplit` (or `NOSPLIT` in assembly) to
+indicate that they should not get this prologue. This has several
+uses:
+
+- Functions that must run on the user stack, but must not call into
+  stack growth, for example because this would cause a deadlock, or
+  because they have untyped words on the stack.
+
+- Functions that must not be preempted on entry.
+
+- Functions that may run without a valid G. For example, functions
+  that run in early runtime start-up, or that may be entered from C
+  code such as cgo callbacks or the signal handler.
+
+Splittable functions ensure there's some amount of space on the stack
+for nosplit functions to run in and the linker checks that any static
+chain of nosplit function calls cannot exceed this bound.
+
+Any function with a `//go:nosplit` annotation should explain why it is
+nosplit in its documentation comment.
+
+Error handling and reporting
+============================
+
+Errors that can reasonably be recovered from in user code should use
+`panic` like usual. However, there are some situations where `panic`
+will cause an immediate fatal error, such as when called on the system
+stack or when called during `mallocgc`.
+
+Most errors in the runtime are not recoverable. For these, use
+`throw`, which dumps the traceback and immediately terminates the
+process. In general, `throw` should be passed a string constant to
+avoid allocating in perilous situations. By convention, additional
+details are printed before `throw` using `print` or `println` and the
+messages are prefixed with "runtime:".
+
+For unrecoverable errors where user code is expected to be at fault for the
+failure (such as racing map writes), use `fatal`.
+
+For runtime error debugging, it may be useful to run with `GOTRACEBACK=system`
+or `GOTRACEBACK=crash`. The output of `panic` and `fatal` is as described by
+`GOTRACEBACK`. The output of `throw` always includes runtime frames, metadata
+and all goroutines regardless of `GOTRACEBACK` (i.e., equivalent to
+`GOTRACEBACK=system`). Whether `throw` crashes or not is still controlled by
+`GOTRACEBACK`.
+
+Synchronization
+===============
+
+The runtime has multiple synchronization mechanisms. They differ in
+semantics and, in particular, in whether they interact with the
+goroutine scheduler or the OS scheduler.
+
+The simplest is `mutex`, which is manipulated using `lock` and
+`unlock`. This should be used to protect shared structures for short
+periods. Blocking on a `mutex` directly blocks the M, without
+interacting with the Go scheduler. This means it is safe to use from
+the lowest levels of the runtime, but also prevents any associated G
+and P from being rescheduled. `rwmutex` is similar.
+
+For one-shot notifications, use `note`, which provides `notesleep` and
+`notewakeup`. Unlike traditional UNIX `sleep`/`wakeup`, `note`s are
+race-free, so `notesleep` returns immediately if the `notewakeup` has
+already happened. A `note` can be reset after use with `noteclear`,
+which must not race with a sleep or wakeup. Like `mutex`, blocking on
+a `note` blocks the M. However, there are different ways to sleep on a
+`note`:`notesleep` also prevents rescheduling of any associated G and
+P, while `notetsleepg` acts like a blocking system call that allows
+the P to be reused to run another G. This is still less efficient than
+blocking the G directly since it consumes an M.
+
+To interact directly with the goroutine scheduler, use `gopark` and
+`goready`. `gopark` parks the current goroutine—putting it in the
+"waiting" state and removing it from the scheduler's run queue—and
+schedules another goroutine on the current M/P. `goready` puts a
+parked goroutine back in the "runnable" state and adds it to the run
+queue.
+
+In summary,
+
+<table>
+<tr><th></th><th colspan="3">Blocks</th></tr>
+<tr><th>Interface</th><th>G</th><th>M</th><th>P</th></tr>
+<tr><td>(rw)mutex</td><td>Y</td><td>Y</td><td>Y</td></tr>
+<tr><td>note</td><td>Y</td><td>Y</td><td>Y/N</td></tr>
+<tr><td>park</td><td>Y</td><td>N</td><td>N</td></tr>
+</table>
+
+Atomics
+=======
+
+The runtime uses its own atomics package at `internal/runtime/atomic`.
+This corresponds to `sync/atomic`, but functions have different names
+for historical reasons and there are a few additional functions needed
+by the runtime.
+
+In general, we think hard about the uses of atomics in the runtime and
+try to avoid unnecessary atomic operations. If access to a variable is
+sometimes protected by another synchronization mechanism, the
+already-protected accesses generally don't need to be atomic. There
+are several reasons for this:
+
+1. Using non-atomic or atomic access where appropriate makes the code
+   more self-documenting. Atomic access to a variable implies there's
+   somewhere else that may concurrently access the variable.
+
+2. Non-atomic access allows for automatic race detection. The runtime
+   doesn't currently have a race detector, but it may in the future.
+   Atomic access defeats the race detector, while non-atomic access
+   allows the race detector to check your assumptions.
+
+3. Non-atomic access may improve performance.
+
+Of course, any non-atomic access to a shared variable should be
+documented to explain how that access is protected.
+
+Some common patterns that mix atomic and non-atomic access are:
+
+* Read-mostly variables where updates are protected by a lock. Within
+  the locked region, reads do not need to be atomic, but the write
+  does. Outside the locked region, reads need to be atomic.
+
+* Reads that only happen during STW, where no writes can happen during
+  STW, do not need to be atomic.
+
+That said, the advice from the Go memory model stands: "Don't be
+[too] clever." The performance of the runtime matters, but its
+robustness matters more.
+
+Unmanaged memory
+================
+
+In general, the runtime tries to use regular heap allocation. However,
+in some cases the runtime must allocate objects outside of the garbage
+collected heap, in *unmanaged memory*. This is necessary if the
+objects are part of the memory manager itself or if they must be
+allocated in situations where the caller may not have a P.
+
+There are three mechanisms for allocating unmanaged memory:
+
+* sysAlloc obtains memory directly from the OS. This comes in whole
+  multiples of the system page size, but it can be freed with sysFree.
+
+* persistentalloc combines multiple smaller allocations into a single
+  sysAlloc to avoid fragmentation. However, there is no way to free
+  persistentalloced objects (hence the name).
+
+* fixalloc is a SLAB-style allocator that allocates objects of a fixed
+  size. fixalloced objects can be freed, but this memory can only be
+  reused by the same fixalloc pool, so it can only be reused for
+  objects of the same type.
+
+In general, types that are allocated using any of these should be
+marked as not in heap by embedding `internal/runtime/sys.NotInHeap`.
+
+Objects that are allocated in unmanaged memory **must not** contain
+heap pointers unless the following rules are also obeyed:
+
+1. Any pointers from unmanaged memory to the heap must be garbage
+   collection roots. More specifically, any pointer must either be
+   accessible through a global variable or be added as an explicit
+   garbage collection root in `runtime.markroot`.
+
+2. If the memory is reused, the heap pointers must be zero-initialized
+   before they become visible as GC roots. Otherwise, the GC may
+   observe stale heap pointers. See "Zero-initialization versus
+   zeroing".
+
+Zero-initialization versus zeroing
+==================================
+
+There are two types of zeroing in the runtime, depending on whether
+the memory is already initialized to a type-safe state.
+
+If memory is not in a type-safe state, meaning it potentially contains
+"garbage" because it was just allocated and it is being initialized
+for first use, then it must be *zero-initialized* using
+`memclrNoHeapPointers` or non-pointer writes. This does not perform
+write barriers.
+
+If memory is already in a type-safe state and is simply being set to
+the zero value, this must be done using regular writes, `typedmemclr`,
+or `memclrHasPointers`. This performs write barriers.
+
+Linkname conventions
+====================
+
+```
+//go:linkname localname [importpath.name]
+//go:linknamestd localname [importpath.name]
+```
+
+`//go:linkname` specifies the symbol name (`importpath.name`) used to a
+reference a local identifier (`localname`). The target symbol name is an
+arbitrary ELF/macho/etc symbol name, but by convention we typically use a
+package-prefixed symbol name to keep things organized.
+
+`//go:linknamestd`, introduced in Go 1.27, is similar. The difference is that
+`linknamestd` allows the symbol to be accessed within the standard library
+only, whereas `linkname` permits external accesses. See "Linker check" below.
+The linkname conventions discussed here apply to `linknamestd` as well.
+
+The full generality of `//go:linkname` is very flexible, so as a convention to
+simplify things, we define three standard forms of `//go:linkname` directives.
+
+When possible, always prefer to use the linkname "handshake" described below.
+If the linkname is needed only within the standard library, `linknamestd` is
+preferred.
+
+"Push linkname"
+---------------
+
+A "push" linkname gives a local _definition_ a final symbol name in a different
+package. This effectively "pushes" the symbol to the other package.
+
+```
+//go:linkname foo otherpkg.foo
+func foo() {
+    // impl
+}
+```
+
+The other package needs a _declaration_ to use the symbol from Go, or it can
+directly reference the symbol in assembly. Typically this is an "export
+linkname" declaration (below).
+
+"Pull linkname"
+---------------
+
+A "pull" linkname gives references to a local _declaration_ a final symbol name
+in a different package. This effectively "pulls" the symbol from the other
+package.
+
+```
+//go:linkname foo otherpkg.foo
+func foo()
+```
+
+The other package simply needs to define the symbol, but typically this is a
+"export linkname" definition (below).
+
+"Export linkname"
+-----------------
+
+The second argument to `//go:linkname` is the target symbol name. If it is
+omitted, the toolchain uses the default symbol name. In other words, this is a
+linkname to itself. This seems to be a no-op, but it is used to mean that this
+symbol is "exported" for use with another linkname.
+
+```
+//go:linkname foo
+func foo() {
+    // impl
+}
+```
+
+When applied to a definition, an export linkname indicates that another package
+has a pull linkname targeting this symbol. This has a few effects:
+
+- The compiler avoids generates ABI wrappers for ABI0 and/or ABIInternal, so a
+  symbol defined in Go can be referenced from assembly in another package, or
+  vice versa.
+- The linker will allow pull linknames to this symbol even with
+  `-checklinkname=true` (see "Handshake" section below).
+
+```
+//go:linkname foo
+func foo()
+```
+
+When applied to a declaration, an export linkname indicates that another package
+has a push linkname targeting this symbol. Other than documentation, the only
+effect this has on the toolchain is that the compiler will not require a `.s`
+file in the package (normally the compiler requires a `.s` file when there are
+function declarations without a body).
+
+Handshake
+---------
+
+We always prefer to use push linknames rather than pull linknames. With a push
+linkname, the package with the definition is aware it is publishing an API to
+another package. On the other hand, with a pull linkname, the definition
+package may be completely unaware of the dependency and may unintentionally
+break users.
+
+The preferred form for a linkname is to use a push linkname in the defining
+package, and a target linkname in the receiving package. The latter is not
+strictly required, but serves as documentation. By convention, the receiving
+package names the symbol containing the source package to further aid
+documentation.
+
+```
+package runtime
+
+//go:linkname foo otherpkg.runtime_foo
+func foo() {
+    // impl
+}
+```
+
+```
+package otherpkg
+
+//go:linkname runtime_foo
+func runtime_foo()
+```
+
+Linker check
+------------
+
+As of Go 1.23, the linker forbids pull linknames of symbols in the standard
+library unless they participate in a handshake. Since many third-party packages
+already have pull linknames to standard library functions, for backwards
+compatibility, standard library symbols that are the target of external pull
+linknames must use a target linkname to signal to the linker that pull
+linknames are acceptable.
+
+```
+package runtime
+
+//go:linkname fastrand
+func fastrand() {
+    // impl
+}
+```
+
+Note that linker enforcement can be disabled with the `-checklinkname=false`
+flag.
+
+Variables
+---------
+
+All of the examples above use `//go:linkname` on functions. It is also possible
+to use it on global variables as well, though this is much less common.
+
+Variables don't have a clear distinction between definition and declaration. As
+a rule, only one side should have a non-zero initial value. That side is the
+"definition" and the other is the "declaration".
+
+Both sides should have the same type, including size. Though if one side is
+larger than another, the linker allocates space for the larger size.
+
+Runtime-only compiler directives
+================================
+
+In addition to the "//go:" directives documented in "go doc compile",
+the compiler supports additional directives only in the runtime.
+
+go:systemstack
+--------------
+
+`go:systemstack` indicates that a function must run on the system
+stack. This is checked dynamically by a special function prologue.
+
+go:nowritebarrier
+-----------------
+
+`go:nowritebarrier` directs the compiler to emit an error if the
+following function contains any write barriers. (It *does not*
+suppress the generation of write barriers; it is simply an assertion.)
+
+Usually you want `go:nowritebarrierrec`. `go:nowritebarrier` is
+primarily useful in situations where it's "nice" not to have write
+barriers, but not required for correctness.
+
+go:nowritebarrierrec and go:yeswritebarrierrec
+----------------------------------------------
+
+`go:nowritebarrierrec` directs the compiler to emit an error if the
+following function or any function it calls recursively, up to a
+`go:yeswritebarrierrec`, contains a write barrier.
+
+Logically, the compiler floods the call graph starting from each
+`go:nowritebarrierrec` function and produces an error if it encounters
+a function containing a write barrier. This flood stops at
+`go:yeswritebarrierrec` functions.
+
+`go:nowritebarrierrec` is used in the implementation of the write
+barrier to prevent infinite loops.
+
+Both directives are used in the scheduler. The write barrier requires
+an active P (`getg().m.p != nil`) and scheduler code often runs
+without an active P. In this case, `go:nowritebarrierrec` is used on
+functions that release the P or may run without a P and
+`go:yeswritebarrierrec` is used when code re-acquires an active P.
+Since these are function-level annotations, code that releases or
+acquires a P may need to be split across two functions.
+
+go:uintptrkeepalive
+-------------------
+
+The //go:uintptrkeepalive directive must be followed by a function declaration.
+
+It specifies that the function's uintptr arguments may be pointer values that
+have been converted to uintptr and must be kept alive for the duration of the
+call, even though from the types alone it would appear that the object is no
+longer needed during the call.
+
+This directive is similar to //go:uintptrescapes, but it does not force
+arguments to escape. Since stack growth does not understand these arguments,
+this directive must be used with //go:nosplit (in the marked function and all
+transitive calls) to prevent stack growth.
+
+The conversion from pointer to uintptr must appear in the argument list of any
+call to this function. This directive is used for some low-level system call
+implementations.
+
+Execution tracer
+================
+
+The execution tracer is a way for users to see what their goroutines are doing,
+but they're also useful for runtime hacking.
+
+Using execution traces to debug runtime problems
+------------------------------------------------
+
+Execution traces contain a wealth of information about what the runtime is
+doing. They contain all goroutine scheduling actions, data about time spent in
+the scheduler (P running without a G), data about time spent in the garbage
+collector, and more. Use `go tool trace` or [gotraceui](https://gotraceui.dev)
+to inspect traces.
+
+Traces are especially useful for debugging latency issues, and especially if you
+can catch the problem in the act. Consider using the flight recorder to help
+with this.
+
+Turn on CPU profiling when you take a trace. This will put the CPU profiling
+samples as timestamped events into the trace, allowing you to see execution with
+greater detail. If you see CPU profiling sample events appear at a rate that does
+not match the sample rate, consider that the OS or platform might be taking away
+CPU time from the process, and that you might not be debugging a Go issue.
+
+If you're really stuck on a problem, adding new instrumentation with the tracer
+might help, especially if it's helpful to see events in relation to other
+scheduling events. See the next section on modifying the execution tracer.
+However, consider using `debuglog` for additional instrumentation first, as that
+is far easier to get started with.
+
+Notes on modifying the execution tracer
+---------------------------------------
+
+The execution tracer lives in the files whose names start with "trace."
+The parser for the execution trace format lives in the `internal/trace` package.
+
+If you plan on adding new trace events, consider starting with a trace
+experiment.
+
+If you plan to add new trace instrumentation to the runtime, read the comment
+at the top of trace.go, especially the invariants.
+
+debuglog
+========
+
+`debuglog` is a powerful runtime-only debugging tool. Think of it as an
+ultra-low-overhead `println` that works just about anywhere in the runtime.
+These properties are invaluable when debugging subtle problems in tricky parts
+of the codebase. `println` can often perturb code enough to stop data races from
+happening, while `debuglog` perturbs execution far less.
+
+`debuglog` accumulates log messages in a ring buffer on each M, and dumps out
+the contents, ordering it by timestamp, on certain kinds of crashes. Some messages
+might be lost if the ring buffer gets full, in which case consider increasing the
+size, or just work with a partial log.
+
+1. Add `debuglog` instrumentation to the runtime. Don't forget to call `end`!
+   Example: `dlog().s("hello world").u32(5).end()`
+2. By default, `debuglog` only dumps its contents in certain kinds of crashes.
+   Consider adding more calls to `printDebugLog` if you're not getting any output.
+3. Build the program you wish to debug with the `debuglog` build tag.
+
+`debuglog` is lower level than execution traces, and much easier to set up.
+
+# Delve (Go debugger): How to write a Delve client, an informal guide
+
+### Spawning the backend
+
+The `dlv` binary built by our `Makefile` contains both the backend and a
+simple command line client. If you are writing your own client you will
+probably want to run only the backend, you can do this by specifying the
+`--headless` option, for example:
+
+```
+$ dlv --headless debug
+```
+
+The rest of the command line remains unchanged. You can use `debug`, `exec`,
+`test`, etc... along with `--headless` and they will work. If this project
+is part of a larger IDE integration then you probably have your own build
+system and do not wish to offload this task to Delve, in that case it's
+perfectly fine to always use the `dlv exec` command but do remember that:
+1. Delve may not have all the information necessary to properly debug optimized binaries, so it is recommended to disable them via: `-gcflags='all=-N -l`.
+2. your users *do want* to debug their tests so you should also provide some way to build the test executable (equivalent to `go test -c --gcflags='all=-N -l'`) and pass it to Delve.
+
+It would also be nice for your users if you provided a way to attach to a running process, like `dlv attach` does.
+
+Command line arguments that should be handed to the inferior process should be specified on dlv's command line after a "--" argument:
+
+```
+dlv exec --headless ./somebinary -- these arguments are for the inferior process
+```
+
+Specifying a static port number, like in the README example, can be done using `--listen=127.0.0.1:portnumber`.
+
+This will, however, cause problems if you actually spawn multiple instances of the debugger.
+
+It's probably better to let Delve pick a random unused port number on its own. To do this do not specify any `--listen` option and read one line of output from dlv's stdout. If the first line emitted by dlv starts with "API server listening at: " then dlv started correctly and the rest of the line specifies the address that Delve is listening at.
+
+The `--log-dest` option can be used to redirect the "API server listening at:" message to a file or to a file descriptor. If the flag is not specified, the message will be output to stdout while other log messages are output to stderr.
+
+### Controlling the backend
+
+Once you have a running headless instance you can connect to it and start sending commands. Delve's protocol is built on top of the [JSON-RPC 1.0 specification](https://www.jsonrpc.org/specification_v1).
+
+The methods of a `service/rpc2.RPCServer` are exposed through this connection, to find out which requests you can send see the documentation of RPCServer on [Go Reference](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer).
+
+#### Example
+
+Let's say you are trying to create a breakpoint. By looking at [Go Reference](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer) you'll find that there is a `CreateBreakpoint` method in `RPCServer`.
+
+This method, like all other methods of RPCServer that you can call through the API, has two arguments: `args` and `out`: `args` contains all the input arguments of `CreateBreakpoint`, while `out` is what `CreateBreakpoint` will return to you.
+
+The call that you could want to make, in pseudo-code, would be:
+
+```
+RPCServer.CreateBreakpoint(CreateBreakpointIn{ File: "/User/you/some/file.go", Line: 16 })
+```
+
+To actually send this request on the JSON-RPC connection you just have to convert the CreateBreakpointIn object to json and then wrap everything into a JSON-RPC envelope:
+
+```
+{"method":"RPCServer.CreateBreakpoint","params":[{"Breakpoint":{"file":"/User/you/some/file.go","line":16}}],"id":27}
+```
+
+Delve will respond by sending a response packet that will look like this:
+
+```
+{"id":27, "result": {"Breakpoint": {"id":3, "name":"", "addr":4538829, "file":"/User/you/some/file.go", "line":16, "functionName":"main.main", "Cond":"", "continue":false, "goroutine":false, "stacktrace":0, "LoadArgs":null, "LoadLocals":null, "hitCount":{}, "totalHitCount":0}}, "error":null}
+```
+
+### Selecting the API version
+
+Delve currently supports two version of its API, APIv1 and APIv2. By default
+a headless instance of `dlv` will serve APIv1 for backward-compatibility
+with older clients, however new clients should use APIv2 as new features
+will only be made available through version 2. The preferred method of
+switching to APIv2 is to send the `RPCServer.SetApiVersion` command right
+after connecting to the backend.
+Alternatively the `--api-version=2` command line option can be used when
+spawning the backend.
+
+### Diagnostics
+
+Just like any other program, both Delve and your client have bugs. To help
+with determining where the problem is you should log the exchange of
+messages between Delve and your client somehow.
+
+If you don't want to do this yourself you can also pass the options `--log
+--log-output=rpc` to Delve. In fact the `--log-output` has many useful
+values and you should expose it to users, if possible, so that we can
+diagnose problems that are hard to reproduce.
+
+### Using RPCServer.Command
+
+`Command` is probably the most important API entry point. It lets your
+client stop (`Name == "halt"`) and resume (`Name == "continue"`) execution
+of the inferior process.
+
+The return value of `Command` is a `DebuggerState` object. If you lose the
+DebuggerState object returned by your last call to `Command` you can ask for
+a new copy with `RPCServer.State`.
+
+#### Dealing with simultaneous breakpoints
+
+Since Go is a programming language with a big emphasis on concurrency and
+parallelism it's possible that multiple goroutines will stop at a breakpoint
+simultaneously. This may at first seem incredibly unlikely but you must
+understand that between the time a breakpoint is triggered and the point
+where the debugger finishes stopping all threads of the inferior process
+thousands of CPU instructions have to be executed, which make simultaneous
+breakpoint triggering not that unlikely.
+
+You should signal to your user *all* the breakpoints that occur after
+executing a command, not just the first one. To do this iterate through the
+`Threads` array in `DebuggerState` and note all the threads that have a non
+nil `Breakpoint` member.
+
+#### Special continue commands
+
+In addition to "halt" and vanilla "continue" `Command` offers a few extra
+flavours of continue that automatically set interesting temporary
+breakpoints: "next" will continue until the next line of the program,
+"stepout" will continue until the function returns, "step" is just like
+"next" but it will step into function calls (but skip all calls to
+unexported runtime functions).
+
+All of "next", "step" and "stepout" operate on the selected goroutine. The
+selected goroutine is described by the `SelectedGoroutine` field of
+`DebuggerState`. Every time `Command` returns the selected goroutine will be
+reset to the goroutine that triggered the breakpoint.
+
+If multiple breakpoints are triggered simultaneously the selected goroutine
+will be chosen randomly between the goroutines that are stopped at a
+breakpoint. If a breakpoint is hit by a thread that is executing on the
+system stack *there will be no selected goroutine*. If the "halt" command is
+called *there may not be a selected goroutine*.
+
+The selected goroutine can be changed using the "switchGoroutine" command.
+If "switchGoroutine" is used to switch to a goroutine that's currently
+parked SelectedGoroutine and CurrentThread will be mismatched. Always prefer
+SelectedGoroutine over CurrentThread, you should ignore CurrentThread
+entirely unless SelectedGoroutine is nil.
+
+#### Special continue commands and asynchronous breakpoints
+
+Because of the way go internals work it is not possible for a debugger to
+resume a single goroutine. Therefore it's possible that after executing a
+next/step/stepout a goroutine other than the goroutine the next/step/stepout
+was executed on will hit a breakpoint.
+
+If this happens Delve will return a DebuggerState with NextInProgress set to
+true. When this happens your client has two options:
+
+* You can signal that a different breakpoint was hit and then automatically attempt to complete the next/step/stepout by calling `RPCServer.Command` with `Name == "continue"`
+* You can abort the next/step/stepout operation using `RPCServer.CancelNext`.
+
+It is important to note that while NextInProgress is true it is not possible
+to call next/step/stepout again without using CancelNext first. There can
+not be multiple next/step/stepout operations in progress at any time.
+
+#### RPCServer.Command and stale executable files
+
+It's possible (albeit unfortunate) that your user will decide to change the
+source of the program being executed in the debugger, while the debugger is
+running. Because of this it would be advisable that your client check that
+the executable is not stale every time `Command` returns and notify the user
+that the executable being run is stale and line numbers may nor align
+properly anymore.
+
+You can do this bookkeeping yourself, but Delve can also help you with the
+`LastModified` call that returns the LastModified time of the executable
+file when Delve started it.
+
+### Using RPCServer.CreateBreakpoint
+
+The only two fields you probably want to fill of the Breakpoint argument of
+CreateBreakpoint are File and Line. The file name should be the absolute
+path to the file as the compiler saw it.
+
+For example if the compiler saw this path:
+
+```
+/Users/you/go/src/something/something.go
+```
+
+But `/Users/you/go/src/something` is a symbolic link to
+`/Users/you/projects/golang/something` the path *must* be specified as
+`/Users/you/go/src/something/something.go` and
+`/Users/you/projects/golang/something/something.go` will not be recognized
+as valid.
+
+If you want to let your users specify a breakpoint on a function selected
+from a list of all functions you should specify the name of the function in
+the FunctionName field of Breakpoint.
+
+If you want to support the same language as dlv's break and trace commands
+ you should call RPCServer.FindLocation and
+then use the returned slice of Location objects to create Breakpoints to
+pass to CreateBreakpoint: just fill each Breakpoint.Addr with the
+contents of the corresponding Location.PC.
+
+### Looking into variables
+
+There are several API entry points to evaluate variables in Delve:
+
+* RPCServer.ListPackageVars returns all global variables in all packages
+* PRCServer.ListLocalVars returns all local variables of a stack frame
+* RPCServer.ListFunctionArgs returns all function arguments of a stack frame
+* RPCServer.Eval evaluates an expression on a given stack frame
+
+All those API calls take a LoadConfig argument. The LoadConfig specifies how
+much of the variable's value should actually be loaded. Because of
+LoadConfig a variable could be loaded incompletely, you should always notify
+the user of this:
+
+* For strings, arrays, slices *and structs* the load is incomplete if: `Variable.Len > len(Variable.Children)`. This can happen to structs even if LoadConfig.MaxStructFields is -1 when MaxVariableRecurse is reached.
+* For maps the load is incomplete if: `Variable.Len > len(Variable.Children) / 2`
+* For interfaces the load is incomplete if the only children has the onlyAddr attribute set to true.
+
+#### Loading more of a Variable
+
+You can also give the user an option to continue loading an incompletely
+loaded variable. To load a struct that wasn't loaded automatically evaluate
+the expression returned by:
+
+```
+fmt.Sprintf("*(*%q)(%#x)", v.Type, v.Addr)
+```
+
+where v is the variable that was truncated.
+
+To load more elements from an array, slice or string:
+
+```
+fmt.Sprintf("(*(*%q)(%#x))[%d:]", v.Type, v.Addr, len(v.Children))
+```
+
+To load more elements from a map:
+
+```
+fmt.Sprintf("(*(*%q)(%#x))[%d:]", v.Type, v.Addr, len(v.Children)/2)
+```
+
+All the evaluation API calls except ListPackageVars also take a EvalScope
+argument, this specifies which stack frame you are interested in. If you
+are interested in the topmost stack frame of the current goroutine (or
+thread) use: `EvalScope{ GoroutineID: -1, Frame: 0 }`.
+
+More information on the expression language interpreted by RPCServer.Eval
+can be found here.
+
+#### Variable shadowing
+
+Let's assume you are debugging a piece of code that looks like this:
+
+```
+	for i := 0; i < N; i++ {
+		for i := 0; i < M; i++ {
+			f(i) // <-- debugger is stopped here
+		}
+	}
+```
+
+The response to a ListLocalVars request will list two variables named `i`,
+because at that point in the code two variables named `i` exist and are in
+scope. Only one (the innermost one), however, is visible to the user. The
+other one is *shadowed*.
+
+Delve will tell you which variable is shadowed through the `Flags` field of
+the `Variable` object. If `Flags` has the `VariableShadowed` bit set then
+the variable in question is shadowed.
+
+Users of your client should be able to distinguish between shadowed and
+non-shadowed variables.
+
+### Gracefully ending the debug session
+
+To ensure that Delve cleans up after itself by deleting the `debug` or `debug.test` binary it creates
+and killing any processes spawned by the program being debugged, the `Detach` command needs to be called.
+In case you are disconnecting a running program, ensure to halt the program before trying to detach.
+
+### Testing the Client
+
+A set of [example programs is
+available](https://github.com/aarzilli/delve_client_testing) to test corner
+cases in handling breakpoints and displaying data structures. Follow the
+instructions in the README.txt file.
+
+# Delve (Go debugger): Breakpoint conditions
+
+Breakpoints have two conditions:
+
+* The normal condition, which is specified using the command `cond <breakpoint> <expr>` (or by setting the Cond field when amending a breakpoint via the API), is any expression which evaluates to true or false.
+* The hitcount condition, which is specified `cond <breakpoint> -hitcount <operator> <number>` (or by setting the HitCond field when amending a breakpoint via the API), is a constraint on the number of times the breakpoint has been hit.
+
+When a breakpoint location is encountered during the execution of the program, the debugger will:
+
+* Evaluate the normal condition
+* Stop if there is an error while evaluating the normal condition
+* If the normal condition evaluates to true the hit count is incremented
+* Evaluate the hitcount condition
+* If the hitcount condition is also satisfied stop the execution at the breakpoint
+
+# Delve (Go debugger): Configuration
+
+The configuration file `config.yml` is found in `$XDG_CONFIG_HOME/dlv` if `$XDG_CONFIG_HOME` is set, if it isn't set it will be in `$HOME/.config/dlv` on Linux and `$HOME/.dlv` in other operating systems.
+
+The following options are available:
+
+Option | Description
+-------|------------
+aliases | Map fo command aliases `command: [ "alias1", "alias2" ]`.
+debug-info-directories | List of directories to use when searching for separate debug info files.
+disassemble-flavor | Disassembler syntax. Can be 'intel', 'gun' or 'go'.
+eval-timeout | Maximum time that an expression evaluation can take, in milliseconds. Defaults to 100ms.
+max-array-values | Maximum number of array values when printing variables.
+max-string-len | Maximum string length used when printing variables.
+max-variable-recurse | Maximum number of nested struct members when printing variables.
+position | Controls how the current position in the program is displayed (source | disassembly | default).
+prompt | Controls Delve's command line prompt. Use `help config prompt` for documentation on the available escape codes.
+prompt-color | Prompt color, as a terminal escape sequence.
+show-location-expr | If true the 'whatis' command will print the DWARF location expression of its argument.
+show-raw-strings | If true, print string values as-is with %s (no quoting or escaping) rather than with Go's %q.
+source-list-arrow-color | Source list arrow color, as a terminal escape sequence.
+source-list-comment-color | Source list comment color, as a terminal escape sequence.
+source-list-keyword-color | Source list keyword color, as a terminal escape sequence.
+source-list-line-color | Source list line-number color, as a terminal escape sequence.
+source-list-line-count | Number of lines to list above and below the cursor when printing source code.
+source-list-number-color | Source list number color, as a terminal escape sequence.
+source-list-string-color | Source list string color, as a terminal escape sequence.
+source-list-tab-color | Source list tab color, as a terminal escape sequence.
+stacktrace-basename-color | Color for the base name in paths in the stack trace, as a terminal escape sequence.
+stacktrace-function-color | Color for function names in the stack trace, as a terminal escape sequence.
+substitute-path | Path substitution rules, a list of `{ from: path, to: path }` pairs.
+tab | Changes what is printed when a tab character is encountered in source code.
+trace-show-timestamp | If true timestamps are shown in the trace output.
+
+# Delve (Go debugger): Expressions
+
+Delve can evaluate a subset of go expression language, specifically the following features are supported:
+
+- All (binary and unary) on basic types except <-, ++ and --
+- Comparison operators on any type
+- Type casts between numeric types
+- Type casts of integer constants into any pointer type and vice versa
+- Type casts between string, []byte and []rune
+- Struct member access (i.e. `somevar.memberfield`)
+- Slicing and indexing operators on arrays, slices and strings
+- Map access
+- Pointer dereference
+- Calls to builtin functions: `cap`, `len`, `complex`, `imag` and `real`
+- Type assertion on interface variables (i.e. `somevar.(concretetype)`)
+
+## Nesting limit
+
+When delve evaluates a memory address it will automatically return the value of nested struct members, array and slice items and dereference pointers.
+However to limit the size of the output evaluation will be limited to two levels deep. Beyond two levels only the address of the item will be returned, for example:
+
+```
+(dlv) print c1
+main.cstruct {
+	pb: *struct main.bstruct {
+		a: (*main.astruct)(0xc82000a430),
+	},
+	sa: []*main.astruct len: 3, cap: 3, [
+		*(*main.astruct)(0xc82000a440),
+		*(*main.astruct)(0xc82000a450),
+		*(*main.astruct)(0xc82000a460),
+	],
+}
+```
+
+To see the contents of the first item of the slice `c1.sa` there are two possibilities:
+
+1. Execute `print c1.sa[0]`
+2. Use the address directly, executing: `print *(*main.astruct)(0xc82000a440)`
+
+## Elements limit
+
+For arrays, slices, strings and maps delve will only return a maximum of 64 elements at a time:
+
+```
+(dlv) print ba
+[]int len: 200, cap: 200, [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,...+136 more]
+```
+
+To see more values use the slice operator:
+
+```
+(dlv) print ba[64:]
+[]int len: 136, cap: 136, [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,...+72 more]
+```
+
+For this purpose delve allows use of the slice operator on maps, `m[64:]` will return the key/value pairs of map `m` that follow the first 64 key/value pairs (note that delve iterates over maps using a fixed ordering).
+
+These limits can be configured with `max-string-len` and `max-array-values`. See [config](https://github.com/go-delve/delve/tree/master/Documentation/cli#config) for usage.
+
+## Interfaces
+
+Interfaces will be printed using the following syntax:
+```
+<interface name>(<concrete type>) <value>
+```
+
+For example:
+
+```
+(dlv) p iface1
+(dlv) p iface1
+interface {}(*struct main.astruct) *{A: 1, B: 2}
+(dlv) p iface2
+interface {}(*struct string) *"test"
+(dlv) p err1
+error(*struct main.astruct) *{A: 1, B: 2}
+```
+
+To use the contents of an interface variable use a type assertion:
+
+```
+(dlv) p iface1.(*main.astruct).B
+2
+```
+
+Or just use the special `.(data)` type assertion:
+
+```
+(dlv) p iface1.(data).B
+2
+```
+
+If the contents of the interface variable are a struct or a pointer to struct the fields can also be accessed directly:
+
+```
+(dlv) p iface1.B
+2
+```
+
+## Specifying package paths
+
+Packages with the same name can be disambiguated by using the full package path. For example, if the application imports two packages, `some/package` and `some/other/package`, both defining a variable `A`, the two variables can be accessed using this syntax:
+
+```
+(dlv) p "some/package".A
+(dlv) p "some/other/package".A
+```
+
+## Pointers in Cgo
+
+Char pointers are always treated as NUL terminated strings, both indexing and the slice operator can be applied to them. Other C pointers can also be used similarly to Go slices, with indexing and the slice operator. In both of these cases it is up to the user to respect array bounds.
+
+## Special Features
+
+### Special Variables
+
+Delve defines two special variables:
+
+* `runtime.curg` evaluates to the 'g' struct for the current goroutine, in particular `runtime.curg.goid` is the goroutine id of the current goroutine.
+* `runtime.frameoff` is the offset of the frame's base address from the bottom of the stack.
+* `delve.bphitcount[X]` is the total hitcount for breakpoint X, which can be either an ID or the breakpoint name as a string.
+
+### Access to variables from previous frames
+
+Variables from previous frames (i.e. stack frames other than the top of the stack) can be referred using the following notation `runtime.frame(n).name` which is the variable called 'name' on the n-th frame from the top of the stack.
+
+### CPU Registers
+
+The name of a CPU register, in all uppercase letters, will resolve to the value of that CPU register in the current frame. For example on AMD64 the expression `RAX` will evaluate to the value of the RAX register.
+
+Register names are shadowed by both local and global variables, so if a local variable called "RAX" exists, the `RAX` expression will evaluate to it instead of the CPU register.
+
+Register names can optionally be prefixed by any number of underscore characters, so `RAX`, `_RAX`, `__RAX`, etc... can all be used to refer to the same RAX register and, in absence of shadowing from other variables, will all evaluate to the same value.
+
+Registers of 64bits or less are returned as uint64 variables. Larger registers are returned as strings of hexadecimal digits.
+
+Because many architectures have SIMD registers that can be used by the application in different ways the following syntax is also available:
+
+* `REGNAME.intN` returns the register REGNAME as an array of intN elements.
+* `REGNAME.uintN` returns the register REGNAME as an array of uintN elements.
+* `REGNAME.floatN` returns the register REGNAME as an array of floatN elements.
+
+In all cases N must be a power of 2.
+
+# Delve (Go debugger): Getting Started
+
+Delve aims to be a very simple and powerful tool, but can be confusing if you're
+not used to using a source level debugger in a compiled language. This document
+will provide all the information you need to get started debugging your Go
+programs.
+
+### Debugging 'main' packages
+
+The first CLI subcommand we will explore is `debug`. This subcommand can be run
+without arguments if you're in the same directory as your `main` package,
+otherwise it optionally accepts a package path.
+
+For example given this project layout:
+
+```
+github.com/me/foo
+├── cmd
+│   └── foo
+│       └── main.go
+└── pkg
+    └── baz
+        ├── bar.go
+        └── bar_test.go
+```
+
+If you are in the directory `github.com/me/foo/cmd/foo` you can simply run `dlv debug`
+from the command line. From anywhere else, say the project root, you can simply
+provide the package: `dlv debug github.com/me/foo/cmd/foo`. To pass flags to your program
+separate them with `--`: `dlv debug github.com/me/foo/cmd/foo -- -arg1 value`.
+
+Invoking that command will cause Delve to compile the program in a way most
+suitable for debugging, then it will execute and attach to the program and begin
+a debug session. Now, when the debug session has first started you are at the
+very beginning of the program's initialization. To get to someplace more useful
+you're going to want to set a breakpoint or two and continue execution to that
+point.
+
+For example, to continue execution to your program's `main` function:
+
+```
+$ dlv debug github.com/me/foo/cmd/foo
+Type 'help' for list of commands.
+(dlv) break main.main
+Breakpoint 1 set at 0x49ecf3 for main.main() ./test.go:5
+(dlv) continue
+> main.main() ./test.go:5 (hits goroutine(1):1 total:1) (PC: 0x49ecf3)
+     1:	package main
+     2:
+     3:	import "fmt"
+     4:
+=>   5:	func main() {
+     6:		fmt.Println("delve test")
+     7:	}
+(dlv)
+```
+
+### Debugging tests
+
+Given the same directory structure as above you can debug your code by executing
+your test suite. For this you can use the `dlv test` subcommand, which takes the
+same optional package path as `dlv debug`, and will also build the current
+package if not given any argument.
+
+```
+$ dlv test github.com/me/foo/pkg/baz
+Type 'help' for list of commands.
+(dlv) funcs test.Test*
+/home/me/go/src/github.com/me/foo/pkg/baz/test.TestHi
+(dlv) break TestHi
+Breakpoint 1 set at 0x536513 for /home/me/go/src/github.com/me/foo/pkg/baz/test.TestHi() ./test_test.go:5
+(dlv) continue
+> /home/me/go/src/github.com/me/foo/pkg/baz/test.TestHi() ./bar_test.go:5 (hits goroutine(5):1 total:1) (PC: 0x536513)
+     1:	package baz
+     2:
+     3:	import "testing"
+     4:
+=>   5:	func TestHi(t *testing.T) {
+     6:		t.Fatal("implement me!")
+     7:	}
+(dlv)
+```
+
+As you can see, we began debugging the test binary, found our test function via
+the `funcs` command which takes a regexp to filter the list of functions, set a
+breakpoint and then continued execution until we hit that breakpoint.
+
+For more information on subcommands you can use, type `dlv help`, and once in a
+debug session you can see all of the commands available to you by typing `help`
+at any time.
+
+# Delve (Go debugger): Location Specifiers
+
+Several delve commands take a program location as an argument, the syntax accepted by this commands is:
+
+* `*<address>` Specifies the location of memory address *address*. *address* can be specified as a decimal, hexadecimal or octal number
+* `<filename>:<line>` Specifies the line *line* in *filename*. *filename* can be the partial path to a file or even just the base name as long as the expression remains unambiguous.
+* `<line>` Specifies the line *line* in the current file
+* `+<offset>` Specifies the line *offset* lines after the current one
+* `-<offset>` Specifies the line *offset* lines before the current one
+* `<function>[:<line>]` Specifies the line *line* inside *function*. The full syntax for *function* is `<package>.(*<receiver type>).<function name>` however the only required element is the function name, everything else can be omitted as long as the expression remains unambiguous. For setting a breakpoint on an init function (ex: main.init), the `<filename>:<line>` syntax should be used to break in the correct init function at the correct location.
+
+* `/<regex>/` Specifies the location of all the functions matching *regex*
+
+# Delve (Go debugger): Introduction
+
+Passing a file with the .star extension to the `source` command will cause delve to interpret it as a starlark script.
+
+Starlark is a dialect of python, a [specification of its syntax can be found here](https://github.com/google/starlark-go/blob/master/doc/spec.md).
+
+In addition to the normal starlark built-ins delve defines a number of global functions that can be used to interact with the debugger.
+
+After the file has been evaluated delve will bind any function starting with `command_` to a command-line command: for example `command_goroutines_wait_reason` will be bound to `goroutines_wait_reason`.
+
+Then if a function named `main` exists it will be executed.
+
+Global functions with a name that begins with a capital letter will be available to other scripts.
+
+## Starlark built-ins
+
+Function | API Call
+---------|---------
+amend_breakpoint(Breakpoint) | Equivalent to API call [AmendBreakpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.AmendBreakpoint)
+ancestors(GoroutineID, NumAncestors, Depth) | Equivalent to API call [Ancestors](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Ancestors)
+attached_to_existing_process() | Equivalent to API call [AttachedToExistingProcess](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.AttachedToExistingProcess)
+build_id() | Equivalent to API call [BuildID](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.BuildID)
+cancel_next() | Equivalent to API call [CancelNext](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.CancelNext)
+checkpoint(Where) | Equivalent to API call [Checkpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Checkpoint)
+clear_breakpoint(Id, Name) | Equivalent to API call [ClearBreakpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ClearBreakpoint)
+clear_checkpoint(ID) | Equivalent to API call [ClearCheckpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ClearCheckpoint)
+raw_command(Name, ThreadID, GoroutineID, ReturnInfoLoadConfig, Expr, WithEvents, UnsafeCall, Unattended) | Equivalent to API call [Command](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Command)
+create_breakpoint(Breakpoint, LocExpr, SubstitutePathRules, Suspended) | Equivalent to API call [CreateBreakpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.CreateBreakpoint)
+create_ebpf_tracepoint(FunctionName) | Equivalent to API call [CreateEBPFTracepoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.CreateEBPFTracepoint)
+create_watchpoint(Scope, Expr, Type) | Equivalent to API call [CreateWatchpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.CreateWatchpoint)
+debug_info_directories(Set, List) | Equivalent to API call [DebugInfoDirectories](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.DebugInfoDirectories)
+detach(Kill) | Equivalent to API call [Detach](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Detach)
+disassemble(Scope, StartPC, EndPC, Flavour) | Equivalent to API call [Disassemble](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Disassemble)
+dump_cancel() | Equivalent to API call [DumpCancel](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.DumpCancel)
+dump_start(Destination) | Equivalent to API call [DumpStart](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.DumpStart)
+dump_wait(Wait) | Equivalent to API call [DumpWait](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.DumpWait)
+eval(Scope, Expr, Cfg) | Equivalent to API call [Eval](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Eval)
+examine_memory(Address, Length) | Equivalent to API call [ExamineMemory](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ExamineMemory)
+find_location(Scope, Loc, IncludeNonExecutableLines, SubstitutePathRules) | Equivalent to API call [FindLocation](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.FindLocation)
+follow_exec(Enable, Regex) | Equivalent to API call [FollowExec](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.FollowExec)
+follow_exec_enabled() | Equivalent to API call [FollowExecEnabled](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.FollowExecEnabled)
+function_return_locations(FnName) | Equivalent to API call [FunctionReturnLocations](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.FunctionReturnLocations)
+get_breakpoint(Id, Name) | Equivalent to API call [GetBreakpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.GetBreakpoint)
+get_buffered_tracepoints(LoadCfg) | Equivalent to API call [GetBufferedTracepoints](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.GetBufferedTracepoints)
+get_thread(Id) | Equivalent to API call [GetThread](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.GetThread)
+guess_substitute_path(Args) | Equivalent to API call [GuessSubstitutePath](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.GuessSubstitutePath)
+is_multiclient() | Equivalent to API call [IsMulticlient](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.IsMulticlient)
+last_modified() | Equivalent to API call [LastModified](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.LastModified)
+breakpoints(All) | Equivalent to API call [ListBreakpoints](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListBreakpoints)
+checkpoints() | Equivalent to API call [ListCheckpoints](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListCheckpoints)
+dynamic_libraries() | Equivalent to API call [ListDynamicLibraries](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListDynamicLibraries)
+function_args(Scope, Cfg) | Equivalent to API call [ListFunctionArgs](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListFunctionArgs)
+functions(Filter, FollowCalls) | Equivalent to API call [ListFunctions](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListFunctions)
+goroutines(Start, Count, Filters, GoroutineGroupingOptions, EvalScope) | Equivalent to API call [ListGoroutines](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListGoroutines)
+local_vars(Scope, Cfg) | Equivalent to API call [ListLocalVars](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListLocalVars)
+package_vars(Filter, Cfg) | Equivalent to API call [ListPackageVars](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListPackageVars)
+packages_build_info(IncludeFiles, Filter) | Equivalent to API call [ListPackagesBuildInfo](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListPackagesBuildInfo)
+registers(ThreadID, IncludeFp, Scope) | Equivalent to API call [ListRegisters](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListRegisters)
+sources(Filter) | Equivalent to API call [ListSources](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListSources)
+targets() | Equivalent to API call [ListTargets](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListTargets)
+threads() | Equivalent to API call [ListThreads](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListThreads)
+types(Filter) | Equivalent to API call [ListTypes](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ListTypes)
+process_pid() | Equivalent to API call [ProcessPid](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ProcessPid)
+recorded() | Equivalent to API call [Recorded](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Recorded)
+restart(Position, ResetArgs, NewArgs, Rerecord, Rebuild, NewRedirects) | Equivalent to API call [Restart](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Restart)
+set_expr(Scope, Symbol, Value, Timeout) | Equivalent to API call [Set](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Set)
+set_execution_point(Addr) | Equivalent to API call [SetExecutionPoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.SetExecutionPoint)
+stacktrace(Id, Depth, Full, Defers, Opts, Cfg, Skip) | Equivalent to API call [Stacktrace](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Stacktrace)
+state(NonBlocking) | Equivalent to API call [State](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.State)
+toggle_breakpoint(Id, Name) | Equivalent to API call [ToggleBreakpoint](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.ToggleBreakpoint)
+type_info(Name) | Equivalent to API call [TypeInfo](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.TypeInfo)
+dlv_command(command) | Executes the specified command as if typed at the dlv_prompt
+read_file(path) | Reads the file as a string
+write_file(path, contents) | Writes string to a file
+cur_scope() | Returns the current evaluation scope
+default_load_config() | Returns the current default load configuration
+
+In addition to these built-ins, the [time](https://pkg.go.dev/go.starlark.net/lib/time#pkg-variables) library from the starlark-go project is also available to scripts.
+
+### Should I use raw_command or dlv_command?
+
+There are two ways to resume the execution of the target program:
+
+	raw_command("continue")
+	dlv_command("continue")
+
+The first one maps to the API call [Command](https://pkg.go.dev/github.com/go-delve/delve/service/rpc2#RPCServer.Command). As such all the caveats explained in the Client HowTo.
+
+The latter is equivalent to typing `continue` to the `(dlv)` command line and should do what you expect.
+
+In general `dlv_command("continue")` should be preferred, unless the behavior you wish to produces diverges significantly from that of the command line's `continue`.
+
+## Creating new commands
+
+Any global function with a name starting with `command_` will be made available as a command line command. If the function has a single argument named `args` all arguments passed on the command line will be passed to the function as a single string.
+
+Otherwise arguments passed on the command line are interpreted as starlark expressions. See the expression arguments example.
+
+If the command function has a doc string it will be used as a help message.
+
+### Using custom commands with the on prefix
+
+All custom starlark commands can be used with the `on` command (see `help on`) to execute when a breakpoint is hit:
+
+```python
+def command_my_trace(args):
+	"""Custom trace command that executes when a breakpoint is hit."""
+	print("Tracing:", args)
+```
+
+You can use this command like this:
+
+```
+(dlv) break main.go:10
+(dlv) on 1 my_trace
+```
+
+## Working with variables
+
+Variables of the target program can be accessed using `local_vars`, `function_args` or the `eval` functions. Each variable will be returned as a [Variable](https://pkg.go.dev/github.com/go-delve/delve/service/api#Variable) struct, with one special field: `Value`.
+
+As a convenience a special global object exists, called `tgt`: evaluating `tgt.varname` is equivalent to evaluating `eval(None, "varname").Variable.Value`.
+
+### Variable.Value
+
+The `Value` field will return the value of the target variable converted to a starlark value:
+
+* integers, floating point numbers and strings are represented by equivalent starlark values
+* structs are represented as starlark dictionaries
+* slices and arrays are represented by starlark lists
+* maps are represented by starlark dicts
+* pointers and interfaces are represented by a one-element starlark list containing the value they point to
+
+For example, given this variable in the target program:
+
+```go
+type astruct struct {
+	A int
+	B int
+}
+
+s2 := []astruct{{1, 2}, {3, 4}, {5, 6}, {7, 8}, {9, 10}, {11, 12}, {13, 14}, {15, 16}}
+```
+
+The following is possible:
+
+```
+>>> s2 = eval(None, "s2").Variable
+>>> s2.Value[0]                                     # access of a slice item by index
+main.astruct {A: 1, B: 2}
+>>> a = s2.Value[1]
+>>> a.Value.A                                       # access to a struct field
+3
+>>> a.Value.A + 10                            # arithmetic on the value of s2[1].X
+13
+>>> a.Value["B"]                                    # access to a struct field, using dictionary syntax
+4
+```
+
+For more examples see the linked list example below.
+
+## Examples
+
+### Listing goroutines and making custom commands
+
+Create a `goroutine_start_line` command that prints the starting line of each goroutine, sets `gsl` as an alias:
+
+```python
+def command_goroutine_start_line(args):
+	gs = goroutines().Goroutines
+	for g in gs:
+		line = read_file(g.StartLoc.File).splitlines()[g.StartLoc.Line-1].strip()
+		print(g.ID, "\t", g.StartLoc.File + ":" + str(g.StartLoc.Line), "\t", line)
+
+def main():
+	dlv_command("config alias goroutine_start_line gsl")
+```
+
+Use it like this:
+
+```
+(dlv) source goroutine_start_line.star
+(dlv) goroutine_start_line
+1 	 /usr/local/go/src/runtime/proc.go:110 	 func main() {
+2 	 /usr/local/go/src/runtime/proc.go:242 	 func forcegchelper() {
+17 	 /usr/local/go/src/runtime/mgcsweep.go:64 	 func bgsweep(c chan int) {
+18 	 /usr/local/go/src/runtime/mfinal.go:161 	 func runfinq() {
+(dlv) gsl
+1 	 /usr/local/go/src/runtime/proc.go:110 	 func main() {
+2 	 /usr/local/go/src/runtime/proc.go:242 	 func forcegchelper() {
+17 	 /usr/local/go/src/runtime/mgcsweep.go:64 	 func bgsweep(c chan int) {
+18 	 /usr/local/go/src/runtime/mfinal.go:161 	 func runfinq() {
+```
+
+### Expression arguments
+
+After evaluating this script:
+
+```python
+def command_echo(args):
+	print(args)
+
+def command_echo_expr(a, b, c):
+	print("a", a, "b", b, "c", c)
+```
+
+The first command, `echo`, takes its arguments as a single string, while for `echo_expr` it will be possible to pass starlark expression as arguments:
+
+```
+(dlv) echo 2+2, 2-1, 2*3
+"2+2, 2-1, 2*3"
+(dlv) echo_expr 2+2, 2-1, 2*3
+a 4 b 1 c 6
+```
+
+### Creating breakpoints
+
+Set a breakpoint on all private methods of package `main`:
+
+```python
+def main():
+	for f in functions().Funcs:
+		v = f.split('.')
+		if len(v) != 2:
+			continue
+		if v[0] != "main":
+			continue
+		if v[1][0] >= 'a' and v[1][0] <= 'z':
+			create_breakpoint({ "FunctionName": f, "Line": -1 }) # see documentation of RPCServer.CreateBreakpoint
+```
+
+### Switching goroutines
+
+Create a command, `switch_to_main_goroutine`, that searches for a goroutine running a function in the main package and switches to it:
+
+```python
+def command_switch_to_main_goroutine(args):
+	for g in goroutines().Goroutines:
+		if g.currentLoc.function != None and g.currentLoc.function.name.startswith("main."):
+			print("switching to:", g.id)
+			raw_command("switchGoroutine", GoroutineID=g.id)
+			break
+```
+
+### Listing goroutines
+
+Create a command, "goexcl", that lists all goroutines excluding the ones stopped on a specified function.
+
+```python
+def command_goexcl(args):
+	"""Prints all goroutines not stopped in the function passed as argument."""
+	excluded = 0
+	start = 0
+	while start >= 0:
+		gr = goroutines(start, 10)
+		start = gr.Nextg
+		for g in gr.Goroutines:
+			fn = g.UserCurrentLoc.Function
+			if fn == None:
+				print("Goroutine", g.ID, "User:", g.UserCurrentLoc.File, g.UserCurrentLoc.Line)
+			elif fn.Name_ != args:
+				print("Goroutine", g.ID, "User:", g.UserCurrentLoc.File, g.UserCurrentLoc.Line, fn.Name_)
+			else:
+				excluded = excluded + 1
+	print("Excluded", excluded, "goroutines")
+```
+
+Usage:
+
+```
+(dlv) goexcl main.somefunc
+```
+
+prints all goroutines that are not stopped inside `main.somefunc`.
+
+### Repeatedly executing the target until a breakpoint is hit.
+
+Repeatedly call continue and restart until the target hits a breakpoint.
+
+```python
+def command_flaky(args):
+	"Repeatedly runs program until a breakpoint is hit"
+	while True:
+		if dlv_command("continue") == None:
+			break
+		dlv_command("restart")
+```
+
+### Print all elements of a linked list
+
+```python
+def command_linked_list(args):
+	"""Prints the contents of a linked list.
+
+	linked_list <var_name> <next_field_name> <max_depth>
+
+Prints up to max_depth elements of the linked list variable 'var_name' using 'next_field_name' as the name of the link field.
+"""
+	var_name, next_field_name, max_depth = args.split(" ")
+	max_depth = int(max_depth)
+	next_name = var_name
+	v = eval(None, var_name).Variable.Value
+	for i in range(0, max_depth):
+		print(str(i)+":",v)
+		if v[0] == None:
+			break
+		v = v[next_field_name]
+```
+
+### Find an array element matching a predicate
+
+```python
+def command_find_array(arr, pred):
+	"""Calls pred for each element of the array or slice 'arr' returns the index of the first element for which pred returns true.
+
+	find_arr <arr> <pred>
+
+Example use (find the first element of slice 's2' with field A equal to 5):
+
+	find_arr "s2", lambda x: x.A == 5
+"""
+	arrv = eval(None, arr).Variable
+	for i in range(0, arrv.Len):
+		v = arrv.Value[i]
+		if pred(v):
+			print("found", i)
+			return
+
+	print("not found")
+```
+
+### Rerunning a program until it fails or hits a breakpoint
+
+```python
+def command_flaky(args):
+	"Continues and restarts the target program repeatedly (re-recording it on the rr backend), until a breakpoint is hit"
+	count = 1
+	while True:
+		if dlv_command("continue") == None:
+			break
+		print("restarting", count, "...")
+		count = count+1
+		restart(Rerecord=True)
+
+```
+
+### Passing a struct as an argument
+
+Struct literals can be passed to built-ins as Starlark dictionaries. For example, the following snippet passes
+in an [api.EvalScope](https://pkg.go.dev/github.com/go-delve/delve/service/api#EvalScope)
+and [api.LoadConfig](https://pkg.go.dev/github.com/go-delve/delve/service/api#LoadConfig)
+to the `eval` built-in. `None` can be passed for optional arguments, and
+trailing optional arguments can be elided completely.
+
+```python
+var = eval(
+        {"GoroutineID": 42, "Frame": 5},
+        "myVar",
+        {"FollowPointers":True, "MaxVariableRecurse":2, "MaxStringLen":100, "MaxArrayValues":10, "MaxStructFields":100}
+      )
+```
+
+### Chain breakpoints
+
+Chain a number of breakpoints such that breakpoint n+1 is only hit after breakpoint n is hit:
+
+```python
+def command_breakchain(*args):
+	v = args.split(" ")
+
+	bp = get_breakpoint(int(v[0]), "").Breakpoint
+	bp.HitCond = "== 1"
+	amend_breakpoint(bp)
+
+	for i in range(1, len(v)):
+		bp = get_breakpoint(int(v[i]), "").Breakpoint
+		if i != len(v)-1:
+			bp.HitCond = "== 1"
+		bp.Cond = "delve.bphitcount[" + v[i-1] + "] > 0"
+		amend_breakpoint(bp)
+```
+
+To be used as `chain 1 2 3` where `1`, `2`, and `3` are IDs of breakpoints to chain together.
+
+# Delve (Go debugger): Path substitution configuration
+
+Normally Delve finds the path to the source code that was used to produce an executable by looking at the debug symbols of the executable.
+However, under some circumstances, the paths that end up inside the executable will be different from the paths to the source code on the machine that is running the debugger. If that is the case Delve will need extra configuration to convert the paths stored inside the executable to paths in your local filesystem.
+
+This configuration is done by specifying a list of path substitution rules.
+
+The path substitution code is SubstitutePath in pkg/locspec/locations.go.
+
+#### Where are path substitution rules specified
+
+##### Delve command line client
+
+The command line client reads the path substitution rules from Delve's YAML configuration file located at `$XDG_CONFIG_HOME/dlv/config.yml` or `.dlv/config.yml` inside the home directory on Windows.
+
+The `substitute-path` entry should look like this:
+
+```
+substitute-path:
+  - {from: "/compiler/machine/directory", to: "/debugger/machine/directory"}
+  - {from: "", to: "/mapping/for/relative/paths"}
+```
+
+If you are starting a headless instance of Delve and connecting to it through `dlv connect` the configuration file that is used is the one that runs `dlv connect`.
+
+When Delve needs to convert a path P found inside the executable file into a path in the local filesystem it will scan through the list of rules looking for the first one where P starts with the from-path and replace from-path with to-path.
+
+Empty paths in both from-path and to-path are special, they represent relative paths:
+
+- `(from="" to="/home/user/project/src")` converts all relative paths in the executable to absolute paths in `/home/user/project/src`
+- `(from="/build/dir" to="")` converts all paths in the executable that start with `/build/dir` into relative paths.
+
+The rules can also be modified while Delve is running by using the config substitute-path command:
+
+```
+(dlv) config substitute-path /from/path /to/path
+```
+
+Double quotes can be used to specify paths that contain spaces, or to specify empty paths:
+
+```
+(dlv) config substitute-path "/path containing spaces/" /path-without-spaces/
+(dlv) config substitute-path /make/this/path/relative ""
+```
+
+##### DAP server
+
+If you connect to Delve using the DAP protocol then the substitute path rules are specified using the substitutePath option in [launch.json](https://github.com/golang/vscode-go/blob/master/docs/debugging.md#launchjson-attributes). **Note that `from` and `to` have reversed meaning here.**
+
+```
+	"substitutePath": [
+		{ "from": "/debugger/machine/directory", "to": "/compiler/machine/directory" }
+	]
+```
+
+When Delve needs to convert a path P found in the local filesystem into a path inside the executable file it will scan through the list of rules looking for the first one where P starts with from-path and replace from-path with to-path.
+
+Empty paths in both from-path and to-path are special, they represent relative paths:
+
+- `(from="/home/user/project/src" to="")` converts all relative paths in the executable to absolute paths in `/home/user/project/src`
+- `(from="" to="/build/dir")` converts all paths in the executable that start with `/build/dir` into relative paths.
+
+The [debug console](https://github.com/golang/vscode-go/blob/master/docs/debugging.md#dlv-command-from-debug-console) can also be used to modify the path substitution list:
+
+```
+dlv config substitutePath /debugger/machine/directory /compiler/machine/directory
+```
+
+# Delve (Go debugger): Frequently Asked Questions
+
+* I'm getting an error while compiling Delve / unsupported architectures and OSs
+* How do I use Delve with Docker?
+* How can I use Delve to debug a CLI application?
+* How can I use Delve for remote debugging?
+* Can not set breakpoints or see source listing in a complicated debugging environment
+* Using Delve to debug the Go runtime
+
+#### I'm getting an error while compiling Delve / unsupported architectures and OSs
+
+The most likely cause of this is that you are running an unsupported Operating System or architecture.
+Currently Delve supports (GOOS / GOARCH):
+* linux / amd64 (86x64)
+* linux / arm64 (AARCH64)
+* linux / 386
+* windows / amd64
+* darwin (macOS) / amd64, arm64
+
+There is no planned ETA for support of other architectures or operating systems. Bugs tracking requested support are:
+
+- [32bit ARM support](https://github.com/go-delve/delve/issues/328)
+- [PowerPC support](https://github.com/go-delve/delve/issues/1564)
+- [OpenBSD](https://github.com/go-delve/delve/issues/1477)
+
+See also: backend test health.
+
+#### How do I use Delve with Docker?
+
+When running the container you should pass the `--security-opt=seccomp:unconfined` option to Docker. You can start a headless instance of Delve inside the container like this:
+
+```
+dlv exec --headless --listen :4040 /path/to/executable
+```
+
+And then connect to it from outside the container:
+
+```
+dlv connect :4040
+```
+
+The program will not start executing until you connect to Delve and send the `continue` command.  If you want the program to start immediately you can do that by passing the `--continue` and `--accept-multiclient` options to Delve:
+
+```
+dlv exec --headless --continue --listen :4040 --accept-multiclient /path/to/executable
+```
+
+Note that the connection to Delve is unauthenticated and will allow arbitrary remote code execution: *do not do this in production*.
+
+#### How can I use Delve to debug a CLI application?
+
+There are three good ways to go about this
+
+1. Run your CLI application in a separate terminal and then attach to it via `dlv attach`.
+
+1. Run Delve in headless mode via `dlv debug --headless` and then connect to it from
+another terminal. This will place the process in the foreground and allow it to access
+the terminal TTY.
+
+1. Assign the process its own TTY. This can be done on UNIX systems via the `--tty` flag for the
+`dlv debug` and `dlv exec` commands. For the best experience, you should create your own PTY and
+assign it as the TTY. This can be done via [ptyme](https://github.com/derekparker/ptyme).
+
+#### How can I use Delve for remote debugging?
+
+It is best not to use remote debugging on a public network. If you have to do this, we recommend using ssh tunnels or a vpn connection.
+
+###### Example
+
+Remote server:
+```
+dlv exec --headless --listen localhost:4040 /path/to/executable
+```
+
+Local client:
+1. connect to the server and start a local port forward
+
+```
+ssh -NL 4040:localhost:4040 user@remote.ip
+```
+
+2. connect local port
+```
+dlv connect :4040
+```
+
+#### Can not set breakpoints or see source listing in a complicated debugging environment
+
+This problem manifests when one or more of these things happen:
+
+* Can not see source code when the program stops at a breakpoint
+* Setting a breakpoint using full path, or through an IDE, does not work
+
+While doing one of the following things:
+
+* **The program is built and run inside a container** and Delve (or an IDE) is remotely connecting to it
+* Generally, every time the build environment (VM, container, computer...) differs from the environment where Delve's front-end (dlv or a IDE) runs
+* Using `-trimpath` or `-gcflags=-trimpath`
+* Using a build system other than `go build` (eg. bazel)
+* Using symlinks in your source tree
+
+If you are affected by this problem then the `list main.main` command (in the command line interface) will have this result:
+
+```
+(dlv) list main.main
+Showing /path/to/the/mainfile.go:42 (PC: 0x47dfca)
+Command failed: open /path/to/the/mainfile.go: no such file or directory
+(dlv)
+```
+
+This is not a bug. The Go compiler embeds the paths of source files into the executable so that debuggers, including Delve, can use them. Doing any of the things listed above will prevent this feature from working seamlessly.
+
+The substitute-path feature can be used to solve this problem, see `help config` or the `substitutePath` option in launch.json.
+
+The `sources` command could also be useful in troubleshooting this problem, it shows the list of file paths that has been embedded by the compiler into the executable.
+
+For more information on path substitution see path substitution.
+
+If you still think this is a bug in Delve and not a configuration problem, open an [issue](https://github.com/go-delve/delve/issues), filling the issue template and including the logs produced by delve with the options `--log --log-output=rpc,dap`.
+
+#### Using Delve to debug the Go runtime
+
+It's possible to use Delve to debug the Go runtime, however there are some caveats to keep in mind
+
+* The `runtime` package is always compiled with optimizations and inlining, all of the caveats that apply to debugging optimized binaries apply to the runtime package. In particular some variables could be unavailable or have stale values and it could expose some bugs with the compiler assigning line numbers to instructions.
+
+* Next, step and stepout try to follow the current goroutine, if you debug one of the functions in the runtime that modify the curg pointer they will get confused. The 'step-instruction' command should be used instead.
+
+* When executing a stacktrace from g0 Delve will return the top frame and then immediately switch to the goroutine stack. If you want to see the g0 stacktrace use `stack -mode simple`.
+
+* The step command only steps into private runtime functions if it is already inside a runtime function. To step inside a private runtime function inserted into user code by the compiler set a breakpoint and then use `runtime.curg.goid == <current goroutine id>` as condition.
+
+# Delve (Go debugger): dlv
+
+Delve is a debugger for the Go programming language.
+
+#### Synopsis
+
+Delve is a source level debugger for Go programs.
+
+Delve enables you to interact with your program by controlling the execution of the process,
+evaluating variables, and providing information of thread / goroutine state, CPU register state and more.
+
+The goal of this tool is to provide a simple yet powerful interface for debugging Go programs.
+
+Pass flags to the program you are debugging using `--`, for example:
+
+`dlv exec ./hello -- server --config conf/config.toml`
+
+#### Options
+
+```
+  -h, --help   help for dlv
+```
+
+#### SEE ALSO
+
+* dlv attach	 - Attach to running process and begin debugging.
+* dlv connect	 - Connect to a headless debug server with a terminal client.
+* dlv core	 - Examine a core dump.
+* dlv dap	 - Starts a headless TCP server communicating via Debug Adaptor Protocol (DAP).
+* dlv debug	 - Compile and begin debugging main package in current directory, or the package specified.
+* dlv exec	 - Execute a precompiled binary, and begin a debug session.
+* dlv replay	 - Replays a rr trace.
+* dlv test	 - Compile test binary and begin debugging program.
+* dlv trace	 - Compile and begin tracing program.
+* dlv version	 - Prints version.
+
+* dlv log	 - Help about logging flags
+* dlv backend	 - Help about the `--backend` flag
+
+# Delve (Go debugger): dlv attach
+
+Attach to running process and begin debugging.
+
+#### Synopsis
+
+Attach to an already running process and begin debugging it.
+
+This command will cause Delve to take control of an already running process, and
+begin a new debug session.  When exiting the debug session you will have the
+option to let the process continue or kill it.
+
+```
+dlv attach pid [executable] [flags]
+```
+
+#### Options
+
+```
+      --continue                 Continue the debugged process on start.
+  -h, --help                     help for attach
+      --waitfor string           Wait for a process with a name beginning with this prefix
+      --waitfor-duration float   Total time to wait for a process
+      --waitfor-interval float   Interval between checks of the process list, in millisecond (default 1)
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv backend
+
+Help about the --backend flag.
+
+#### Synopsis
+
+The --backend flag specifies which backend should be used, possible values
+are:
+
+	default		Uses lldb on macOS, native everywhere else.
+	native		Native backend (not supported on macOS).
+	lldb		Uses lldb-server or debugserver.
+	rr		Uses mozilla rr (https://github.com/mozilla/rr).
+
+Some backends can be configured using environment variables:
+
+* DELVE_DEBUGSERVER_PATH specifies the path of the debugserver executable for the lldb backend
+* DELVE_RR_RECORD_FLAGS specifies additional flags used when calling 'rr record'
+* DELVE_RR_REPLAY_FLAGS specifies additional flags used when calling 'rr replay'
+
+#### Options
+
+```
+  -h, --help   help for backend
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string               Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv connect
+
+Connect to a headless debug server with a terminal client.
+
+#### Synopsis
+
+Connect to a running headless debug server with a terminal client. Prefix with 'unix:' to use a unix domain socket.
+
+```
+dlv connect addr [flags]
+```
+
+#### Options
+
+```
+  -h, --help   help for connect
+```
+
+#### Options inherited from parent commands
+
+```
+      --backend string      Backend selection (see 'dlv help backend'). (default "default")
+      --init string         Init file, executed by the terminal client.
+      --log                 Enable debugging server logging.
+      --log-dest string     Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string   Comma separated list of components that should produce debug output (see 'dlv help log')
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv core
+
+Examine a core dump.
+
+#### Synopsis
+
+Examine a core dump (only supports linux and windows core dumps).
+
+The core command will open the specified core file and the associated
+executable and let you examine the state of the process when the
+core dump was taken.
+
+Currently supports linux/amd64 and linux/arm64 core files, windows/amd64 minidumps and core files generated by Delve's 'dump' command.
+
+```
+dlv core <executable> <core> [flags]
+```
+
+#### Options
+
+```
+  -h, --help   help for core
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv dap
+
+Starts a headless TCP server communicating via Debug Adaptor Protocol (DAP).
+
+#### Synopsis
+
+Starts a headless TCP server communicating via Debug Adaptor Protocol (DAP).
+
+The server is always headless and requires a DAP client like VS Code to connect and request a binary
+to be launched or a process to be attached to. The following modes can be specified via the client's launch config:
+- launch + exec   (executes precompiled binary, like 'dlv exec')
+- launch + debug  (builds and launches, like 'dlv debug')
+- launch + test   (builds and tests, like 'dlv test')
+- launch + replay (replays an rr trace, like 'dlv replay')
+- launch + core   (replays a core dump file, like 'dlv core')
+- attach + local  (attaches to a running process, like 'dlv attach')
+
+Program and output binary paths will be interpreted relative to dlv's working directory.
+
+This server does not accept multiple client connections (--accept-multiclient).
+Use 'dlv [command] --headless' instead and a DAP client with attach + remote config.
+While --continue is not supported, stopOnEntry launch/attach attribute can be used to control if
+execution is resumed at the start of the debug session.
+
+The --client-addr flag is a special flag that makes the server initiate a debug session
+by dialing in to the host:port where a DAP client is waiting. This server process
+will exit when the debug session ends.
+
+```
+dlv dap [flags]
+```
+
+#### Options
+
+```
+      --client-addr string   Address where the DAP client is waiting for the DAP server to dial in. Prefix with 'unix:' to use a unix domain socket.
+  -h, --help                 help for dap
+```
+
+#### Options inherited from parent commands
+
+```
+      --check-go-version    Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr        Disables address space randomization
+  -l, --listen string       Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                 Enable debugging server logging.
+      --log-dest string     Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string   Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user      Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv debug
+
+Compile and begin debugging main package in current directory, or the package specified.
+
+#### Synopsis
+
+Compiles your program with optimizations disabled, starts and attaches to it.
+
+By default, with no arguments, Delve will compile the 'main' package in the
+current directory, and begin to debug it. Alternatively you can specify a
+package name and Delve will compile that package instead, and begin a new debug
+session.
+
+```
+dlv debug [package] [flags]
+```
+
+#### Options
+
+```
+      --continue        Continue the debugged process on start.
+  -h, --help            help for debug
+      --output string   Output path for the binary.
+      --rr-cleanup      Delete directory containing debug recording on detach. (default true)
+      --tty string      TTY to use for the target program
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string               Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv exec
+
+Execute a precompiled binary, and begin a debug session.
+
+#### Synopsis
+
+Execute a precompiled binary and begin a debug session.
+
+This command will cause Delve to exec the binary and immediately attach to it to
+begin a new debug session. Please note that if the binary was not compiled with
+optimizations disabled, it may be difficult to properly debug it. Please
+consider compiling debugging binaries with -gcflags="all=-N -l" on Go 1.10
+or later, -gcflags="-N -l" on earlier versions of Go.
+
+```
+dlv exec <path/to/binary> [flags]
+```
+
+#### Options
+
+```
+      --continue     Continue the debugged process on start.
+  -h, --help         help for exec
+      --rr-cleanup   Delete directory containing debug recording on detach. (default true)
+      --tty string   TTY to use for the target program
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv log
+
+Help about logging flags.
+
+#### Synopsis
+
+Logging can be enabled by specifying the --log flag and using the
+--log-output flag to select which components should produce logs.
+
+The argument of --log-output must be a comma separated list of component
+names selected from this list:
+
+	debugger	Log debugger commands
+	gdbwire		Log connection to gdbserial backend
+	lldbout		Copy output from debugserver/lldb to standard output
+	debuglineerr	Log recoverable errors reading .debug_line
+	rpc		Log all RPC messages
+	dap		Log all DAP messages
+	fncall		Log function call protocol
+	minidump	Log minidump loading
+	stack           Log stacktracer
+
+Additionally --log-dest can be used to specify where the logs should be
+written.
+If the argument is a number it will be interpreted as a file descriptor,
+otherwise as a file path.
+This option will also redirect the "server listening at" message in headless
+and dap modes.
+
+#### Options
+
+```
+  -h, --help   help for log
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string               Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv redirect
+
+Help about file redirection.
+
+#### Synopsis
+
+The standard file descriptors of the target process can be controlled using the '-r' and '--tty' arguments.
+
+The --tty argument allows redirecting all standard descriptors to a terminal, specified as an argument to --tty.
+
+The syntax for '-r' argument is:
+
+		-r [source:]destination
+
+Where source is one of 'stdin', 'stdout' or 'stderr' and destination is the path to a file. If the source is omitted stdin is used implicitly.
+
+File redirects can also be changed using the 'restart' command.
+
+#### Options
+
+```
+  -h, --help   help for redirect
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string               Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv replay
+
+Replays a rr trace.
+
+#### Synopsis
+
+Replays a rr trace.
+
+The replay command will open a trace generated by mozilla rr. Mozilla rr must be installed:
+https://github.com/mozilla/rr
+
+```
+dlv replay [trace directory] [flags]
+```
+
+#### Options
+
+```
+  -h, --help            help for replay
+  -p, --onprocess int   Pass onprocess pid to rr.
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv run
+
+Deprecated command. Use 'debug' instead.
+
+```
+dlv run [flags]
+```
+
+#### Options
+
+```
+  -h, --help   help for run
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. New clients should use v2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 1)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string               Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv test
+
+Compile test binary and begin debugging program.
+
+#### Synopsis
+
+Compiles a test binary with optimizations disabled and begins a new debug session.
+
+The test command allows you to begin a new debug session in the context of your
+unit tests. By default Delve will debug the tests in the current directory.
+Alternatively you can specify a package name, and Delve will debug the tests in
+that package instead. Double-dashes `--` can be used to pass arguments to the test program:
+
+dlv test [package] -- -test.run TestSomething -test.v -other-argument
+
+See also: 'go help testflag'.
+
+```
+dlv test [package] [flags]
+```
+
+#### Options
+
+```
+  -h, --help            help for test
+      --output string   Output path for the binary.
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string               Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv trace
+
+Compile and begin tracing program.
+
+#### Synopsis
+
+Trace program execution.
+
+The trace sub command will set a tracepoint on every function matching the
+provided regular expression and output information when tracepoint is hit.  This
+is useful if you do not want to begin an entire debug session, but merely want
+to know what functions your process is executing.
+
+The output of the trace sub command is printed to stderr, so if you would like to
+only see the output of the trace operations you can redirect stdout.
+
+```
+dlv trace [package] regexp [flags]
+```
+
+#### Options
+
+```
+      --ebpf               Trace using eBPF (experimental).
+  -e, --exec string        Binary file to exec and trace.
+      --follow-calls int   Trace all children of the function to the required depth. Trace also supports defer functions and cases where functions are dynamically returned and passed as parameters.
+  -h, --help               help for trace
+      --output string      Output path for the binary.
+  -p, --pid int            Pid to attach to.
+  -s, --stack int          Show stack trace with given depth. (Ignored with --ebpf)
+  -t, --test               Trace a test binary.
+      --timestamp          Show timestamp in the output
+  -v, --verbose int        Parameter verbosity: 0=values, 1=types, 2=inline, 3=expanded, 4=full (default 0)
+```
+
+#### Options inherited from parent commands
+
+```
+      --backend string         Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string     Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version       Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr           Disables address space randomization
+      --log                    Enable debugging server logging.
+      --log-dest string        Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string      Comma separated list of components that should produce debug output (see 'dlv help log')
+  -r, --redirect stringArray   Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string              Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# Delve (Go debugger): dlv version
+
+Prints version.
+
+```
+dlv version [flags]
+```
+
+#### Options
+
+```
+  -h, --help   help for version
+```
+
+#### Options inherited from parent commands
+
+```
+      --accept-multiclient               Allows a headless server to accept multiple client connections via JSON-RPC or DAP.
+      --allow-non-terminal-interactive   Allows interactive sessions of Delve that don't have a terminal as stdin, stdout and stderr
+      --api-version int                  Selects JSON-RPC API version when headless. The only valid value is 2. Can be reset via RPCServer.SetApiVersion. See Documentation/api/json-rpc/README.md. (default 2)
+      --backend string                   Backend selection (see 'dlv help backend'). (default "default")
+      --build-flags string               Build flags, to be passed to the compiler. For example: --build-flags="-tags=integration -mod=vendor -cover -v"
+      --check-go-version                 Exits if the version of Go in use is not compatible (too old or too new) with the version of Delve. (default true)
+      --disable-aslr                     Disables address space randomization
+      --headless                         Run debug server only, in headless mode. Server will accept both JSON-RPC or DAP client connections.
+      --init string                      Init file, executed by the terminal client.
+  -l, --listen string                    Debugging server listen address. Prefix with 'unix:' to use a unix domain socket. (default "127.0.0.1:0")
+      --log                              Enable debugging server logging.
+      --log-dest string                  Writes logs to the specified file or file descriptor (see 'dlv help log').
+      --log-output string                Comma separated list of components that should produce debug output (see 'dlv help log')
+      --only-same-user                   Only connections from the same user that started this instance of Delve are allowed to connect. (default true)
+  -r, --redirect stringArray             Specifies redirect rules for target process (see 'dlv help redirect')
+      --wd string                        Working directory for running the program.
+```
+
+#### SEE ALSO
+
+* dlv	 - Delve is a debugger for the Go programming language.
+
+# binwalk (firmware): Binwalk v3
+
+This is an updated version of the Binwalk firmware analysis tool, re-written in Rust for speed and accuracy.
+
+### What does it do?
+
+Binwalk can identify, and optionally extract, files and data that have been embedded inside of other files.
+
+While its primary focus is firmware analysis, it supports a [wide variety](https://github.com/ReFirmLabs/binwalk/wiki/Supported-Signatures) of file and data types.
+
+Through [entropy analysis](https://github.com/ReFirmLabs/binwalk/wiki/Generating-Entropy-Graphs), it can even help to identify unknown compression or encryption!
+
+Binwalk can be customized and [integrated](https://github.com/ReFirmLabs/binwalk/wiki/Using-the-Rust-Library) into your own Rust projects.
+
+### How do I get it?
+
+The easiest way to install Binwalk and all dependencies is to [build a Docker image](https://github.com/ReFirmLabs/binwalk/wiki/Building-A-Binwalk-Docker-Image).
+
+Binwalk can also be [installed](https://github.com/ReFirmLabs/binwalk/wiki/Cargo-Installation) via the Rust package manager.
+
+Or, you can [compile from source](https://github.com/ReFirmLabs/binwalk/wiki/Compile-From-Source)!
+
+### How do I use it?
+
+Usage is _**simple**_, analysis is _**fast**_, and results are _**detailed**_:
+
+```
+binwalk DIR-890L_AxFW110b07.bin
+```
+
+Use `--help`, or check out the [Wiki](https://github.com/ReFirmLabs/binwalk/wiki#usage) for more advanced options!
+
+# unsquashfs and mksquashfs: MKSQUASHFS 4.7.3 - a tool to create Squashfs filesystems
+
+This file describes how to use Mksquashfs, and it has the following sections:
+
+1. Introduction and basic usage
+2. Getting help and displaying Mksquashfs options
+3. Changing compression algorithm and compression specific options
+4. Changing global compression defaults used in Mksquashfs
+5. Building reproducible filesystem images
+6. Tar style handling of source pathnames in Mksquashfs
+7. CPIO style handling of source pathnames in Mksquashfs
+8. Specifying the UIDs/GIDs used in the filesystem
+9. Specifying the file permissions used in the filesystem
+10. Excluding files from the filesystem
+11. Parallel file reading and options
+12. Reducing CPU and I/O usage
+13. Filtering and adding extended attributes (xattrs)
+14. Pseudo file support
+15. Extended pseudo file definitions with timestamps
+16. Appending to Squashfs filesystems
+17. Appending recovery file feature
+18. Mksquashfs Actions introduction
+19. Miscellaneous options
+
+### 1. INTRODUCTION AND BASIC USAGE
+
+As Squashfs is a read-only filesystem, the Mksquashfs program must be used to
+create populated squashfs filesystems.
+
+Mksquashfs uses the following arguments
+
+```
+mksquashfs source1 source2 ...  FILESYSTEM [OPTIONS] [-e list of exclude files]
+```
+
+Where source1 source2 are the directories or files you want to be put into the
+filesystem, and FILESYSTEM is the name of the output filesystem.  This can be a
+file or a block device.  If the file already exists or it is a block device
+Mksquashfs will try append to it (see section 16) unless the -noappend option is
+given.
+
+Most simple usage is a single source directory:
+
+```
+% mksquashfs test image.sqfs
+```
+
+This will generate a filesystem containing the contents of the directory test.
+
+example 2:
+
+If you specify more than one source directory, Mksquashfs will generate a
+filesystem containing all the directories, rather than the contents.
+
+``
+% mksquashfs test1 /home/phillip/test2 image.sqfs
+``
+
+The top-level root directory will contain test1 and test2.
+
+example 3:
+
+If source is a single file, you'll get a filesystem containing only that file
+
+```
+% mksquashfs /home/phillip/hello image.sqfs
+```
+
+The top-level directory will contain the file hello.
+
+example 4:
+
+If you specify a mixture of multiple directories and files, Mksquashfs will
+generate a filesystem containing those directories and files
+
+```
+% mksquashfs dir1 /home/phillip/dir2 file1 /home/phillip/file2 image.sqfs
+```
+
+The top-level directory will contain directories dir1 and dir2, and files file1
+and file2.
+
+example 5:
+
+If you don't want Mksquashfs to store the contents of the directory when a
+single source directory is specified, and instead want it to store the directory
+itself, you can use the -keep-as-directory option
+
+```
+% mksquashfs test image.sqfs -keep-as-directory
+```
+
+The top-level directory will contain the directory test.
+
+example 6:
+
+If you want the path specified on the command line to be retained (like TAR
+behaviour), you can specify the -no-strip option.
+
+```
+% mksquashfs /home/phillip/test image.sqfs -no-strip
+```
+
+This will generate a filesystem with home, home/phillip and home/phillip/test
+directories, see section 6 for more details.
+
+### 2. GETTING HELP AND DISPLAYING MKSQUASHFS OPTIONS
+
+Mksquashfs has fairly detailed built-in help information describing the
+available options.  Running:
+
+```
+% mksquashfs -help
+```
+
+Will display the following summary of the help options and information
+available:
+
+```
+SYNTAX: mksquashfs source1 source2 ...  FILESYSTEM [OPTIONS] [-e list of exclude dirs/files]
+
+Run
+  "mksquashfs -help-option <regex>" to get help on all options matching <regex>
+
+Or run
+  "mksquashfs -help-section <section-name>" to get help on these sections
+        SECTION NAME            SECTION
+        compression             Filesystem compression options:
+        build                   Filesystem build options:
+        time                    Filesystem time options:
+        perms                   Filesystem permissions options:
+        pseudo                  Filesystem pseudo options:
+        filter                  Filesystem filter options:
+        xattrs                  Filesystem extended attribute (xattrs) options:
+        runtime                 Mksquashfs runtime options:
+        append                  Filesystem append options:
+        actions                 Filesystem actions options:
+        tar                     Tar file only options:
+        expert                  Expert options (these may make the filesystem unmountable):
+        help                    Help options:
+        misc                    Miscellaneous options:
+        pseudo-defs             Pseudo file definition format:
+        symbolic                Symbolic mode specification:
+        environment             Environment:
+        exit                    Exit status:
+        extra                   See also (extra information elsewhere):
+
+Or run
+  "mksquashfs -help-all" to get help on all the sections
+```
+
+For example to get a list of all the options that operate on uids and gids, you
+could do
+
+```
+% mksquashfs -help-option "uid|gid"
+-root-uid <user>        set root directory owner to specified <user>, <user> can
+                        be either an integer uid or user name
+-root-gid <group>       set root directory group to specified <group>, <group>
+                        can be either an integer gid or group name
+-force-uid <user>       set all file and directory uids to specified <user>,
+                        <user> can be either an integer uid or user name
+-force-gid <group>      set all file and directory gids to specified <group>,
+                        <group> can be either an integer gid or group name
+-uid-gid-offset <value> offset all uid and gids by specified <value>.  <value>
+                        should be a positive integer
+-pd <d mode uid gid>    specify a default pseudo directory which will be used in
+                        pseudo definitions if a directory in the pathname does
+                        not exist.  This also allows pseudo definitions to be
+                        specified without specifying all the directories in the
+                        pathname.  The definition should be quoted
+-pd <D time mode u g>   specify a default pseudo directory which will be used in
+                        pseudo definitions if a directory in the pathname does
+                        not exist.  The D type also allows a timestamp to be
+                        specified in addition to mode, uid and gid
+-default-uid <value>    tar files often do not store uids for intermediate
+                        directories.  This option sets the default directory
+                        owner to <value>, rather than the user running
+                        Mksquashfs.  <value> can be either an integer uid or
+                        user name.  This also sets the root directory uid
+-default-gid <value>    tar files often do not store gids for intermediate
+                        directories.  This option sets the default directory
+                        group to <value>, rather than the group of the user
+                        running Mksquashfs.  <value> can be either an integer
+                        uid or group name.  This also sets the root directory
+                        gid
+```
+
+#### 2.1 -help-section <section\>
+
+The -help-section option displays the section that matches the <section\> name.
+If <section\> does not exactly match a section name, it is treated as a regular
+expression, and all section names that match are displayed.  Finally, if
+<section\> is "list", a list of sections and their names is displayed.
+
+For example:
+
+```
+% mksquashfs -help-section compression
+Filesystem compression options:
+-b <block-size>         set data block to <block-size>.  Default 128 Kbytes.
+                        Optionally a suffix of K, KB, Kbytes or M, MB, Mbytes
+                        can be given to specify Kbytes or Mbytes respectively
+-comp <comp>            select <comp> compression.  Run -help-comp <comp> to get
+                        compressor options for <comp>, or <all> for all the
+                        compressors.
+                        Compressors available:
+                                gzip (default)
+                                lzo
+                                lz4
+                                xz
+                                zstd
+-noI                    do not compress inode table
+-noId                   do not compress the uid/gid table (implied by -noI)
+-noD                    do not compress data blocks
+-noF                    do not compress fragment blocks
+-noX                    do not compress extended attributes
+-no-compression         do not compress any of the data or metadata.  This is
+                        equivalent to specifying -noI -noD -noF and -noX
+```
+
+Will display the compression options section.
+
+Using regular expression matching section names can be abbreviated, for example
+"comp" will also display the compression options section.  But, it also means
+multiple sections can be displayed, for example:
+
+```
+% mksquashfs -help-section "comp|build"
+Filesystem compression options:
+-b <block-size>         set data block to <block-size>.  Default 128 Kbytes.
+                        Optionally a suffix of K, KB, Kbytes or M, MB, Mbytes
+                        can be given to specify Kbytes or Mbytes respectively
+-comp <comp>            select <comp> compression.  Run -help-comp <comp> to get
+                        compressor options for <comp>, or <all> for all the
+                        compressors.
+                        Compressors available:
+                                gzip (default)
+                                lzo
+                                lz4
+                                xz
+                                zstd
+-noI                    do not compress inode table
+-noId                   do not compress the uid/gid table (implied by -noI)
+-noD                    do not compress data blocks
+-noF                    do not compress fragment blocks
+-noX                    do not compress extended attributes
+-no-compression         do not compress any of the data or metadata.  This is
+                        equivalent to specifying -noI -noD -noF and -noX
+
+Filesystem build options:
+-tar                    read uncompressed tar file from standard in (stdin)
+-no-strip               act like tar, and do not strip leading directories from
+                        source files
+-tarstyle               alternative name for -no-strip
+-cpiostyle              act like cpio, and read file pathnames from standard in
+                        (stdin)
+-cpiostyle0             like -cpiostyle, but filenames are null terminated.  Can
+                        be used with find -print0 action
+-reproducible           build filesystems that are reproducible (default)
+-not-reproducible       build filesystems that are not reproducible
+-no-exports             do not make filesystem exportable via NFS (-tar default)
+-exports                make filesystem exportable via NFS (default)
+-no-sparse              do not detect sparse files
+-no-tailends            do not pack tail ends into fragments (default)
+-tailends               pack tail ends into fragments
+-no-fragments           do not use fragments
+-no-duplicates          do not perform duplicate checking
+-no-hardlinks           do not hardlink files, instead store duplicates
+-keep-as-directory      if one source directory is specified, create a root
+                        directory containing that directory, rather than the
+                        contents of the directory
+```
+
+Will display the compression options and build options sections.
+
+#### 2.2. PAGER environment variable
+
+By default the tools try pager, /usr/bin/pager, less, /usr/bin/less, more,
+/usr/bin/more, cat and /usr/bin/cat in that order.
+
+The pager used can be over-ridden using the PAGER environment variable.  If the
+filename given by PAGER doesn't contain slashes, the PATH environment variable
+will be used to locate it, otherwise it will be treated as a pathname.
+
+### 3. CHANGING COMPRESSION ALGORITHM AND COMPRESSION SPECIFIC OPTIONS
+
+By default Mksquashfs will compress using the GZIP compression algorithm.  This
+algorithm offers a good trade-off between compression ratio, and memory and time
+taken to decompress.
+
+Squashfs also supports LZ4, LZO, XZ and ZSTD compression.  LZO offers worse
+compression ratio than GZIP, but is faster to decompress.  XZ offers better
+compression ratio than GZIP, but at the expense of greater memory and time to
+decompress (and significantly more time to compress).  LZ4 is similar to LZO.
+ZSTD has been developed by Facebook, and aims to compress well and be fast to
+decompress.  You should experiment with the compressors to see which is best for
+you.
+
+If you're not building the squashfs-tools and kernel from source, then the tools
+and kernel may or may not have been built with support for LZ4, LZO, XZ or ZSTD
+compression.
+
+The compression algorithms supported by the build of Mksquashfs can be found
+by typing:
+
+```
+% mksquashfs -help-comp list
+        gzip (default)
+        lzo
+        lz4
+        xz
+        zstd
+```
+
+The list of compressor specific options for a compressor can be found by typing
+```mksquashfs -help-comp <compressor>```, for example:
+
+```
+% mksquashfs -help-comp xz
+mksquashfs: compressor "xz".  Options supported:
+          -Xbcj filter1,filter2,...,filterN
+                Compress using filter1,filter2,...,filterN in turn (in addition
+                to no filter), and choose the best compression.  Available
+                filters: x86, arm, armthumb, arm64, powerpc, sparc, ia64, riscv
+          -Xdict-size <dict-size>
+                Use <dict-size> as the XZ dictionary size.  The dictionary size
+                can be specified as a percentage of the block size, or as an
+                absolute value.  The dictionary size must be less than or equal
+                to the block size and 8192 bytes or larger.  It must also be
+                storable in the xz header as either 2^n or as 2^n+2^(n+1).
+                Example dict-sizes are 75%, 50%, 37.5%, 25%, or 32K, 16K, 8K
+                etc.
+```
+
+The compression specific options for all compressors can be found by typing
+```mksquashfs -help-comp all```.
+
+The compression specific options are, obviously, specific to the compressor in
+question, and the compressor documentation and web sites should be consulted to
+understand their behaviour.  In general the Mksquashfs compression defaults for
+each compressor are optimised to give the best performance for each compressor,
+where what constitutes best depends on the compressor.  For GZIP/XZ best means
+highest compression, for LZO/LZ4 best means a tradeoff between compression and
+(de)-compression overhead (LZO/LZ4 by definition are intended for weaker
+processors).
+
+## 4. CHANGING GLOBAL COMPRESSION DEFAULTS USED IN MKSQUASHFS
+
+There are a large number of options that can be used to control the compression
+in Mksquashfs.  By and large the defaults are the most optimum settings and
+should rarely need to be changed.
+
+Note, this does not apply to the block size, increasing the block size from the
+default of 128 Kbytes will increase compression (especially for the XZ and ZSTD
+compressors) and should increase I/O performance too.  However, a block size of
+greater than 128 Kbytes may increase latency in certain cases (where the
+filesystem contains lots of fragments, and no locality of reference is
+observed).  For this reason the block size default is configured to the less
+optimal 128 Kbytes.  Users should experiment with 256 Kbyte sizes or above.
+
+The ```-b``` option allows the block size to be selected, both "K" and "M" postfixes
+are supported, this can be either 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K or
+1M bytes.
+
+The ```-noI```, ```-noD```, ```-noF``` and ```-noX``` options can be used to force Mksquashfs to not
+compress inodes (metadata), data, fragments and extended attributes
+respectively.  The ```-no-compression``` option generates an uncompressed filesystem,
+and it is equivalent to specifying all of the -noI, -noD, -noF and -noX options.
+
+The ```-no-fragments``` option tells Mksquashfs to not generate fragment blocks.  A
+fragment block consists of multiple small files (all smaller than the block
+size) packed and compressed together.  This produces much better compression
+than storing and compressing these files separately.  It also typically
+improves I/O as multiple files in the same directory are read at the same time.
+You don't want to enable this option unless you fully understand the effects.
+
+The ```-tailends``` option tells Mksquashfs to always generate fragments for files
+irrespective of the file length.  By default only small files less than the data
+block size are packed into fragment blocks.  The tail ends of files which do not
+fit fully into a block, are NOT by default packed into fragments.  This is a
+legacy setting when hard disks were mechanical, and had slow seek times.  In
+general setting this option will gain a little more compression, without
+affecting I/O performance.
+
+The ```-no-duplicates``` option tells Mksquashfs to not check the files being added to
+the filesystem for duplicates.  This can result in quicker filesystem
+generation although obviously compression will suffer badly if there is a lot
+of duplicates.
+
+## 5. BUILDING REPRODUCIBLE FILESYSTEM IMAGES
+
+If you want Mksquashfs to generate an identical (byte for byte) filesystem on
+every run, then the following conditions have to be true:
+
+1. The filesystem source data has to be the same,
+2. The timestamps (and other metadata such as permissions), must be the same,
+3. The root directory timestamp (and other metadata), must be the same,
+4. The filesystem make time (stored in the super-block) must be the same.
+
+Due to point 4, every time you run Mksquashfs, the filesystem will be different,
+even if everything else is the same.  But less obviously, if Mksquashfs has to
+fabricate a root directory (because the source doesn't supply one, for example
+where multiple files are specified on the command line), the timestamp of the
+root directory will also change on every run.
+
+To avoid the above, previous versions introduced the ```-mkfs-time <time>```, and
+```-root-time <time>``` options:
+
+```
+% mksquashfs source(s) image.sqfs -mkfs-time 0 -root-time 0
+```
+
+Will generate a filesystem image where the timestamps (that can change) have
+been set to 0 (the start of the epoch 1970-01-01).
+
+But a problem with this (for many people) is that it ensures reproducibility by
+losing information and functionality, akin to using a sledgehammer to crack a
+nut.  With a filesystem make time of 0, it is no longer possible to discover the
+difference between one filesystem and another without looking at the content, or
+know how old the filesystem is without looking at the content either.
+
+Due to this, this release introduces new variants of -mkfs-time, and -root-time.
+It also introduces a new variant of -all-time, while also renaming it to
+-inode-time.  Lastly, there are some new easy to remember shorthand options
+added.
+
+### 5.1 -mkfs-time, -root-time and -inode-time options with a timestamp
+
+#### 5.1.1 -mkfs-time <time\>
+
+Set mkfs time to <time\>.  Time can be an integer which is the seconds since
+the epoch of 1970-01-01 00:00:00 UTC), or a date string as recognised by the
+"date" command.
+
+#### 5.1.2 -root-time <time>
+
+Set root directory timestamp to <time\>.  Time can be an integer which is the
+seconds since the epoch of 1970-01-01 00:00:00 UTC), or a date string as
+recognised by the "date" command.
+
+#### 5.1.3 -inode-time <time\>
+
+This option has been renamed from -all-time [^1] in previous versions because
+all-time was a misnomer (it sets all the inode timestamps, but not also the
+filesystem make time as the name suggests).
+
+Set all file timestamps to <time\>.  Time can be an integer which is the seconds
+since the epoch of 1970-01-01 00:00:00 UTC), or a date string as recognised by
+the "date" command.
+
+[^1]: the name -all-time is still recognised for backwards compatibility.
+
+### 5.2 New -mkfs-time, -root-time and -inode-time variants
+
+#### 5.2.1 -mkfs-time inode
+
+This sets the filesystem make time to the latest inode timestamp in the
+source(s).  Because this is a relative value (rather than absolute), it ensures
+the filesystem is identical on multiple runs of Mksquashfs if the content
+doesn't change, it also allows filesystems with newer content to be
+distinquished using the filesystem make time, and if the timestamps are updated
+(due to changed content) this will produce a newer filesystem make time.
+
+In effect this is a more nuanced way of producing reproducibility than an
+absolute value.  Also the latest inode timestamp is taken from the source(s),
+ignoring any fabricated timestamps (e.g. root directory), and all fabricated
+timestamps are set to the latest inode value too.  This means the -root-time
+option is no longer necessary if the -mkfs-time inode option is used.
+
+#### 5.2.2 -root-time inode
+
+This sets the root directory timestamp to the latest inode timestamp in the
+source(s).  If -mkfs-time inode is specified this option is no longer
+necessary.
+
+#### 5.2.3 -inode-time inode
+
+This sets all the inode timestamps to the latest inode timestamp in the
+source(s).  I doubt there are many use-cases for this, but it keeps the
+functionality matching between options.
+
+### 5.3 New easier to remember shorthand options
+
+#### 5.3.1 -repro
+
+This option makes Mksquashfs build a reproducible filesystem image.  This is
+equivalent to ```-mkfs-time inode```, which achieves reproducibility by setting the
+filesystem build time to the latest inode timestamp.  Obviously the image won't
+be reproducible if the timestamps or content changes.
+
+#### 5.3.2 -repro-time <time\>
+
+This option makes Mksquashfs build a reproducible filesystem image.  This is
+equivalent to specifying ```-mkfs-time <time>``` and ```-inode-time <time>```, which
+achieves reproducibility by setting all timestamps to <time\>.  This option can
+be used in cases where timestamps may change, and where -repro cannot be used
+for this reason.
+
+### 5.4 the environment variable SOURCE_DATE_EPOCH
+
+As an alternative to the above command line options, you can set the environment
+variable SOURCE_DATE_EPOCH to a time value.
+
+This value will be used to set the mkfs time.  Also any file timestamps which
+are after SOURCE_DATE_EPOCH will be clamped to SOURCE_DATE_EPOCH.
+
+See https://reproducible-builds.org/docs/source-date-epoch/ for more
+information.
+
+## 6. TAR STYLE HANDLING OF SOURCE PATHNAMES IN MKSQUASHFS
+
+Mksquashfs has always stripped the leading directories of any source pathnames
+given on the command line.
+
+For example given the command line
+
+```
+% mksquashfs dir-a/dir-b/dir-c/file1 dir-A/dir-B/file2 sqfs
+```
+
+Mksquashfs will strip the leading directories, and put file1 and file2 into
+the same root directory.  If file1 and file2 are directories it will place the
+directories into the same root directory, but, if only one directory is
+specified, it will put the contents of that directory into the root directory.
+Obviously, for a lot of the time this is what you want.  But, if it isn't what
+you want it can be quite difficult to get Mksquashfs to do something different.
+
+A lot of people don't like this, and would prefer Mksquashfs acted like "tar",
+which does not strip leading directories.  This allows you to create a directory
+hierarchy from the pathnames of the supplied files.  In the above example, the
+tar archive would contain the pathnames "dir-a/dir-b/dir-c/file1" and
+"dir-A/dir-B/file2".
+
+Mksquashfs will act like tar if given the option ```-no-strip```, or ```-tarstyle```.
+
+## 7. CPIO STYLE HANDLING OF SOURCE PATHNAMES IN MKSQUASHFS
+
+Mksquashfs allows you to pipe the set of files to be added to the filesystem to
+standard in (stdin), if the ```-cpiostyle``` option is given.
+
+As with cpio, directories are not recursively scanned and their contents added.
+Evey file to be added to the filesystem must be explicitly specified.
+
+Typically the list of files to be added will be produced via find, or a similar
+utility.
+
+For example
+
+```
+% find /home/phillip/squashfs-tools | mksquashfs - img.sqfs -cpiostyle
+```
+
+Will create an image containing everything in squashfs-tools and its
+sub-directories.  Note, "-" is given as the source pathname in Mksquashfs, and
+indicates no commmand line sources.
+
+The following will add just the files ending in .c, .h and .o.
+
+```
+% find /home/phillip/squashfs-tools -name "*.[cho]" | mksquashfs - img.sqfs -cpiostyle
+```
+
+## 8. SPECIFYING THE UIDs/GIDs USED IN THE FILESYSTEM
+
+By default files in the generated filesystem inherit the UID and GID ownership
+of the original file.  However,  Mksquashfs provides a number of options which
+can be used to override the ownership.
+
+The ```-all-root``` option forces all file uids/gids in the generated Squashfs
+filesystem to be root.  This allows root owned filesystems to be built without
+root access on the host machine.
+
+The ```-force-uid <user>```  option forces all files in the generated Squashfs
+filesystem to be owned by the specified ```user```.  The ```user``` can be specified either
+by name (i.e. "root") or by number.
+
+The ```-force-gid <group>``` option forces all files in the generated Squashfs
+filesystem to be group owned by the specified ```group```.  The ```group``` can be specified
+either by name (i.e. "root") or by number.
+
+For example:
+
+```
+% mksquashfs source image.sqfs -force-uid phillip -force-gid phillip
+```
+
+Will set all file and directory ownership and group ownership to ```phillip```.
+
+If you only want to set the uid and gid ownership on a subset of files rather
+than globally, the Actions system allows you to do that (see section 18).
+
+## 9. SPECIFYING THE FILE PERMISSIONS USED IN THE FILESYSTEM
+
+By default files and directories in the generated filesystem inherit the
+permissions of the original files and directories.  However, Mksquashfs provides
+a number of options which can be used to override the permissions.
+
+The ```-force-file-mode <mode>``` option sets all the file (non directories)
+permissions to ```<mode>```.  ```<Mode>``` can be symbolic or octal (see the next subsection
+for the Symbolic mode specification).  The octal mode sets the permissions to
+that value, and the symbolic mode specification can either set the permissions,
+or add or subtract permissions from the existing file permissions.
+
+The ```-force-dir-mode <mode>``` option sets all the directory permissions to
+```<mode>```.  ```<Mode>``` can be symbolic or octal (see the next subsection for the
+Symbolic mode specification).  The octal mode sets the permissions to that
+value, and the symbolic mode specification can either set the permissions, or
+add or subtract permissions from the existing directory permissions.
+
+The reason why the options are split into two, one that acts on files and one
+that acts on directories, is because the permission bits have different
+semantics for files and directories.  For example the 'x' bit means execute for
+files and search for directories.  Hence you might want to ensure the 'x'
+bit is set for directories for user/group/other but not want to make all files
+executable.
+
+Some examples:
+
+```
+% mksquashfs source image.sqfs -force-dir-mode 0700
+```
+
+Will set all directory permissions to drwx------, or read, write and search
+for owner, and nothing for everyone else.
+
+```
+% mksquashfs source image.sqfs -force-file-mode 0666
+```
+
+Will set all file permissions to -rw-rw-rw-, or read and write by everyone,
+but executable by no-one.
+
+```
+% mksquashfs source image.sqfs -force-file-mode go-w,u+rw
+```
+
+Will modify each file's permissions, by removing write ('w') for group and
+other, but also ensure the owner can read and write to the files by adding 'r'
+and 'w'.
+
+If you only want to set the permissions on a subset of files rather than
+globally, the Actions system allows you to do that (see section 18).
+
+### 9.1 SYMBOLIC MODE SPECIFICATION
+
+The symbolic mode is of the format ```[ugoa]*[[+-=]PERMS]+```.  PERMS = ```[rwxXst]+``` or
+```[ugo]```, and the sequence can be repeated separated with commas.
+
+A combination of the letters ```ugoa``` specify which permission bits will be
+affected, ```u``` means user, ```g``` means group, ```o``` means other, and ```a``` means all or ugo.
+
+The next letter is ```+```, ```-``` or ```=```.  The letter ```+``` means add to the existing permission
+bits, ```-``` means remove the bits from the existing permission bits, and ```=``` means set
+the permission bits.
+
+The permission bits (PERMS) are a combination of ```[rwxXst]``` which
+sets/adds/removes those bits for the specified ugoa combination, ```r``` means read, ```w```
+means write and ```x``` means execute for files or search for directories.  ```X``` has a
+special meaning, if the file is a directory it is equivalent to ```x``` or search, but
+if it is a non-directory, it only takes effect if execute is already set for
+user, group or other.  The ```s``` flag sets user or group ID on execution, and the ```t```
+flag on a directory sets restricted deletion, or historically made the file
+sticky if a non-directory.
+
+The permission bits can also be ```u```, ```g``` or ```o```, which takes the permission bits from
+the user, group or other of the file respectively.
+
+## 10. EXCLUDING FILES FROM THE FILESYSTEM
+
+The ```-e``` and ```-ef``` options allow files/directories to be specified which are
+excluded from the output filesystem.  The ```-e``` option takes the exclude
+files/directories from the command line, the ```-ef``` option takes the
+exlude files/directories from the specified exclude file, one file/directory
+per line.
+
+Two styles of exclude file matching are supported: basic exclude matching, and
+extended wildcard matching.  Basic exclude matching is a legacy feature
+retained for backwards compatibility with earlier versions of Mksquashfs.
+Extended wildcard matching should be used in preference.
+
+### 10.1 BASIC EXCLUDE MATCHING
+
+Each exclude file is treated as an exact match of a file/directory in
+the source directories.  If an exclude file/directory is absolute (i.e.
+prefixed with /, ../, or ./) the entry is treated as absolute, however, if an
+exclude file/directory is relative, it is treated as being relative to each of
+the sources in turn, i.e.
+
+```
+% mksquashfs /tmp/source1 source2  output_fs -e ex1 /tmp/source1/ex2 out/ex3
+```
+
+Will generate exclude files /tmp/source1/ex2, /tmp/source1/ex1, source2/ex1,
+/tmp/source1/out/ex3 and source2/out/ex3.
+
+### 10.2 EXTENDED EXCLUDE FILE HANDLING
+
+Extended exclude file matching treats each exclude file as a wildcard or
+regex expression.  To enable wildcard matching specify the ```-wildcards```
+option, and to enable regex matching specify the ```-regex``` option.  In most
+cases the -wildcards option should be used rather than -regex because wildcard
+matching behaviour is significantly easier to understand!
+
+In addition to wildcards/regex expressions, exclude files can be "anchored" or
+"non-anchored".  An anchored exclude is one which matches from the root of the
+directory and nowhere else, a non-anchored exclude matches anywhere.  For
+example given the directory hierarchy "a/b/c/a/b", the anchored exclude "a/b"
+will match "a/b" at the root of the directory hierarchy, but it will not match
+the "/a/b" sub-directory within directory "c", whereas a non-anchored exclude
+would.
+
+A couple of examples should make this clearer.
+
+#### Anchored excludes
+
+```
+% mksquashfs example image.sqsh -wildcards -e 'test/*.gz'
+```
+
+Exclude all files matching "*.gz" in the top level directory "test".
+
+```
+% mksquashfs example image.sqsh -wildcards -e '*/[Tt]est/example*'
+```
+
+Exclude all files beginning with "example" inside directories called
+"Test" or "test", that occur inside any top level directory.
+
+Using extended wildcards, negative matching is also possible.
+
+```
+% mksquashfs example image.sqsh -wildcards -e 'test/!(*data*).gz'
+```
+
+Exclude all files matching "*.gz" in top level directory "test", except
+those with "data" in the name.
+
+#### Non-anchored excludes
+
+By default excludes match from the top level directory, but it is often useful
+to exclude a file matching anywhere in the source directories.  For this
+non-anchored excludes can be used, specified by pre-fixing the exclude with
+```...```.
+
+Examples:
+
+```
+% mksquashfs example image.sqsh -wildcards -e '... *.gz'
+```
+
+Exclude files matching "*.gz" anywhere in the source directories.
+For example this will match "example.gz", "test/example.gz", and
+"test/test/example.gz".
+
+```
+% mksquashfs example image.sqsh -wildcards -e '... [Tt]est/*.gz'
+```
+
+Exclude files matching "*.gz" inside directories called "Test" or
+"test" that occur anywhere in the source directories.
+
+Again, using extended wildcards, negative matching is also possible.
+
+```
+% mksquashfs example image.sqsh -wildcards -e '... !(*data*).gz'
+```
+
+Exclude all files matching "*.gz" anywhere in the source directories,
+except those with "data" in the name.
+
+## 11. PARALLEL FILE READING AND OPTIONS
+
+Modern computers can have 16 cores/32 threads or more [^2], and systems with 8
+cores/16 threads are becoming standard.   What this increase in computational
+power means is Mksquashfs was increasingly I/O bound rather than CPU bound.
+
+Whether the speed of input I/O has become the bottleneck is essentially entirely
+dependant on the nature of the input files, the media they're stored on, the
+number of CPUs/threads you have, and the cost of compression.  So it is
+difficult to give hard and fast rules, but the following facts can be given.
+
+1. The more CPUs/threads you have the faster the input I/O needs to be to
+   occupy all cores/threads.
+2. The faster the compression algorithm (i.e. requires less CPU) the faster
+   input I/O needs to be to keep up with compression.
+3. Small files in general are much slower to read than large files.  So the more
+   small files you have the slower I/O will be, and the more difficult it will
+   be to occupy all the cores/threads.
+
+Traditionally Mksquashfs used a single reader thread to read input files.  The
+reason for that is because up until about 5 or so years ago, mechanical hard
+disks were still commonplace, and parallel reading of files from a mechanical
+hard disk is very expensive, and much slower than sequential reading.  So
+parallel file reading from a mechanical hard disk is completely self defeating.
+
+Mechanical drives are now largely obsolete, and so Mksquashfs has now moved to
+reading files in parallel by default.  This can significantly speed up input I/O.
+
+Mksquashfs by default uses four small file reader threads and four block file
+reader threads.  A small file reader thread only reads files which are smaller
+than a block in size, and a block file reader thread only reads files which
+are a block or larger in size (see section 11.1 for an explanation of why there
+are specialised reader threads).
+
+Three new options have been added which allow the number of reader threads to
+be changed:
+
+1. -small-readers <n\>
+2. -block-readers <n\>
+3. -single-reader
+
+The maximum number of small and block reader threads are 1024 each.  But, the
+total number of reader threads cannot exceed the open file limit (usually 1024)
+less a margin of 10.  Also the more reader threads, the more memory that
+Mksquashfs will need.
+
+The ```-single-reader``` option makes Mksquashfs behave similarly to previous versions
+and files are read sequentially.
+
+The following test matrix was generated by running Mksquashfs over source
+directories containing the same amount of data (1.5GB uncompressed Linux
+6.12.8 tarball), but with the tarball split into 128 byte files, then 256
+byte files, and so on up to 1Mbyte files.  For each directory, Mksquashfs was
+run with single-threads, 2 small reader threads, 4 small reader threads, and so
+on up to 256 small reader threads.  The compression block size was 1Mbyte (and
+hence no block reader threads), and the compression algorithm was Gzip.  The
+machine has 14 cores/20 threads, and the media was a SanDisk Extreme 55AE SSD
+connected via USB 3, formatted with ext4.
+
+All Mksquashfs tests were performed with a cold cache to ensure speed of
+filesystem I/O is measured, rather than speed of memory reading from the cache.
+
+The times are in minutes:seconds. The percentage is overall CPU usage (out of 2000%).  The X-axis is number of reader threads, and the Y-axis is file size.
+
+| | 1 | 2 | 4 | 8 | 16 | 20 | 30 | 40 | 64 | 128 | 256 |
+|----|----|----|----|----|----|----|----|----|----|----|----|
+| **128** | 56:39.7 | 30:35.5 | 19:30.8 | 10:30.5 | 9:04.61 | 9:07.28 | 9:07.10 | 8:25.15 | 7:35.56 | 7:01.38 | 6:21.16 |
+| | 32% | 61% | 97% | 97% | 103% | 104% | 103% | 101% | 115% | 141% | 178% |
+| **256** | 27:47.1 | 14:42.2 | 8:43.47 | 4:47.70 | 4:00.11 | 3:59.21 | 3:58.96 | 3:38.11 | 3:11.48 | 2:52.45 | 2:38.46 |
+| | 31% | 60% | 99% | 100% | 110% | 113% | 111% | 112% | 131% | 162% | 196% |
+| **512** | 13:46.3 | 7:13.71 | 4:07.39 | 2:17.42 | 1:52.89 | 1:52.62 | 1:52.26 | 1:41.60 | 1:29.02 | 1:18.17 | 1:12.30 |
+| | 34% | 65% | 106% | 121% | 138% | 142% | 140% | 145% | 171% | 214% | 256% |
+| **1K** | 6:48.55 | 3:34.53 | 1:55.55 | 1:06.17 | 0:53.98 | 0:53.87 | 0:53.39 | 0:48.31 | 0:42.41 | 0:36.53 | 0:33.43 |
+| | 41% | 76% | 118% | 166% | 196% | 198% | 195% | 211% | 254% | 324% | 385% |
+| **2K** | 3:24.05 | 1:46.84 | 0:56.85 | 0:35.42 | 0:26.61 | 0:26.67 | 0:26.60 | 0:24.11 | 0:20.88 | 0:18.21 | 0:17.00 |
+| | 55% | 92% | 155% | 244% | 330% | 333% | 327% | 360% | 438% | 555% | 647% |
+| **4K** | 1:42.84 | 0:53.50 | 0:29.48 | 0:16.50 | 0:13.65 | 0:13.55 | 0:13.56 | 0:12.44 | 0:11.25 | 0:09.91 | 0:09.91 |
+| | 78% | 125% | 249% | 495% | 631% | 639% | 640% | 706% | 820% | 1021% | 1064% |
+| **8K** | 0:51.50 | 0:28.11 | 0:15.36 | 0:10.70 | 0:10.35 | 0:08.84 | 0:09.44 | 0:08.26 | 0:07.67 | 0:07.88 | 0:08.31 |
+| | 115% | 217% | 467% | 774% | 839% | 985% | 923% | 1061% | 1193% | 1384% | 1353% |
+| **16K** | 0:26.65 | 0:14.50 | 0:11.83 | 0:06.95 | 0:06.86 | 0:07.31 | 0:07.67 | 0:08.77 | 0:07.57 | 0:07.02 | 0:07.18 |
+| | 200% | 452% | 635% | 1246% | 1278% | 1374% | 1312% | 1192% | 1406% | 1507% | 1504% |
+| **32K** | 0:15.09 | 0:10.55 | 0:06.48 | 0:07.64 | 0:07.48 | 0:07.77 | 0:06.18 | 0:06.68 | 0:06.73 | 0:06.58 | 0:06.64 |
+| | 384% | 672% | 1304% | 1289% | 1288% | 1390% | 1524% | 1635% | 1639% | 1610% | 1590% |
+| **64K** | 0:13.45 | 0:07.15 | 0:06.92 | 0:06.09 | 0:07.09 | 0:06.60 | 0:06.13 | 0:06.29 | 0:05.88 | 0:06.54 | 0:06.50 |
+| | 433% | 1103% | 1538% | 1660% | 1475% | 1507% | 1651% | 1671% | 1795% | 1664% | 1608% |
+| **128K** | 0:07.62 | 0:05.52 | 0:08.00 | 0:05.46 | 0:06.50 | 0:06.83 | 0:07.61 | 0:05.61 | 0:06.32 | 0:06.24 | 0:06.83 |
+| | 955% | 1565% | 1325% | 1697% | 1622% | 1508% | 1325% | 1685% | 1724% | 1689% | 1495% |
+| **256K** | 0:06.34 | 0:05.49 | 0:06.08 | 0:06.35 | 0:06.06 | 0:06.09 | 0:06.06 | 0:05.80 | 0:06.08 | 0:06.51 | 0:08.25 |
+| | 1251% | 1719% | 1738% | 1662% | 1743% | 1728% | 1732% | 1809% | 1727% | 1584% | 1080% |
+| **512K** | 0:05.80 | 0:05.76 | 0:07.07 | 0:05.62 | 0:06.04 | 0:06.09 | 0:06.06 | 0:06.79 | 0:05.89 | 0:08.30 | 0:08.28 |
+| | 1404% | 1738% | 1478% | 1717% | 1750% | 1742% | 1741% | 1530% | 1613% | 1101% | 1106% |
+| **1M** | 0:05.29 | 0:06.10 | 0:07.00 | 0:05.18 | 0:05.93 | 0:07.02 | 0:05.28 | 0:05.86 | 0:05.95 | 0:05.83 | 0:05.85 |
+| | 1517% | 1667% | 1415% | 1749% | 1748% | 1438% | 1728% | 1718% | 1749% | 1728% | 1730% |
+
+I think the figures largely speak for themselves, but the following points can
+be made:
+
+1. Small files are very slow to read and reading in parallel can significantly
+   speed up Mksquashfs.  The greatest speed-up seen is reading 1Kbyte files with
+   256 small reader threads, which is 12.22 times faster than a single reader
+   thread (33.43 seconds vs 6 minutes 48.55 seconds).
+
+2. Obviously the larger the files are, the less performance increase is seen
+   reading files in parallel.  But even reading 128Kbyte files in parallel can
+   achieve a 1.4 times speed increase over a single reader thread.
+
+3. On this SSD drive (and ext4) there doesn't seem to be any performance gain
+   reading files in parallel where the files are 512Kbytes or larger.
+
+4. On this SSD drive (and ext4), with 16Kbyte or larger files, performance
+   peaks at about 8 small reader threads.
+
+5. On this SSD drive (and ext4) files 8Kbytes or smaller can benefit from a
+   large number of reader threads, but, the increase in performance starts
+   to tail off after about 12 small reader threads.
+
+Due to the above, and other performance tests, the default number of small
+reader threads and block reader threads is set to four, which is a compromise
+between different input files/media and performance.  If you think Mksquashfs
+is I/O bound then you should experiment with larger reader threads which may
+increase performance.
+
+### 11.1 SPECIALISED SMALL READER AND BLOCK READER THREADS
+
+The amount of reader threads you need to maximise I/O when reading small files,
+is often different to the amount of reader threads you need when reading larger
+files.  For instance file input to Mksquashfs often consists of a large sequence
+of small files (less than a block size), and then one or more large files, and
+this sequence of small files and large files repeats.
+
+For example, imagine you had a sequence of 256 1Kbyte files, followed by eight
+large 4Mbyte files, and this sequence repeats.  To maximise I/O reading the
+small files you might want sixteen or more reader threads to read them in
+parallel, but, you don't really want or need to have sixteen reader threads to
+read the 4Mbyte files in parallel, and often doing so will thrash the
+filesystem/media resulting in lower performance.
+
+If you only had reader threads that read both small and large files, it would be
+difficult to choose an amount of reader threads that worked well for the above
+input.  But, with separate small and large file reader threads, it is easy to
+ask Mksquashfs to create sixteen small reader threads, and only one block
+reader thread.
+
+There is another advantage to splitting reader threads into those that read
+small files, and those that read large files, and that is in doing so, you read
+small files in parallel with large files, and that should optimise I/O.  Using
+the above example again, the block reader thread will work ahead and read the
+4Mbyte files in parallel with the small reader threads.
+
+[^2]: By this I obviously mean consumer-grade hardware.  There has been 16+ core
+Unix machines around since the early 1990s (such as the Sequent Symmetry),
+but these were multi-user systems typically supporting 50 or more users.
+
+## 12. REDUCING CPU AND I/O USAGE
+
+By default Mksquashfs will use all the CPUs available to compress and create the
+filesystem, and will read from the source files and write to the output
+filesystem as fast as possible.  This maximises both CPU usage and I/O.
+
+Sometimes you don't want Mksquashfs to use all CPU and I/O bandwidth.  For those
+cases Mksquashfs supports two complementary options, ```-processors``` and ```-throttle```.
+
+The ```-processors``` option can be used to reduce the number of parallel compression
+threads used by Mksquashfs.  Reducing this to 1 will create the minimum number
+of threads, and this will reduce CPU usage, and that in turn will reduce I/O
+(because CPUs are normally the bottleneck).
+
+The ```-throttle``` option reduces the speed Mksquashfs reads from the source files.
+The value is a percentage (obviously from 1 - 100), and 50 will reduce the read
+rate by half (the read thread will spend half its time idling), and 75 by three
+quarters.  Reducing the speed of I/O will also reduce the CPU usage as there is
+insufficient data rate to use all cores.
+
+Which option should you use?  Both will effectively reduce CPU and I/O in
+normal cases where intensive use is being made of both I/O and CPUs.  But
+in edge cases there can be an imbalance where reducing one has no effect, or
+it can't be reduced any further.  For instance when there is only 1 or 2 cores
+available, setting -processors to the minimum of 1 may still use too much
+CPU.  Additionally if your input source is slow Mksquashfs may still max it out
+with -processors set to the minimum of 1.  In this case you can use -throttle
+in addition to -processors or on its own.
+
+## 13. FILTERING AND ADDING EXTENDED ATTRIBUTES (XATTRs)
+
+Mksquashfs has a number of options which allow extended attributes (xattrs) to
+be filtered from the source files or added to the created Squashfs filesystem.
+
+The ```-no-xattrs``` option removes any extended attributes which may exist in the
+source files, and creates a filesystem without any extended attributes.
+
+The ```-xattrs-exclude``` option specifies a regular expression (regex), which removes
+any extended attribute that matches the regular expression from all files.
+For example the regex ```^user.``` will remove all User extended attributes.
+
+The ```-xattrs-include``` option instead specifies a regular expression (regex) which
+includes any extended attribute that matches, and removes anything that does't
+match.  For example the regex ```^user.``` will only keep User extended attributes
+and anything else will be removed.
+
+Mksquashfs also allows you to add extended attributes to files in the Squashfs
+filesystem using the ```-xattrs-add``` option.  This option takes an xattr name and
+value pair separated by the ```=``` character.
+
+The extended attribute name can be any valid name and can be in the namespaces
+security, system, trusted, or user.  User extended attributes are added to files
+and directories (see man 7 xattr for explanation), and the others are added to
+all files.
+
+The extended attribute value by default will be treated as binary (i.e. an
+uninterpreted byte sequence), but it can be prefixed with ```0s```, where it will be
+treated as base64 encoded, or prefixed with ```0x```, where it will be treated as
+hexidecimal.
+
+Obviously using base64 or hexidecimal allows values to be used that cannot be
+entered on the command line such as non-printable characters etc.  But it
+renders the string non-human readable.  To keep readability and to allow
+non-printable characters to be entered, the ```0t``` prefix is supported.  This
+encoding is similar to binary encoding, except backslashes are specially
+treated, and a backslash followed by three octal digits can be used to encode
+any ASCII character, which obviously can be used to encode non-printable values.
+The following four command lines are equivalent
+
+```
+mksquashfs dir image.sqfs -xattrs-add "user.comment=hello world"
+mksquashfs dir image.sqfs -xattrs-add "user.comment=0saGVsbG8gd29ybGQ="
+mksquashfs dir image.sqfs -xattrs-add "user.comment=0x68656c6c6f20776f726c64"
+mksquashfs dir image.sqfs -xattrs-add "user.comment=0thello world"
+```
+
+Obviously in the above example there are no non-printable characters and so
+the 0t prefixed string is identical to the first line.  The following three
+command lines are identical, but where the space has been replaced by the
+non-printable NUL '\0' (null character).
+
+```
+mksquashfs dir image.sqfs -xattrs-add "user.comment=0thello\000world"
+mksquashfs dir image.sqfs -xattrs-add "user.comment=0saGVsbG8Ad29ybGQ="
+mksquashfs dir image.sqfs -xattrs-add "user.comment=0x68656c6c6f00776f726c64"
+```
+
+## 14. PSEUDO FILE SUPPORT
+
+Mksquashfs supports pseudo files, these allow files, directories, character
+devices, block devices, fifos, symbolic links, hard links and extended
+attributes to be specified and added to the Squashfs filesystem being built,
+rather than requiring them to be present in the source files.  This, for
+example, allows device nodes to be added to the filesystem without requiring
+root access.
+
+Pseudo files also support "dynamic pseudo files" and a modify operation.
+Dynamic pseudo files allow files to be dynamically created when Mksquashfs is
+run, their contents being the result of running a command or piece of shell
+script.  The modify operation allows the mode/uid/gid of an existing file in the
+source filesystem to be modified.
+
+Two Mksquashfs options are supported, ```-p``` allows one pseudo file to be specified
+on the command line, and ```-pf``` allows a pseudo file to be specified containing a
+list of pseduo definitions, one per line.
+
+### 14.1 CREATING A DYNAMIC FILE
+
+Pseudo definition
+
+```
+Filename f mode uid gid command
+```
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+command can be an executable or a piece of shell script, and it is executed by
+running "/bin/sh -c command".   The stdout becomes the contents of "Filename".
+
+Examples:
+
+#### Running a basic command
+
+```
+/somedir/dmesg f 444 root root dmesg
+```
+
+creates a file "/somedir/dmesg" containing the output from dmesg.
+
+#### Executing shell script
+
+```
+RELEASE f 444 root root \
+		if [ ! -e /tmp/ver ]; then \
+			echo 0 > /tmp/ver; \
+		fi; \
+                ver=`cat /tmp/ver`; \
+                ver=$((ver +1)); \
+                echo $ver > /tmp/ver; \
+                echo -n `cat /tmp/release`; \
+                echo "-dev #"$ver `date` "Build host" `hostname`
+```
+
+Creates a file RELEASE containing the release name, date, build host, and an
+incrementing version number.  The incrementing version is a side-effect of
+executing the shell script, and ensures every time Sqfstar is run a new version
+number is used without requiring any other shell scripting.
+
+The above example also shows that commands can be split across multiple lines
+using "\".  Obviously as the script will be presented to the shell as a single
+line, a semicolon is need to separate individual shell commands within the shell
+script.
+
+#### Reading from a device (or fifo/named socket)
+
+```
+input f 444 root root dd if=/dev/sda1 bs=1024 count=10
+```
+
+Copies 10K from the device /dev/sda1 into the file input.  Ordinarily Sqfstar
+given a device, fifo, or named socket will place that special file within the
+Squashfs filesystem, the above allows input from these special files to be
+captured and placed in the Squashfs filesystem.
+
+### 14.2 CREATING A BLOCK OR CHARACTER DEVICE
+
+Pseudo definition
+
+```
+Filename type mode uid gid major minor
+```
+
+Where type is either
+	b - for block devices, and
+	c - for character devices
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+For example:
+
+```
+/dev/chr_dev c 666 root root 100 1
+/dev/blk_dev b 666 0 0 200 200
+```
+
+creates a character device "/dev/chr_dev" with major:minor 100:1 and a block
+device "/dev/blk_dev" with major:minor 200:200, both with root uid/gid and a
+mode of rw-rw-rw.
+
+### 14.3 CREATING A DIRECTORY
+
+Pseudo definition
+
+```
+Filename d mode uid gid
+```
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+For example:
+
+```
+/pseudo_dir d 666 root root
+```
+
+creates a directory "/pseudo_dir" with root uid/gid and mode of rw-rw-rw.
+
+### 14.4 CREATING A SYMBOLIC LINK
+
+Pseudo definition
+
+```
+Filename s mode uid gid symlink
+```
+
+uid and gid can be either specified as a decimal number, or by name.
+
+Note mode is ignored, as symlinks always have "rwxrwxrwx" permissions.
+
+For example:
+
+```
+symlink s 0 root root example
+```
+
+Creates a symlink "symlink" to file "example" with root uid/gid.
+
+### 14.5 CREATING REFERENCES TO FILES
+
+The "f" Pseudo definition allows a regular file to be created from the output of
+a command (or shell).  Often this is used to reference a file outside the source
+directories by executing "cat", e.g.
+
+```
+README f 0555 0 0 cat /home/phillip/latest-version/README
+```
+
+Because this is a quite frequent use of the definition, alternative faster
+"File reference" or Hard Link Pseudo definitions exist:
+
+```
+README l pathname
+```
+
+and
+
+```
+README h pathname
+```
+
+If pathname was "/home/phillip/latest-version/README", then both will create a
+reference to "/home/phillip/latest-version/README", and obviously the
+timestamp/mode and owership will be used.
+
+The difference between the 'l' and 'h' definitions is in the handling of
+symbolic links, if the pathname points to a symbolic link, the 'l' definition
+won't follow it, and so you'll get a reference to the symbolic link, whereas
+the 'h' definition will follow it, and you'll get a reference to whatever
+the symbolic link points to.
+
+The definitions can also be used to create additional references to files within
+the source directories.  For instance if "phillip/latest/README" was a file
+being added to the filesystem, then
+
+```
+README l phillip/latest/README
+```
+
+Will create a Hard Link (and increment the nlink count on the inode).
+
+In both cases, the path to the file being referenced is the system filesystem
+path, and can be absolute (prefixed with /), or relative to the current working
+directory.
+
+There is an additional 'L' Pseudo definition, which closes a loophole in the
+above 'l' definition.  The 'l' Pseudo definition cannot create references or
+Hard Links to files created by Pseudo definitions, because by definition they do
+not exist in the system filesystem.
+
+with 'L' the referenced file is expected to be a Pseudo file, and in this case
+the path is taken to be from the root of the Squashfs filesystem being created,
+e.g.
+
+```
+char-dev c 0555 0 0 1 2
+
+link L char-dev
+```
+
+Will create a Hard Link named "link" to the character device called "char-dev"
+created by the previous Pseudo definition.
+
+### 14.6 CREATING SOCKETS/FIFOS
+
+Pseudo definition
+
+```
+filename i mode uid gid [s|f]
+```
+
+To create a Unix domain socket, 's' should be used, i.e.
+
+```
+filename i 0777 root root s
+```
+
+and to create a FIFO, 'f' should be used, i.e.
+
+```
+filename i 0777 root root f
+```
+
+### 14.7 ADDING EXTENDED ATTRIBUTES TO FILES
+
+Pseudo definition
+
+```
+filename x name=val
+```
+
+Will add the extended attribute <name\> to <filename\> with <val\> contents.  See
+Section 13 for a description of the <val\> formats supported.
+
+### 14.8 MODIFYING ATTRIBUTES OF AN EXISTING FILE
+
+Pseudo definition
+
+```
+Filename m mode uid gid
+```
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+For example:
+
+```
+dmesg m 666 root root
+```
+
+Changes the attributes of the file "dmesg" in the filesystem to have root
+uid/gid and a mode of rw-rw-rw, overriding the attributes obtained from the
+source filesystem.
+
+### 14.9 SPECIFYING A DEFAULT PSEUDO DIRECTORY DEFINITION
+
+The option
+
+```
+-pd <d mode uid gid>
+```
+
+Specifies a default pseudo directory which will be used in pseudo definitions if
+a directory in the pathname does not exist.  This also allows pseudo definitions
+to be specified without specifying all the directories in the pathname.  The
+definition should be quoted.
+
+For example this provides an alternative way of specifying any leading
+directories in a pseudo file definition.  We could create a pseudo file
+/dir1/dir2/file on the command line using no other sources like this:
+
+```
+% mksquashfs - image.sqfs -p "/ d 0777 0 0" -p "/dir1 d 0777 0 0"
+  -p "/dir1/dir2 d 0777 0 0" -p "/dir1/dir2/file f 0777 0 0 echo hello_world"
+```
+
+Here we have to create each directory explicitly including the root directory.
+
+The new ```-pd``` option allows us to specify a default pseudo directory and then
+just specify the pseudo definition for the file, leaving Mksquashfs to
+automatically create the leading directories:
+
+```
+% mksquashfs - image.sqfs -pd "d 0777 0 0" -p "/dir1/dir2/file f 0777 0 0 echo hello world"
+```
+
+## 15. EXTENDED PSEUDO FILE DEFINITIONS WITH TIMESTAMPS
+
+The Pseudo file definitions described above do not allow the timestamp of the
+created file to be specified, and the files will be timestamped with the current
+time.
+
+Extended versions of the Pseudo file definitions are supported which take a
+<time\> timestamp.  These are distinquished from the previous definitions by
+using an upper-case type character.  For example the "D" definition is identical
+to the "d" definition, but it takes a <time\> timestamp.
+
+The list of extended definitions are:
+
+```
+filename F time mode uid gid command
+filename D time mode uid gid
+filename B time mode uid gid major minor
+filename C time mode uid gid major minor
+filename S time mode uid gid symlink
+filename I time mode uid gid [s|f]
+filename M time mode uid gid
+```
+
+<time\> can be either an unsigned decimal integer (which represents the seconds
+since the epoch of 1970-01-01 00:00 UTC), or a "date string" which is parsed and
+converted into an integer since the epoch, by calling the "date" command.
+
+Because most date strings have spaces, they will need to be quoted, and if
+entered on the command line, these quotes will need to be protected from the
+shell by backslashes, i.e.
+
+```
+% mksquashfs dir image.sqsh -p "file D \"1 jan 1980\" 0777 phillip phillip"
+```
+
+Obviously anything "date" accepts as a valid string can be used, such as
+"yesterday", "last week" etc.
+
+## 15.1 SPECIFYING A DEFAULT PSEUDO DIRECTORY DEFINITION WITH TIMESTAMP
+
+The option
+
+```
+-pd <D time mode uid gid>
+```
+
+Specifies a default pseudo directory which will be used in pseudo definitions if
+a directory in the pathname does not exist.
+
+The upper-case D indicates this is an extended pseudo definition which takes
+a <time\> timestamp.  <time\> can be either an unsigned decimal integer or a
+"date string" which is parsed and converted into an integer by calling the
+"date" command.
+
+## 16. APPENDING TO SQUASHFS FILESYSTEMS
+
+Running Mksquashfs with the output file containing an existing Squashfs
+filesystem will add the source items to the existing filesystem.  By default,
+the source items are added to the existing root directory.
+
+To make this clear... An existing filesystem image contains root entries
+"old1", and "old2".  Source directory "/home/phillip/test" contains  "file1",
+"file2" and "dir1".
+
+example 1:
+
+```
+% mksquashfs /home/phillip/test image
+```
+
+Will create a new image with root entries "old1", "old2", "file1", "file2" and
+"dir1"
+
+example 2:
+
+```
+% mksquashfs /home/phillip/test image -keep-as-directory
+```
+
+Will create a new image with root entries "old1", "old2", and "test".  As shown
+in section 1, for single source directories ```-keep-as-directory``` adds the source
+directory rather than the contents of the directory.
+
+example 3:
+
+```
+% mksquashfs /home/phillip/test image -keep-as-directory -root-becomes original-root
+```
+
+Will create a new image with root entries "original-root", and "test".  The
+'-root-becomes' option specifies that the original root becomes a subdirectory
+in the new root, with the specified name.
+
+The append option with file duplicate detection, means squashfs can be used as a
+simple versioning archiving filesystem. A squashfs filesystem can be created
+with for example the linux-2.4.19 source.  Appending the linux-2.4.20 source
+will create a filesystem with the two source trees, but only the changed files
+will take extra room, the unchanged files will be detected as duplicates.
+
+## 17. APPENDING RECOVERY FILE FEATURE
+
+Recovery files are created when appending to existing Squashfs filesystems.
+This allows the original filesystem to be recovered if Mksquashfs aborts
+unexpectedly (i.e. power failure).
+
+The recovery files are called ```squashfs_recovery_xxx_yyy```, where ```xxx``` is the name
+of the filesystem being appended to, and ```yyy``` is a number to guarantee filename
+uniqueness (the PID of the parent Mksquashfs process).
+
+Normally if Mksquashfs exits correctly the recovery file is deleted to avoid
+cluttering the filesystem.  If Mksquashfs aborts, the ```-recover``` option can be
+used to recover the filesystem, giving the previously created recovery file as a
+parameter, i.e.
+
+```
+mksquashfs dummy image.sqsh -recover squashfs_recovery_image.sqsh_1234
+```
+
+The writing of the recovery file can be disabled by specifying the
+```-no-recovery``` option.
+
+## 18. MKSQUASHFS ACTIONS INTRODUCTION
+
+The Mksquashfs Actions code allows an "action" to be executed on a file if one
+or more "tests" succeed.  If you're familiar with the "find" command, then an
+action is similar to "-print", and a test is similar to say "-name" or "-type".
+
+To illustrate this it is useful to give two concrete examples.
+
+example 1: the fragment action
+
+```
+% mksquashfs /home/phillip/github github.sqsh -action "fragment(cfiles) @ name(*.[ch])" -action "fragment(ofiles) @ name(*.o)"
+```
+
+This example defines two "fragment actions" which control the packing of files
+within fragments.  Specifically, it creates a specialised fragment called
+"cfiles" which packs files matching the wildcard name "*.[ch]".
+
+It also creates another specialised fragment called "ofiles" which packs files
+matching the wilcard name "*.o".
+
+Producing specialised fragments which only pack files which match a range of
+tests, can produce better compression and/or I/O performance as it can optimise
+similarity or access patterns.  But it can also produce worse compression, and
+so you should always test the effect.
+
+Additionally, you should be able to see that an action definition is split into
+an action function before the "@", and one or more test functions after the @.
+Quoting is necessary here to protect it from interpretation by the shell.  Also
+the spacing before and after the "@" isn't necessary and is used here for added
+readability.
+
+example 2: the uncompressed action
+
+```
+% mksquashfs /home/phillip backup.sqsh -action "uncompressed @ ( name(*.jpg) || name(*.mpg) ) || ( name(*.img) && filesize(+1G) )"
+```
+
+This is a more complex example.  It tells Mksquashfs to not try and compress any
+file which matches the wildcard names "*.jpg" and "*.mpg".  But it also tells
+Mksquashfs not to try and compress files which match the wildcard name "*.img"
+and are also 1 Gigabyte in size or larger.
+
+This example introduces the fact that tests can be combined using the logical
+operators && (and), || (or) and ! (not), and can be bracketed.
+
+Please see the ACTIONS-README file for syntax and extra information.
+
+## 19. MISCELLANEOUS OPTIONS
+
+The ```-info``` option displays the files/directories as they are compressed and
+added to the filesystem.  The original uncompressed size of each file is
+printed, along with DUPLICATE if the file is a duplicate of a file in the
+filesystem.
+
+The ```-info-file``` option does the same except that the output is to a file rather
+than to stdout.  This allows the -info-file option to be used together with the
+progressbar.
+
+The ```-nopad``` option informs Mksquashfs to not pad the filesystem to a 4K multiple.
+This is performed by default to enable the output filesystem file to be mounted
+by loopback, which requires files to be a 4K multiple.  If the filesystem is
+being written to a block device, or is to be stored in a bootimage, the extra
+pad bytes are not needed.
+
+# unsquashfs and mksquashfs: SQFSCAT 4.7.3 - A tool to output files to stdout
+
+This file describes how to use Sqfscat, and it has the following sections:
+
+1. Introduction and basic usage
+2. Getting help and displaying Sqfscat options
+3. Errors and exit code
+
+### 1. INTRODUCTION AND BASIC USAGE
+
+Sqfscat allows you to "cat" files to STDOUT from a Squashfs filesystem
+without mounting it.  It can read all official Squashfs filesystems.
+
+Sqfscat uses the following arguments
+
+```
+sqfscat [OPTIONS] FILESYSTEM [list of files to cat to stdout]
+```
+
+Where FILESYSTEM is the name of the input Squashfs filesystem.  This can be a
+file or a block device.
+
+The most simple usage is to give a filesystem and a file to cat on the command
+line:
+
+```
+% sqfscat image.sqfs dir/file
+```
+
+This will cat the contents of file "/dir/file" to stdout.
+
+example 2:
+
+Multiple files can be specified on the command line, and they will be output in
+turn to stdout.
+
+```
+% sqfscat image.sqfs file1 file2
+```
+
+If any of the files given on the command line does not result in a regular file,
+Sqfscat will throw an error, but will continue to output the remaining
+files on the command line.  This follows the behaviour of "cat", for example:
+
+```
+% sqfscat image.sqfs dir Hello_World
+cat: /dir is a directory
+Hello World!
+```
+
+example 3:
+
+Sqfscat supports wildcards and it will output the contents of any file that
+matches, e.g.
+
+```
+% sqfscat image.sqfs "*.[ch]"
+```
+
+Will output the contents of all the files in the root directory that match the
+wildcard pattern *.[ch], to stdout, for example hello.c, hello.h, world.c,
+world.h.
+
+Note: when passing wildcarded names to Sqfscat, they should be quoted (as in
+the above example), to ensure that they are not processed by the shell.
+
+### 2. GETTING HELP AND DISPLAYING SQFSCAT OPTIONS
+
+Sqfscat has fairly detailed built-in help information describing the
+available options.  Running:
+
+```
+% sqfscat -help
+```
+
+Will display the following summary of the help options and information
+available:
+
+```
+SYNTAX: sqfscat [OPTIONS] FILESYSTEM [list of files to cat to stdout]
+
+Run
+  "sqfscat -help-option <regex>" to get help on all options matching <regex>
+
+Or run
+  "sqfscat -help-section <section-name>" to get help on these sections
+        SECTION NAME            SECTION
+        runtime                 Runtime options:
+        filter                  Filter options:
+        help                    Help options:
+        environment             Environment:
+        exit                    Exit status:
+        extra                   See also (extra information elsewhere):
+        decompressors           Decompressors available:
+
+Or run
+  "sqfscat -help-all" to get help on all the sections
+```
+
+#### 2.1. PAGER environment variable
+
+By default the tools try pager, /usr/bin/pager, less, /usr/bin/less, more,
+/usr/bin/more, cat and /usr/bin/cat in that order.
+
+The pager used can be over-ridden using the PAGER environment variable.  If the
+filename given by PAGER doesn't contain slashes, the PATH environment variable
+will be used to locate it, otherwise it will be treated as a pathname.
+
+### 3. ERRORS and EXIT CODE
+
+If Sqfscat encounters fatal errors such as I/O error or filesystem corruption,
+it will abort immediately, and return an exit code of 1.
+
+If it skipped a file because it wasn't a regular file, or it wasn't in the
+filesystem, it will return an exit code of 2.
+
+Otherwise a success exit code of 0 will be returned.
+
+# unsquashfs and mksquashfs: SQFSTAR 4.7.3 - A tool to create a Squashfs filesystem from a TAR archive
+
+This file describes how to use Sqfstar, and it has the following sections:
+
+1. Introduction and basic usage
+2. Getting help and displaying Sqfstar options
+3. Changing compression algorithm and compression specific options
+4. Changing global compression defaults used in sqfstar
+5. Building reproducible filesystem images
+6. Specifying the UIDs/GIDs used in the filesystem
+7. Specifying the file permissions used in the filesystem
+8. Excluding files from the filesystem
+9. Reducing CPU and I/O usage
+10. Filtering and adding extended attributes (xattrs)
+11. Pseudo file support
+12. Extended pseudo file definitions with timestamps
+13. Miscellaneous options
+
+### 1. INTRODUCTION AND BASIC USAGE
+
+Sqfstar will read an uncompressed TAR archive from standard in, and it will
+create a Squashfs filesystem from it.  If a TAR archive is compressed it
+should be piped through a decompressor utility and then input into Sqfstar.
+
+Sqfstar supports V7, ustar, bsdtar (libarchive), GNU tar and PAX extensions.
+Sparse file extensions are supported, including the "old GNU format, type S",
+and PAX formats, Versions 0.0, 0.1 and the current 1.0.
+
+Sqfstar supports extended attributes, and recognises the SCHILY xattr
+PAX extension (used by GNU tar), and the LIBARCHIVE xattr PAX extension
+(used by bsdtar).
+
+Sqfstar uses the following arguments
+
+```
+sqfstar [OPTIONS] FILESYSTEM [list of exclude dirs/files]
+```
+
+Where FILESYSTEM is the name of the output filesystem.  This can be a file or a
+block device.  If the file already exists or it is a block device Sqfstar will
+refuse to write to it, unless the -force option is specified.
+
+Most simple usage is to read an uncompressed tar file from stdin.
+
+```
+% sqfstar image.sqfs < archive.tar
+```
+
+This will create a Squashfs image from archive.tar, using defaults (gzip
+compression, 128K blocks).
+
+example 2:
+
+As previous example, but use XZ compression and 1Mbyte block sizes.
+
+```
+% sqfstar -comp xz -b 1M image.sqfs < archive.tar
+```
+
+example 3:
+
+Uncompress a tar archive to stdout, and pipe the result to Sqfstar.
+
+```
+% zcat archive.tgz | sqfstar image.sqfs
+```
+
+example 4:
+
+Tar files do not supply a definition for the root directory, and the default is
+to make the directory owned/group owned by the user running Sqfstar.  This
+example explicitly sets the ownership/group ownership to root.
+
+```
+% sqfstar -root-uid 0 -root-gid 0 image.sqfs < archive.tar
+```
+
+example 5:
+
+The default permissions for the root directory is 0777 (rwxrwxrwx).  This
+example sets the permissions to 0755 (rwxr-xr-x).
+
+```
+% sqfstar -root-mode 0755 image.sqfs < archive.tar
+```
+
+example 6:
+
+Files can be excluded from the Squashfs filesystem by putting them at the
+end of the command line.
+
+```
+% sqfstar image.sqsh dir1/file1 dir2/file2 < archive.tar
+```
+
+This creates a Squashfs image but excludes the files "dir1/file1" and
+"dir2/file2".
+
+example 7:
+
+Files anywhere in the filesystem can be excluded by prefixing with ... (which
+means not anchored to a particular directory)
+
+```
+% sqfstar image.sqsh "... *.[ch]" < archive.tar
+```
+
+This creates a Squashfs image with all files matching "*.[ch]" excluded.
+
+### 2. GETTING HELP AND DISPLAYING SQFSTAR OPTIONS
+
+Sqfstar has fairly detailed built-in help information describing the available
+options:  Running:
+
+```
+% sqfstar help
+```
+
+Will display the following summary of the help options and information
+available:
+
+```
+SYNTAX: sqfstar [OPTIONS] FILESYSTEM [list of exclude dirs/files]
+
+Run
+  "sqfstar -help-option <regex>" to get help on all options matching <regex>
+
+Or run
+  "sqfstar -help-section <section-name>" to get help on these sections
+        SECTION NAME            SECTION
+        compression             Filesystem compression options:
+        build                   Filesystem build options:
+        time                    Filesystem time options:
+        perms                   Filesystem permissions options:
+        pseudo                  Filesystem pseudo options:
+        xattrs                  Filesystem extended attribute (xattrs) options:
+        runtime                 Sqfstar runtime options:
+        expert                  Expert options (these may make the filesystem unmountable):
+        help                    Help options:
+        misc                    Miscellaneous options:
+        pseudo-defs             Pseudo file definition format:
+        symbolic                Symbolic mode specification:
+        environment             Environment:
+        exit                    Exit status:
+        extra                   See also (extra information elsewhere):
+
+Or run
+  "sqfstar -help-all" to get help on all the sections
+```
+
+For example to get a list of all the options that operate on uids and gids, you
+could do
+
+```
+% sqfstar -help-option "uid|gid"
+-root-uid <user>        set root directory owner to specified <user>, <user> can
+                        be either an integer uid or user name
+-root-gid <group>       set root directory group to specified <group>, <group>
+                        can be either an integer gid or group name
+-force-uid <user>       set all file and directory uids to specified <user>,
+                        <user> can be either an integer uid or user name
+-force-gid <group>      set all file and directory gids to specified <group>,
+                        <group> can be either an integer gid or group name
+-uid-gid-offset <value> offset all uid and gids by specified <value>.  <value>
+                        should be a positive integer
+-default-uid <user>     tar files often do not store uids for intermediate
+                        directories.  This option sets the default directory
+                        owner to <user>, rather than the user running Sqfstar.
+                        <user> can be either an integer uid or user name.  This
+                        also sets the root directory uid
+-default-gid <group>    tar files often do not store gids for intermediate
+                        directories.  This option sets the default directory
+                        group to <group>, rather than the group of the user
+                        running Sqfstar.  <group> can be either an integer gid
+                        or group name.  This also sets the root directory gid
+-pd <d mode uid gid>    specify a default pseudo directory which will be used in
+                        pseudo definitions if a directory in the pathname does
+                        not exist.  This also allows pseudo definitions to be
+                        specified without specifying all the directories in the
+                        pathname.  The definition should be quoted
+
+```
+
+### 2.1 -help-section <section\>
+
+The -help-section option displays the section that matches the <section\> name.
+If <section\> does not exactly match a section name, it is treated as a regular
+expression, and all section names that match are displayed.  Finally, if
+<section\> is "list", a list of sections and their names is displayed.
+
+For example:
+
+```
+% sqfstar -help-section compression
+Filesystem compression options:
+-b <block-size>         set data block to <block-size>.  Default 128 Kbytes.
+                        Optionally a suffix of K, KB, Kbytes or M, MB, Mbytes
+                        can be given to specify Kbytes or Mbytes respectively
+-comp <comp>            select <comp> compression.  Run -help-comp <comp> to get
+                        compressor options for <comp>, or <all> for all the
+                        compressors.
+                        Compressors available:
+                                gzip (default)
+                                lzo
+                                lz4
+                                xz
+                                zstd
+-noI                    do not compress inode table
+-noId                   do not compress the uid/gid table (implied by -noI)
+-noD                    do not compress data blocks
+-noF                    do not compress fragment blocks
+-noX                    do not compress extended attributes
+-no-compression         do not compress any of the data or metadata.  This is
+                        equivalent to specifying -noI -noD -noF and -noX
+```
+
+Will display the compression options section.
+
+Using regular expression matching section names can be abbreviated, for example
+"comp" will also display the compression options section.  But, it also means
+multiple sections can be displayed, for example:
+
+```
+% sqfstar -help-section "comp|build"
+Filesystem compression options:
+-b <block-size>         set data block to <block-size>.  Default 128 Kbytes.
+                        Optionally a suffix of K, KB, Kbytes or M, MB, Mbytes
+                        can be given to specify Kbytes or Mbytes respectively
+-comp <comp>            select <comp> compression.  Run -help-comp <comp> to get
+                        compressor options for <comp>, or <all> for all the
+                        compressors.
+                        Compressors available:
+                                gzip (default)
+                                lzo
+                                lz4
+                                xz
+                                zstd
+-noI                    do not compress inode table
+-noId                   do not compress the uid/gid table (implied by -noI)
+-noD                    do not compress data blocks
+-noF                    do not compress fragment blocks
+-noX                    do not compress extended attributes
+-no-compression         do not compress any of the data or metadata.  This is
+                        equivalent to specifying -noI -noD -noF and -noX
+
+Filesystem build options:
+-reproducible           build filesystems that are reproducible (default)
+-not-reproducible       build filesystems that are not reproducible
+-exports                make the filesystem exportable via NFS
+-no-sparse              do not detect sparse files
+-no-fragments           do not use fragments
+-no-tailends            do not pack tail ends into fragments
+-no-duplicates          do not perform duplicate checking
+-no-hardlinks           do not hardlink files, instead store duplicates
+-regex                  allow POSIX regular expressions to be used in exclude
+                        dirs/files
+-ignore-zeros           allow tar files to be concatenated together and fed to
+                        Sqfstar.  Normally a tarfile has two consecutive 512
+                        byte blocks filled with zeros which means EOF and
+                        Sqfstar will stop reading after the first tar file on
+                        encountering them. This option makes Sqfstar ignore the
+                        zero filled blocks
+-ef <exclude-file>      list of exclude dirs/files.  One per line
+```
+
+Will display the compression options and build options sections.
+
+### 2.2. PAGER environment variable
+
+By default the tools try pager, /usr/bin/pager, less, /usr/bin/less, more,
+/usr/bin/more, cat and /usr/bin/cat in that order.
+
+The pager used can be over-ridden using the PAGER environment variable.  If the
+filename given by PAGER doesn't contain slashes, the PATH environment variable
+will be used to locate it, otherwise it will be treated as a pathname.
+
+### 3. CHANGING COMPRESSION ALGORITHM AND COMPRESSION SPECIFIC OPTIONS
+
+By default Sqfstar will compress using the GZIP compression algorithm.  This
+algorithm offers a good trade-off between compression ratio, and memory and time
+taken to decompress.
+
+Squashfs also supports LZ4, LZO, XZ and ZSTD compression.  LZO offers worse
+compression ratio than GZIP, but is faster to decompress.  XZ offers better
+compression ratio than GZIP, but at the expense of greater memory and time
+to decompress (and significantly more time to compress).  LZ4 is similar
+to LZO.  ZSTD has been developed by Facebook, and aims to compress well and
+be fast to decompress.  You should experiment with the compressors to
+see which is best for you.
+
+If you're not building the squashfs-tools and kernel from source, then the tools
+and kernel may or may not have been built with support for LZ4, LZO, XZ or ZSTD
+compression.
+
+The compression algorithms supported by the build of Sqfstar can be found by
+typing:
+
+```
+% sqfstar -help-comp list
+        gzip (default)
+        lzo
+        lz4
+        xz
+        zstd
+```
+
+The list of compressor specific options for a compressor can be found by typing
+```sqfstar -help-comp <compressor>```, for example:
+
+```
+% sqfstar -help-comp xz
+sqfstar: compressor "xz".  Options supported:
+          -Xbcj filter1,filter2,...,filterN
+                Compress using filter1,filter2,...,filterN in turn (in addition
+                to no filter), and choose the best compression.  Available
+                filters: x86, arm, armthumb, arm64, powerpc, sparc, ia64, riscv
+          -Xdict-size <dict-size>
+                Use <dict-size> as the XZ dictionary size.  The dictionary size
+                can be specified as a percentage of the block size, or as an
+                absolute value.  The dictionary size must be less than or equal
+                to the block size and 8192 bytes or larger.  It must also be
+                storable in the xz header as either 2^n or as 2^n+2^(n+1).
+                Example dict-sizes are 75%, 50%, 37.5%, 25%, or 32K, 16K, 8K
+                etc.
+```
+
+The compression specific options for all compressors can be found by typing
+```sqfstar -help-comp all```.
+
+The compression specific options are, obviously, specific to the compressor in
+question, and the compressor documentation and web sites should be consulted to
+understand their behaviour.  In general the Sqfstar compression defaults for
+each compressor are optimised to give the best performance for each compressor,
+where what constitutes best depends on the compressor.  For GZIP/XZ best means
+highest compression, for LZO/LZ4 best means a tradeoff between compression and
+(de)-compression overhead (LZO/LZ4 by definition are intended for weaker
+processors).
+
+## 4. CHANGING GLOBAL COMPRESSION DEFAULTS USED IN SQFSTAR
+
+There are a large number of options that can be used to control the compression
+in Sqfstar.  By and large the defaults are the most optimum settings and should
+rarely need to be changed.
+
+Note, this does not apply to the block size, increasing the block size from
+the default of 128 Kbytes will increase compression (especially for the XZ and
+ZSTD compressors) and should increase I/O performance too.  However, a block
+size of greater than 128 Kbytes may increase latency in certain cases (where the
+filesystem contains lots of fragments, and no locality of reference is
+observed).  For this reason the block size default is configured to the less
+optimal 128 Kbytes.  Users should experiment with 256 Kbyte sizes or above.
+
+The ```-b``` option allows the block size to be selected, both "K" and "M" postfixes
+are supported, this can be either 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K or
+1M bytes.
+
+The ```-noI```, ```-noD```, ```-noF``` and ```-noX``` options can be used to force Mksquashfs to not
+compress inodes (metadata), data, fragments and extended attributes
+respectively.  The ```-no-compression``` option generates an uncompressed filesystem,
+and it is equivalent to specifying all of the -noI, -noD, -noF and -noX options.
+
+The ```-no-fragments``` option tells Sqfstar to not generate fragment blocks.  A
+fragment block consists of multiple small files (all smaller than the block
+size) packed and compressed together.  This produces much better compression
+than storing and compressing these files separately.  It also typically
+improves I/O as multiple files in the same directory are read at the same time.
+You don't want to enable this option unless you fully understand the effects.
+
+The ```-no-tailends``` option tells Sqfstar to not pack file tailends into fragment
+blocks.  Normally a file will not be a multiple of the block size, and so
+there were always be a tail which doesn't fit fully into a data block.  This
+tailend is by default packed into fragment blocks.  Enabling this option will
+reduce compression.
+
+The ```-no-duplicates``` option tells Sqfstar to not check the files being added to
+the filesystem for duplicates.  This can result in quicker filesystem generation
+although obviously compression will suffer badly if there is a lot of duplicate
+files.
+
+## 5. BUILDING REPRODUCIBLE FILESYSTEM IMAGES
+
+If you want Sqfstar to generate an identical (byte for byte) filesystem on
+every run, then the following conditions have to be true:
+
+1. The filesystem source data has to be the same,
+2. The timestamps (and other metadata such as permissions), must be the same,
+3. The root directory timestamp (and other metadata), must be the same,
+4. The filesystem make time (stored in the super-block) must be the same.
+
+Due to point 4, every time you run Sqfstar, the filesystem will be different,
+even if everything else is the same.  But less obviously, Sqfstar has to
+fabricate a root directory because tar files do not contain one, and so the
+timestamp of the root directory will also change on every run.
+
+To avoid the above, previous versions introduced the -mkfs-time <time\>, and
+-root-time <time\> options:
+
+```
+% sqfstar -mkfs-time 0 -root-time 0 image.sqfs < tarfile
+```
+
+Will generate a filesystem image where the timestamps (that will change) have
+been set to 0 (the start of the epoch 1970-01-01).
+
+But a problem with this (for many people) is that it ensures reproducibility by
+losing information and functionality, akin to using a sledgehammer to crack a
+nut.  With a filesystem make time of 0, it is no longer possible to discover the
+difference between one filesystem and another without looking at the content, or
+know how old the filesystem is without looking at the content either.
+
+Due to this, this release introduces new variants of -mkfs-time, and -root-time.
+It also introduces a new variant of -all-time, while also renaming it to
+-inode-time.  Lastly, there are some new easy to remember shorthand options
+added.
+
+### 5.1 -mkfs-time, -root-time and -inode-time options with a timestamp
+-------------------------------------------------------------------
+
+#### 5.1.1 -mkfs-time <time\>
+
+Set mkfs time to <time\>.  Time can be an integer which is the seconds since
+the epoch of 1970-01-01 00:00:00 UTC), or a date string as recognised by the
+"date" command.
+
+#### 5.1.2 -root-time <time\>
+
+Set root directory timestamp to <time\>.  Time can be an integer which is the
+seconds since the epoch of 1970-01-01 00:00:00 UTC), or a date string as
+recognised by the "date" command.
+
+#### 5.1.3 -inode-time <time\>
+
+This option has been renamed from -all-time [^1] in previous versions because
+all-time was a misnomer (it sets all the inode timestamps, but not also the
+filesystem make time as the name suggests).
+
+Set all file timestamps to <time\>.  Time can be an integer which is the seconds
+since the epoch of 1970-01-01 00:00:00 UTC), or a date string as recognised by
+the "date" command.
+
+[^1]: the name -all-time is still recognised for backwards compatibility.
+
+### 5.2 New -mkfs-time, -root-time and -inode-time variants
+
+#### 5.2.1 -mkfs-time inode
+
+This sets the filesystem make time to the latest inode timestamp in the
+tar file.  Because this is a relative value (rather than absolute), it ensures
+the filesystem is identical on multiple runs of Sqfstar if the content
+doesn't change, it also allows filesystems with newer content to be
+distinquished using the filesystem make time, and if the timestamps are updated
+(due to changed content) this will produce a newer filesystem make time.
+
+In effect this is a more nuanced way of producing reproducibility than an
+absolute value.  Also the latest inode timestamp is taken from the tar file,
+ignoring any fabricated timestamps (e.g. root directory), and all fabricated
+timestamps are set to the latest inode value too.  This means the -root-time
+option is no longer necessary if the -mkfs-time inode option is used.
+
+#### 5.2.2 -root-time inode
+
+This sets the root directory timestamp to the latest inode timestamp in the
+tar file.  If -mkfs-time inode is specified this option is no longer
+necessary.
+
+#### 5.2.3 -inode-time inode
+
+This sets all the inode timestamps to the latest inode timestamp in the
+tar file.  I doubt there are many use-cases for this, but it keeps the
+functionality matching between options.
+
+### 5.3 New easier to remember shorthand options
+
+#### 5.3.1 -repro
+
+This option makes Sqfstar build a reproducible filesystem image.  This is
+equivalent to -mkfs-time inode, which achieves reproducibility by setting the
+filesystem build time to the latest inode timestamp.  Obviously the image won't
+be reproducible if the timestamps or content changes.
+
+#### 5.3.2 -repro-time <time\>
+
+This option makes Sqfstar build a reproducible filesystem image.  This is
+equivalent to specifying -mkfs-time <time\> and -inode-time <time\>, which
+achieves reproducibility by setting all timestamps to <time\>.  This option can
+be used in cases where timestamps may change, and where -repro cannot be used
+for this reason.
+
+### 5.4 the environment variable SOURCE_DATE_EPOCH
+
+As an alternative to the above command line options, you can set the environment
+variable SOURCE_DATE_EPOCH to a time value.
+
+This value will be used to set the mkfs time.  Also any file timestamps which
+are after SOURCE_DATE_EPOCH will be clamped to SOURCE_DATE_EPOCH.
+
+See https://reproducible-builds.org/docs/source-date-epoch/ for more
+information.
+
+## 6. SPECIFYING THE UIDs/GIDs USED IN THE FILESYSTEM
+
+By default files in the generated filesystem use the ownership of the file
+stored in the TAR archive.  TAR archives depending on the TAR format stores
+ownership in two ways.  The early V7 format only stored a numeric UID and GID.
+If Sqfstar is reading a V7 archive these are used.  Later ustar and PAX
+archives can also store a string user name and group name.  If these are
+present and are recognised by the system (i.e. can be mapped to a UID and GID),
+their UID and GID is used.  If a user name or group name is not recognised
+by the system, the numeric UID or GID is used.
+
+The ```-all-root``` option forces all file UIDs/GIDs in the generated Squashfs
+filesystem to be root.  This allows root owned filesystems to be built without
+root access on the host machine.
+
+The ```-force-uid <user>``` option forces all files in the generated Squashfs
+filesystem to be owned by the specified ```user```.   The ```user``` can be specified either by name (i.e. "root") or by numeric UID.
+
+The ```-force-gid <group>``` option forces all files in the generated Squashfs
+filesystem to be group owned by the specified ```group```.  The group can be specified either by name (i.e "root") or by numeric GID.
+
+For example:
+
+```
+% sqfstar -force-uid phillip -force-gid phillip image.sqfs < tarfile
+```
+
+Will set all file and directory ownership and group ownership to ```phillip```.
+
+## 7. SPECIFYING THE FILE PERMISSIONS USED IN THE FILESYSTEM
+
+By default files and directories in the generated filesystem inherit the
+permissions of the files and directories in the TAR archive.  However, Sqfstar
+provides a number of options which can be used to override the permissions.
+
+The ```-force-file-mode <mode>``` option sets all the file (non directories)
+permissions to <mode\>.  <Mode\> can be symbolic or octal (see the next subsection
+for the Symbolic mode specification).  The octal mode sets the permissions to
+that value, and the symbolic mode specification can either set the permissions,
+or add or subtract permissions from the existing file permissions.
+
+The ```-force-dir-mode <mode>``` option sets all the directory permissions to
+<mode\>.  <Mode\> can be symbolic or octal (see the next subsection for the
+Symbolic mode specification).  The octal mode sets the permissions to that
+value, and the symbolic mode specification can either set the permissions, or
+add or subtract permissions from the existing directory permissions.
+
+The reason why the options are split into two, one that acts on files and one
+that acts on directories, is because the permission bits have different
+semantics for files and directories.  For example the 'x' bit means execute for
+files and search for directories.  Hence you might want to ensure the 'x'
+bit is set for directories for user/group/other but not want to make all files
+executable.
+
+Some examples:
+
+```
+% sqfstar -force-dir-mode 0700 image.sqfs < archive.tar
+```
+
+Will set all directory permissions to drwx------, or read, write and search
+for owner, and nothing for everyone else.
+
+```
+% sqfstar -force-file-mode 0666 image.sqfs < archive.tar
+```
+
+Will set all file permissions to -rw-rw-rw-, or read and write by everyone,
+but executable by no-one.
+
+```
+% sqfstar -force-file-mode go-w,u+rw image.sqfs < archive.tar
+```
+
+Will modify each file's permissions, by removing write ('w') for group and
+other, but also ensure the owner can read and write to the files by adding 'r'
+and 'w'.
+
+### 7.1 SYMBOLIC MODE SPECIFICATION
+
+The symbolic mode is of the format ```[ugoa]*[[+-=]PERMS]+```.  PERMS = ```[rwxXst]+``` or
+```[ugo]```, and the sequence can be repeated separated with commas.
+
+A combination of the letters ugoa specify which permission bits will be
+affected, ```u``` means user, ```g``` means group, ```o``` means other, and ```a``` means all or ugo.
+
+The next letter is ```+```, ```-``` or ```=```.  The letter ```+``` means add to the existing permission
+bits, ```-``` means remove the bits from the existing permission bits, and ```=``` means set
+the permission bits.
+
+The permission bits (PERMS) are a combination of ```[rwxXst]``` which
+sets/adds/removes those bits for the specified ugoa combination, ```r``` means read, ```w```
+means write and ```x``` means execute for files or search for directories.  ```X``` has a
+special meaning, if the file is a directory it is equivalent to ```x``` or search, but
+if it is a non-directory, it only takes effect if execute is already set for
+user, group or other.  The ```s``` flag sets user or group ID on execution, and the ```t```
+flag on a directory sets restricted deletion, or historically made the file
+sticky if a non-directory.
+
+The permission bits can also be ```u```, ```g``` or ```o```, which takes the permission bits from
+the user, group or other of the file respectively.
+
+## 8. EXCLUDING FILES FROM THE FILESYSTEM
+
+Sqfstar can exclude files from the TAR archive, so that they don't appear in
+the Squashfs filesystem.  Exclude files can be directly specified on
+the command line (immediately after the FILESYSTEM argument), or the ```-ef```
+option can be used to specify an exclude file, with one exclude file per line.
+
+Exclude files by default use wildcard matching (globbing) and can match on
+more than one file (if wildcards are used).  Regular expression matching
+can be used instead by specifying the ```-regex``` option.  In most cases wildcards
+should be used rather than regular expressions because wildcard matching
+behaviour is significantly easier to understand!
+
+In addition to wildcards/regex expressions, exclude files can be "anchored" or
+"non-anchored".  An anchored exclude is one which matches from the root of the
+directory and nowhere else, a non-anchored exclude matches anywhere.  For
+example given the directory hierarchy "a/b/c/a/b", the anchored exclude "a/b"
+will match "a/b" at the root of the directory hierarchy, but it will not match
+the "/a/b" sub-directory within directory "c", whereas a non-anchored exclude
+would.
+
+A couple of examples should make this clearer.
+
+#### Anchored excludes
+
+```
+% sqfstar image.sqsh 'test/*.gz' < archive.tar
+```
+
+This excludes all files matching "*.gz" in the top level directory "test".
+
+```
+% sqfstar image.sqsh '*/[Tt]est/example*' < archive.tar
+```
+
+This excludes all files beginning with "example" inside directories called "Test" or "test", that occur inside any top level directory.
+
+Using extended wildcards, negative matching is also possible.
+
+```
+% sqfstar image.sqsh 'test/!(*data*).gz' < archive.tar
+```
+
+This excludes all files matching "*.gz" in top level directory "test", except those with "data" in the name.
+
+#### Non-anchored excludes
+
+By default excludes match from the top level directory, but it is
+often useful to exclude a file matching anywhere in the source directories.
+For this non-anchored excludes can be used, specified by pre-fixing the
+exclude with ```...```.
+
+Examples:
+
+```
+% sqfstar image.sqsh '... *.gz' < archive.tar
+```
+
+Exclude files matching "*.gz" anywhere in the source directories.
+     For example this will match "example.gz", "test/example.gz", and
+     "test/test/example.gz".
+
+```
+% sqfstar image.sqsh '... [Tt]est/*.gz' < archive.tar
+```
+
+Exclude files matching "*.gz" inside directories called "Test" or
+     "test" that occur anywhere in the source directories.
+
+Again, using extended wildcards, negative matching is also possible.
+
+```
+% sqfstar image.sqsh '... !(*data*).gz' < archive.tar
+```
+
+Exclude all files matching "*.gz" anywhere in the source directories,
+     except those with "data" in the name.
+
+## 9. REDUCING CPU AND I/O USAGE
+
+By default Sqfstar will use all the CPUs available to compress and create the
+filesystem, and will read from the TAR archive and write to the output
+filesystem as fast as possible.  This maximises both CPU usage and I/O.
+
+Sometimes you don't want Sqfstar to use all CPU and I/O bandwidth.  For those
+cases Sqfstar supports two complementary options, ```-processors``` and ```-throttle```.
+
+The ```-processors``` option can be used to reduce the number of parallel compression
+threads used by Sqfstar.  Reducing this to 1 will create the minimum number of
+threads, and this will reduce CPU usage, and that in turn will reduce I/O
+(because CPUs are normally the bottleneck).
+
+The ```-throttle``` option reduces the speed Sqfstar reads from the TAR archive.
+The value is a percentage (obviously from 1 - 100), and 50 will reduce the
+read rate by half (the read thread will spend half its time idling), and 75
+by three quarters.  Reducing the speed of I/O will also reduce the CPU
+usage as there is insufficient data rate to use all cores.
+
+Which option should you use?  Both will effectively reduce CPU and I/O in
+normal cases where intensive use is being made of both I/O and CPUs.  But
+in edge cases there can be an imbalance where reducing one has no effect, or
+it can't be reduced any further.  For instance when there is only 1 or 2 cores
+available, setting -processors to the minimum of 1 may still use too much
+CPU.  Additionally if your input source is slow Sqfstar may still max it out
+with -processors set to the minimum of 1.  In this case you can use -throttle
+in addition to -processors or on its own.
+
+## 10. FILTERING AND ADDING EXTENDED ATTRIBUTES (XATTRs)
+
+Sqfstar has a number of options which allow extended attributes (xattrs) to be
+filtered from the TAR archive or added to the created Squashfs filesystem.
+
+The ```-no-xattrs``` option removes any extended attributes which may exist in the
+TAR archive, and creates a filesystem without any extended attributes.
+
+The ```-xattrs-exclude``` option specifies a regular expression (regex), which
+removes any extended attribute that matches the regular expression from all
+files.  For example the regex '^user.' will remove all User extended attributes.
+
+The ```-xattrs-include``` option instead specifies a regular expression (regex)
+which includes any extended attribute that matches, and removes anything
+that does't match.  For example the regex ```^user.``` will only keep User
+extended attributes and anything else will be removed.
+
+Sqfstar also allows you to add extended attributes to files in the Squashfs
+filesystem using the ```-xattrs-add``` option.  This option takes an xattr name and
+value pair separated by the ```=``` character.
+
+The extended attribute name can be any valid name and can be in the namespaces
+security, system, trusted, or user.  User extended attributes are added to files
+and directories (see man 7 xattr for explanation), and the others are added to
+all files.
+
+The extended attribute value by default will be treated as binary (i.e. an
+uninterpreted byte sequence), but it can be prefixed with ```0s```, where it will be
+treated as base64 encoded, or prefixed with ```0x```, where it will be treated as
+hexidecimal.
+
+Obviously using base64 or hexidecimal allows values to be used that cannot be
+entered on the command line such as non-printable characters etc.  But it
+renders the string non-human readable.  To keep readability and to allow
+non-printable characters to be entered, the ```0t``` prefix is supported.  This
+encoding is similar to binary encoding, except backslashes are specially
+treated, and a backslash followed by three octal digits can be used to encode
+any ASCII character, which obviously can be used to encode non-printable values.
+
+The following four command lines are equivalent
+
+```
+% sqfstar -xattrs-add "user.comment=hello world" image.sqfs
+% sqfstar -xattrs-add "user.comment=0saGVsbG8gd29ybGQ=" image.sqfs
+% sqfstar -xattrs-add "user.comment=0x68656c6c6f20776f726c64"
+% sqfstar -xattrs-add "user.comment=0thello world" image.sqfs
+```
+
+Obviously in the above example there are no non-printable characters and so
+the ```0t``` prefixed string is identical to the first line.  The following three
+command lines are identical, but where the space has been replaced by the
+non-printable NUL '\0' (null character).
+
+```
+% sqfstar -xattrs-add "user.comment=0thello\000world" image.sqfs
+% sqfstar -xattrs-add "user.comment=0saGVsbG8Ad29ybGQ=" image.sqfs
+% sqfstar -xattrs-add "user.comment=0x68656c6c6f00776f726c64" image.sqsh
+```
+
+## 11. PSEUDO FILE SUPPORT
+
+Sqfstar supports pseudo files, these allow files, directories, character
+devices, block devices, fifos, symbolic links, hard links and extended
+attributes to be specified and added to the Squashfs filesystem being built,
+rather than requiring them to be present in the TAR archive.  This, for example,
+allows device nodes to be added to the filesystem without requiring root access.
+
+Pseudo files also support "dynamic pseudo files" and a modify operation.
+Dynamic pseudo files allow files to be dynamically created when Sqfstar
+is run, their contents being the result of running a command or piece of
+shell script.  The modifiy operation allows the mode/uid/gid of an existing
+file in the source filesystem to be modified.
+
+Two Sqfstar options are supported, ```-p``` allows one pseudo file to be specified
+on the command line, and ```-pf``` allows a pseudo file to be specified containing a
+list of pseduo definitions, one per line.
+
+### 11.1 CREATING A DYNAMIC FILE
+
+Pseudo definition
+
+```
+Filename f mode uid gid command
+```
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+command can be an executable or a piece of shell script, and it is executed
+by running "/bin/sh -c command".   The stdout becomes the contents of
+"Filename".
+
+Examples:
+
+#### Running a basic command
+
+```
+/somedir/dmesg f 444 root root dmesg
+```
+
+creates a file "/somedir/dmesg" containing the output from dmesg.
+
+#### Executing shell script
+
+```
+RELEASE f 444 root root \
+		if [ ! -e /tmp/ver ]; then \
+			echo 0 > /tmp/ver; \
+		fi; \
+                ver=`cat /tmp/ver`; \
+                ver=$((ver +1)); \
+                echo $ver > /tmp/ver; \
+                echo -n `cat /tmp/release`; \
+                echo "-dev #"$ver `date` "Build host" `hostname`
+```
+
+Creates a file RELEASE containing the release name, date, build host, and
+an incrementing version number.  The incrementing version is a side-effect
+of executing the shell script, and ensures every time Sqfstar is run a
+new version number is used without requiring any other shell scripting.
+
+The above example also shows that commands can be split across multiple lines
+using "\".  Obviously as the script will be presented to the shell as a single
+line, a semicolon is need to separate individual shell commands within the
+shell script.
+
+#### Reading from a device (or fifo/named socket)
+
+```
+input f 444 root root dd if=/dev/sda1 bs=1024 count=10
+```
+
+Copies 10K from the device /dev/sda1 into the file input.  Ordinarily Sqfstar
+given a device, fifo, or named socket will place that special file within the
+Squashfs filesystem, the above allows input from these special files to be
+captured and placed in the Squashfs filesystem.
+
+### 11.2 CREATING A BLOCK OR CHARACTER DEVICE
+
+Pseudo definition
+
+```
+Filename type mode uid gid major minor
+```
+
+Where type is either
+	b - for block devices, and
+	c - for character devices
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+For example:
+
+```
+/dev/chr_dev c 666 root root 100 1
+/dev/blk_dev b 666 0 0 200 200
+```
+
+creates a character device "/dev/chr_dev" with major:minor 100:1 and
+a block device "/dev/blk_dev" with major:minor 200:200, both with root
+uid/gid and a mode of rw-rw-rw.
+
+### 11.3 CREATING A DIRECTORY
+
+Pseudo definition
+
+```
+Filename d mode uid gid
+```
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+For example:
+
+```
+/pseudo_dir d 666 root root
+```
+
+creates a directory "/pseudo_dir" with root uid/gid and mode of rw-rw-rw.
+
+### 11.4 CREATING A SYMBOLIC LINK
+
+Pseudo definition
+
+```
+Filename s mode uid gid symlink
+```
+
+uid and gid can be either specified as a decimal number, or by name.
+
+Note mode is ignored, as symlinks always have "rwxrwxrwx" permissions.
+
+For example:
+
+```
+symlink s 0 root root example
+```
+
+Creates a symlink "symlink" to file "example" with root uid/gid.
+
+### 11.5 CREATING HARD LINKS (FILE REFERENCES)
+
+The "f" Pseudo definition allows a regular file to be created from the output of
+a command (or shell).  Often this is used to reference a file outside the source
+directories by executing "cat", e.g.
+
+```
+README f 0555 0 0 cat /home/phillip/latest-version/README
+```
+
+Because this is a quite frequent use of the definition, alternative faster
+"File reference" or Hard Link Pseudo definitions exist:
+
+```
+README l pathname
+```
+
+and
+
+```
+README h pathname
+```
+
+If pathname was "/home/phillip/latest-version/README", then both will create a
+reference to "/home/phillip/latest-version/README", and obviously the
+timestamp/mode and owership will be used.
+
+The difference between the 'l' and 'h' definitions is in the handling of
+symbolic links, if the pathname points to a symbolic link, the 'l' definition
+won't follow it, and so you'll get a reference to the symbolic link, whereas
+the 'h' definition will follow it, and you'll get a reference to whatever
+the symbolic link points to.
+
+The definition also can be used to create additional references to files within
+the source directories.  For instance if "phillip/latest/README" was a file
+being added to the filesystem, then
+
+```
+README l phillip/latest/README
+```
+
+Will create a Hard Link (and increment the nlink count on the inode).
+
+In both cases, the path to the file being referenced is the system
+filesystem path, and can be absolute (prefixed with /), or relative
+to the current working directory.
+
+There is an additional 'L' Pseudo definition, which closes a loophole in
+the above 'l' definition.  The 'l' Pseudo definition cannot create references
+or Hard Links to files created by Pseudo definitions, because by
+definition they do not exist in the system filesystem.
+
+with 'L' the referenced file is expected to be a Pseudo file, and in this case
+the path is taken to be from the root of the Squashfs filesystem being created,
+e.g.
+
+```
+char-dev c 0555 0 0 1 2
+
+link L char-dev
+```
+
+Will create a Hard Link named "link" to the character device called "char-dev"
+created by the previous Pseudo definition.
+
+### 11.6 CREATING SOCKETS/FIFOS
+
+Pseudo definition
+
+```
+filename i mode uid gid [s|f]
+```
+
+To create a Unix domain socket, 's' should be used, i.e.
+
+```
+filename i 0777 root root s
+```
+
+and to create a FIFO, 'f' should be used, i.e.
+
+```
+filename i 0777 root root f
+```
+
+### 11.7 ADDING EXTENDED ATTRIBUTES TO FILES
+
+Pseudo definition
+
+```
+filename x name=val
+```
+
+Will add the extended attribute <name\> to <filename\> with <val\> contents.  See
+Section 10 for a description of the <val\> formats supported.
+
+### 11.8 MODIFYING ATTRIBUTES OF AN EXISTING FILE
+
+Pseudo definition
+
+```
+Filename m mode uid gid
+```
+
+mode is the octal mode specifier, similar to that expected by chmod.
+
+uid and gid can be either specified as a decimal number, or by name.
+
+For example:
+
+```
+dmesg m 666 root root
+```
+
+Changes the attributes of the file "dmesg" in the filesystem to have
+root uid/gid and a mode of rw-rw-rw, overriding the attributes obtained
+from the TAR archive.
+
+### 11.9 SPECIFYING A DEFAULT PSEUDO DIRECTORY DEFINITION
+
+The option
+
+```
+-pd <d mode uid gid>
+```
+
+Specifies a default pseudo directory which will be used in pseudo definitions if
+a directory in the pathname does not exist.  This also allows pseudo definitions
+to be specified without specifying all the directories in the pathname.  The
+definition should be quoted.
+
+For example this provides an alternative way of specifying any leading
+directories in a pseudo file definition.  We could create a pseudo file
+/dir1/dir2/file on the command line this:
+
+```
+% sqfstar -p "/dir1 d 0777 0 0" -p "/dir1/dir2 d 0777 0 0"
+  -p "/dir1/dir2/file f 0777 0 0 echo hello_world" image.sqfs < archive.tar
+```
+
+Here we have to create each directory explicitly.
+
+The new -pd option allows us to specify a default pseudo directory and then
+just specify the pseudo definition for the file, leaving Sqfstar to
+automatically create the leading directories:
+
+```
+% sqfstar -pd "d 0777 0 0" -p "/dir1/dir2/file f 0777 0 0 echo hello world" < archive.tar
+```
+
+### 12. EXTENDED PSEUDO FILE DEFINITIONS WITH TIMESTAMPS
+
+The Pseudo file definitions described above do not allow the timestamp
+of the created file to be specified, and the files will be timestamped
+with the current time.
+
+Extended versions of the Pseudo file definitions are supported which
+take a <time\> timestamp.  These are distinquished from the previous
+definitions by using an upper-case type character.  For example the "D"
+definition is identical to the "d" definition, but it takes a <time\>
+timestamp.
+
+The list of extended definitions are:
+
+```
+filename F time mode uid gid command
+filename D time mode uid gid
+filename B time mode uid gid major minor
+filename C time mode uid gid major minor
+filename S time mode uid gid symlink
+filename I time mode uid gid [s|f]
+filename M time mode uid gid
+```
+
+<time\> can be either an unsigned decimal integer (which represents the
+seconds since the epoch of 1970-01-01 00:00 UTC), or a "date string"
+which is parsed and converted into an integer since the epoch, by calling
+the "date" command.
+
+Because most date strings have spaces, they will need to be quoted, and if
+entered on the command line, these quotes will need to be protected from the
+shell by backslashes, i.e.
+
+```
+% sqfstar img.sqfs -p "file D \"1 jan 1980\" 0777 phillip phillip" < archive.tar
+```
+
+Obviously anything "date" accepts as a valid string can be used, such as
+"yesterday", "last week" etc.
+
+### 12.1 SPECIFYING A DEFAULT PSEUDO DIRECTORY DEFINITION WITH TIMESTAMP
+
+The option
+
+```
+-pd <D time mode uid gid>
+```
+
+Specifies a default pseudo directory which will be used in pseudo definitions if
+a directory in the pathname does not exist.
+
+The upper-case D indicates this is an extended pseudo definition which takes
+a <time\> timestamp.  <time\> can be either an unsigned decimal integer or a
+"date string" which is parsed and converted into an integer by calling the
+"date" command.
+
+## 13. MISCELLANEOUS OPTIONS
+
+The ```-info``` option displays the files/directories as they are compressed and
+added to the filesystem.  The original uncompressed size of each file is
+printed, along with DUPLICATE if the file is a duplicate of a file in the
+filesystem.
+
+The ```-info-file``` option does the same except that the output is to a file rather
+than to stdout.  This allows the -info-file option to be used together with the
+progressbar.
+
+The ```-nopad``` option informs Sqfstar to not pad the filesystem to a 4K multiple.
+This is performed by default to enable the output filesystem file to be mounted
+by loopback, which requires files to be a 4K multiple.  If the filesystem is
+being written to a block device, or is to be stored in a bootimage, the extra
+pad bytes are not needed.
+
+# unsquashfs and mksquashfs: UNSQUASHFS 4.7.3 - a tool to extract and list Squashfs filesystems
+
+This file describes how to use Unsquashfs, and it has the following sections:
+
+1. Introduction and basic usage
+2. Getting help and displaying Unsquashfs options
+3. Using "extract" files
+4. Using "exclude" files in addition to "extract" files
+5. Following symbolic links in extract files
+6. Dealing with errors
+7. Unsquashfs pseudo file output
+
+### 1. INTRODUCTION AND BASIC USAGE
+
+Unsquashfs allows you to decompress and extract a Squashfs filesystem without
+mounting it.  It can extract the entire filesystem, or a specific file or
+directory.  It can also give a file listing of the contents of a Squashfs
+filesystem without extracting it.
+
+Unsquashfs can decompress all official Squashfs filesystem versions (versions
+1.x, 2.x, 3.x and 4.0).
+
+Unsquashfs uses the following arguments
+
+```
+unsquashfs [OPTIONS] FILESYSTEM [files to extract or exclude ]
+```
+
+Where FILESYSTEM is the name of the input Squashfs filesystem.  This can be a
+file or a block device.
+
+The most simple usage is to just give a filesystem on the command line
+
+```
+% unsquashfs image.sqfs
+```
+
+This will extract the Squashfs filesystem into a directory named "squashfs-root"
+in the current working directory.  If the directory already exists, Unsquashfs
+will add extra files and directories to it, but, it will refuse to over-write
+existing files or directories in it.
+
+example 2:
+
+If you want Unsquashfs to extract to a different directory, you can use the
+-dest option or -d for short.
+
+```
+% unsquashfs -d /tmp/output-directory image.sqfs
+```
+
+example 3:
+
+If you want Unsquashfs to extract to the current working directory, you can give
+"." as the destination directory
+
+```
+% unsquashfs -d . image.sqfs
+```
+
+example 4:
+
+If you Unsquashfs to over-write existing files, or extract to existing
+directories, you can use the -force option or -f for short.
+
+```
+% unsquashfs -d output-directory -f image.sqfs
+```
+
+example 5:
+
+If you just want to see what the filesystem contains, rather than extracting it,
+you can use the -ls or -lls options.  -ls gives an output like ls, and -lls
+gives an output like ls -l.  For example if the filesystem contained files 1, 2,
+3 and 4.
+
+```
+% unsquashfs -lls image.sqfs
+
+drwxrwxrwx phillip/phillip          51 2025-04-30 00:19 squashfs-root
+-rw-r--r-- phillip/phillip           4 2025-04-30 00:18 squashfs-root/1
+-rw-r--r-- phillip/phillip           4 2025-04-30 00:18 squashfs-root/2
+-rw-r--r-- phillip/phillip           6 2025-04-30 00:19 squashfs-root/3
+-rw-r--r-- phillip/phillip           5 2025-04-30 00:19 squashfs-root/4
+```
+
+To remove the leading squashfs-root, you can use -d ""
+
+```
+% unsquashfs -d "" -lls image.sqfs
+
+idrwxrwxrwx phillip/phillip          51 2025-04-30 00:19
+-rw-r--r-- phillip/phillip           4 2025-04-30 00:18 /1
+-rw-r--r-- phillip/phillip           4 2025-04-30 00:18 /2
+-rw-r--r-- phillip/phillip           6 2025-04-30 00:19 /3
+-rw-r--r-- phillip/phillip           5 2025-04-30 00:19 /4
+```
+
+example 6:
+
+If you only want to extract the upper two levels of directories, you can use
+the -max-depth option, or -max for short
+
+```
+% unsquashfs -max 2 image.sqfs
+```
+
+### 2. GETTING HELP AND DISPLAYING UNSQUASHFS OPTIONS
+
+Unsquashfs has fairly detailed built-in help information describing the
+available options.  Running:
+
+```
+% unsquashfs -help
+```
+
+Will display the following summary of the help options and information
+available:
+
+```
+SYNTAX: unsquashfs [OPTIONS] FILESYSTEM [files to extract or exclude (with
+-excludes) or cat (with -cat )]
+
+Run
+  "unsquashfs -help-option <regex>" to get help on all options matching <regex>
+
+Or run
+  "unsquashfs -help-section <section-name>" to get help on these sections
+        SECTION NAME            SECTION
+        extraction              Filesystem extraction (filtering) options:
+        information             Filesystem information and listing options:
+        xattrs                  Filesystem extended attribute (xattrs) options:
+        runtime                 Unsquashfs runtime options:
+        help                    Help options:
+        misc                    Miscellaneous options:
+        environment             Environment:
+        exit                    Exit status:
+        extra                   See also (extra information elsewhere):
+        decompressors           Decompressors available:
+
+Or run
+  "unsquashfs -help-all" to get help on all the sections
+```
+
+For example to get a list of all the options that take a file argument, you
+could do
+
+```
+% unsquashfs -help-option file
+  -extract-file <file>    list of directories or files to extract.  One per line
+  -exclude-file <file>    list of directories or files to exclude.  One per line
+  -pf <file>              output a pseudo file equivalent of the input Squashfs
+                          filesystem, use - for stdout
+  -e[f] <extract file>    synonym for -extract-file
+  -exc[f] <exclude file>  synonym for -exclude-file
+  -pseudo-file <file>     alternative name for -pf
+```
+
+#### 2.1 -help-section <section\>
+
+The -help-section option displays the section that matches the <section\> name.
+If <section\> does not exactly match a section name, it is treated as a regular
+expression, and all section names that match are displayed.  Finally, if
+<section\> is "list", a list of sections and their names is displayed.
+
+For example:
+
+```
+% unsquashfs -help-section runtime
+Unsquashfs runtime options:
+  -v[ersion]              print version, licence and copyright information
+  -p[rocessors] <number>  use <number> processors.  By default will use the
+                          number of processors available
+  -mem <size>             use <size> physical memory for caches.  Use K, M or G
+                          to specify Kbytes, Mbytes or Gbytes respectively.
+                          Default 512 Mbytes
+  -mem-percent <percent>  use <percent> physical memory for caches.
+  -q[uiet]                no verbose output
+  -n[o-progress]          do not display the progress bar
+  -percentage             display a percentage rather than the full progress
+                          bar.  Can be used with dialog --gauge etc.
+  -ig[nore-errors]        treat errors writing files to output as non-fatal
+  -st[rict-errors]        treat all errors as fatal
+  -no-exit[-code]         do not set exit code (to nonzero) on non-fatal errors
+```
+
+Will display the runtime options section.
+
+Using regular expression matching section names can be abbreviated, for example
+"run" will also display the runtime options section.  But, it also means
+multiple sections can be displayed, for example:
+
+```
+% unsquasfs -help-section "misc|decomp"
+Miscellaneous options:
+  -o[ffset] <bytes>       skip <bytes> at start of FILESYSTEM.  Optionally a
+                          suffix of K, M or G can be given to specify Kbytes,
+                          Mbytes or Gbytes respectively (default 0 bytes).
+ -fstime                 synonym for -mkfs-time
+ -e[f] <extract file>    synonym for -extract-file
+ -exc[f] <exclude file>  synonym for -exclude-file
+ -L                      synonym for -follow-symlinks
+ -pseudo-file <file>     alternative name for -pf
+
+Decompressors available:
+  gzip
+  lzo
+  lz4
+  xz
+  zstd
+```
+
+#### 2.2. PAGER environment variable
+
+By default the tools try pager, /usr/bin/pager, less, /usr/bin/less, more,
+/usr/bin/more, cat and /usr/bin/cat in that order.
+
+The pager used can be over-ridden using the PAGER environment variable.  If the
+filename given by PAGER doesn't contain slashes, the PATH environment variable
+will be used to locate it, otherwise it will be treated as a pathname.
+
+### 3. USING "EXTRACT" FILES
+
+To extract a subset of the filesystem, the filenames or directory
+trees that are to be extracted can be specified on the command line.  The
+files/directories should be specified using the full path to the
+files/directories as they appear within the Squashfs filesystem.  The
+files/directories will also be extracted to those positions within the
+specified destination directory.
+
+The extract files can also be given in a file using the "-e[f]" option.
+
+Similarly to Mksquashfs, wildcard matching is performed on the extract
+files.  Wildcard matching is enabled by default.
+
+Examples:
+
+```
+% unsquashfs image.sqsh 'test/*.gz'
+```
+
+Extract all files matching "*.gz" in the top level directory "test".
+
+```
+% unsquashfs image.sqsh '[Tt]est/example*'
+```
+
+Extract all files beginning with "example" inside top level directories
+called "Test" or "test".
+
+Using extended wildcards, negative matching is also possible.
+
+```
+% unsquashfs image.sqsh 'test/!(*data*).gz'
+```
+
+Extract all files matching "*.gz" in top level directory "test",
+except those with "data" in the name.
+
+### 4. USING "EXCLUDE" FILES IN ADDITION TO "EXTRACT" FILES
+
+Unsquashfs allows exclude files to be specified, either on their own, or in
+addition to extract files.
+
+An exclude file is, obviously, the opposite of an extract file.  Whereas an
+extract file limits the output of Unsquashfs to the files/directories matched by
+the extract file(s), exclude file(s) output the entire filesystem, with the
+sub-set of files matched by the exclude file(s) excluded.
+
+Often you want to output the filesystem where you're only interested in some
+files, which is where extract files are useful.  But equally, you often want to
+output the entire filesystem, but, with some unwanted files removed.  An example
+of this, perhaps, is where you've inadvertantly, archived binaries (.o files
+etc.) and you're only interested in extracting the source code.
+
+In the above example, trying to remove the binaries (.o etc) when you've only
+got "extract" files capability becomes extremely messy.  It is a lot easier to
+do that with "exclude" files.
+
+Unsquashfs supports two ways of specifying exclude files, and it supports
+"anchored" and "non-anchored" excludes.  The two ways of specifying exclude
+files is described first.
+
+The most straightforward way is to tell Unsquashfs to treat extract files as
+exclude files.  That is extract files are specified on the command line as a
+list of files after the options and filesystem image.  Giving the -excludes
+option tells Unsquashfs to treat them as exclude files.
+
+To make this clearer,
+
+```
+% unsquashfs img file1 file2 file3
+```
+
+Tells Unsquashfs to extract file1, file2 and file3.  But,
+
+```
+% unsquashfs -excludes img file1 file2 file3
+```
+
+Tells Unsquashfs to exclude file1, file2, and file3.
+
+The perhaps obvious problem with this, is it allows you to choose between
+"extract" files or "exclude" files.  But, it doesn't allow you to have both
+"extract" files and "exclude" files on the command line.
+
+To get around this problem Unsquashfs supports another way of specifying exclude
+files.  That is to use the option -exclude-list.  This option allows a list of
+exclude files to specified, terminated by a ```;```.  The necessity of using ```;``` to
+terminate the list is because this is a normal option, without it, any further
+entries on the command line would be interpreted as being part of the list.
+
+For example, the following are equivalent:
+
+```
+% unsquashfs -excludes img file1 file2 file3
+
+% unsquashfs -exclude-list file1 file2 file3 \; img
+```
+
+Note the black-slashing of ```;``` to prevent it from being interpreted by the shell
+as a special character.
+
+Obviously, where the ```-exclude-list``` option comes into its own is when it is mixed
+with extract files, for example:
+
+```
+% unsquashfs -exclude-list dir1/file1 dir2/file2 \; img dir1 dir2
+```
+
+This tells Unsquashfs to extract directories "dir1" and "dir2", and then to
+exclude the files "dir1/file1" and "dir2/file2".
+
+From this it should be clear that the precedence is extract files and then
+exclude files, because it doesn't make any sense otherwise.  Extract files
+define the set of directories/files to be extracted, and exclude files remove
+directories/files from that sub-set.
+
+Now the concepts of "anchored" and "non-anchored" exclude files can be
+explained.  An anchored exclude is one which matches from the root of the
+directory and nowhere else, a non-anchored exclude matches anywhere.  For
+example given the directory hierarchy "a/b/c/a/b", the anchored exclude
+"a/b" will match "a/b" at the root of the directory hierarchy, but
+it will not match the "/a/b" sub-directory within directory "c", whereas a
+non-anchored exclude would.
+
+A couple of examples should make this clearer.
+
+##### Anchored excludes
+
+```
+unsquashfs -excludes image.sqsh 'test/*.gz'
+```
+
+Exclude all files matching "*.gz" in the top level directory "test".
+
+```
+unsquashfs -excludes image.sqsh '*/[Tt]est/example*'
+```
+
+Exclude all files beginning with "example" inside directories called
+"Test" or "test", that occur inside any top level directory.
+
+Using extended wildcards, negative matching is also possible.
+
+```
+unsquashfs -excludes image.sqsh 'test/!(*data*).gz'
+```
+
+Exclude all files matching "*.gz" in top level directory "test",
+except those with "data" in the name.
+
+##### Non-anchored excludes
+
+By default excludes match from the top level directory, but it is
+often useful to exclude a file matching anywhere in the Squashfs filesystem.
+For this non-anchored excludes can be used, specified by pre-fixing the
+exclude with "...".
+
+Examples:
+
+```
+unsquashfs -excludes image.sqsh '... *.gz'
+```
+
+Exclude files matching "*.gz" anywhere in the Squashfs filesystem.
+For example this will match "example.gz", "test/example.gz", and
+"test/test/example.gz".
+
+```
+unsquashfs -excludes image.sqsh '... [Tt]est/*.gz'
+```
+
+Exclude files matching "*.gz" inside directories called "Test" or
+"test" that occur anywhere in the Squashfs filesystem.
+
+Again, using extended wildcards, negative matching is also possible.
+
+```
+unsquashfs -excludes image.sqsh '... !(*data*).gz'
+```
+
+Exclude all files matching "*.gz" anywhere in the Squashfs filesystem,
+except those with "data" in the name.
+
+### 5. FOLLOWING SYMBOLIC LINKS IN EXTRACT FILES
+
+Unsquashfs walks the extract file paths as it recursively descends
+the Squashfs filesystem from top to bottom.  During that recursive
+extraction symbolic links are obviously not followed (see below).
+
+The consequence of this is if an extract file ends in a symbolic link
+(leaf component) it is extracted and left as a dangling symlink,
+unless the real file it links to has also specified as an extract file.
+
+Additionally, if the extract file pathname traverses symbolic links
+while walking the pathname (i.e. the extract file pathname has
+embedded symbolic links), the extraction will stop at that point.
+
+One way of solving this problem is by following (or dereferencing) the
+symbolic link(s), and replacing them with what they actually link to,
+in a similar way to "cp -L".  But this is dangerous, and can cause
+Unsquashfs to produce output which does not match the input Squashfs
+filesystem, which is something Unsquashfs should never do.
+
+The reason for this is whereas "cp -L" is derefencing the *input*,
+Unsquashfs is dereferencing the *output*.  If a filesystem has a real
+filename, say
+
+```
+a/b/c/hello_world
+```
+
+and two symlinks
+
+```
+a/symlink1 ---> b/c/hello_world
+a/symlink2 ---> b/c
+```
+
+There are multiple different ways (or paths) to the *single* hello_world file.
+
+```
+a/b/c/hello_world
+a/symlink1
+a/symlink2/hello_world
+```
+
+If Unsquashfs was given all three paths as extract files, and Unsquashfs
+dereferenced them on output, you will get *three* copies of the hello_world
+file, and two copies of directory "c".
+
+Superficially the output may look the same, but, it may not work the same,
+and obviously edits to the one hello_world file will not get reflected in
+the other copies.  Any option that can be accidently or maliciously used
+to produce such an output is too dangerous to be added.
+
+Unsquashfs solves the problem in an equivalent way, but which does not alter
+the output, and so it is a completely safe option.
+
+If the ```-follow-symlinks``` option is specified, Unsquashfs will canonicalise
+the extract files to produce the canonical pathname (that is the
+"real" pathname without any symbolic links).  It will then add all
+the symbolic links necessary to ensure that the extract file can be
+resolved.
+
+The ```-missing-symlinks``` option is similar to -follow-symlinks except it
+will cause Unsquashfs to abort if any symbolic link cannot be resolved.
+
+Note: as a side effect of the canonicalisation, with the above options
+enabled extract filenames can also now have ".", ".." elements within
+the pathnames.
+
+### 6. DEALING WITH ERRORS
+
+Unsquashfs splits errors into two categories: fatal errors and non-fatal
+errors.
+
+Fatal errors are those which cause Unsquashfs to abort instantly.
+These are generally due to failure to read the filesystem (corruption),
+and/or failure to write files to the output filesystem, due to I/O error
+or out of space.  Generally anything which is unexpected is a fatal error.
+
+Non-fatal errors are generally where support is lacking in the
+output filesystem, and it can be considered to be an expected failure.
+This includes the inability to write extended attributes (xattrs) to
+a filesystem that doesn't support them, the inability to create files on
+filesystem that doesn't support them (i.e. symbolic links on VFAT), and the
+inability to execute privileged operations as a user-process.
+
+The user may well know the filesystem cannot support certain operations
+and would prefer Unsquashfs to ignore then without aborting.
+
+In the past Unsquashfs was much more tolerant of errors, now a significant
+number of errors that were non-fatal have been hardened to fatal.
+
+There are two options which control how Unsquashfs deals with error situations:
+
+##### -ignore-errors
+
+This makes Unsquashfs behave like previous versions, and treats more
+errors as non-fatal.
+
+##### -strict-errors
+
+This makes Unsquashfs treat every error as fatal, and it will abort
+instantly.
+
+### 7. UNSQUASHFS PSEUDO FILE OUTPUT
+
+If the Pseudo file (-pf) option is given, Unsquashfs will output a Pseudo file
+representation of the input filesystem.  This pseudo file can be used as input
+to Mksquashfs to reproduce the Squashfs filesystem without having to unpack the
+input filesystem image.
+
+The Pseudo file output is designed to be editable, and the pseudo file entries
+can be altered (name, date, ownership etc.) or added/deleted before any new file
+system is rebuilt.
+
+The format of the pseudo file, is obviously, the same as the pseudo file
+definitions supported by Msquashfs.
+
+Regular files (with data) are supported with the "R" pseudo definition, which is
+
+filename R time mode uid gid length offset sparse
+
+<length\> specifies the size of the file, and <offset\> is a byte offset into the
+pseudo file where the data is stored.  This offset is taken from the start of
+the data section (see below), rather than from the start of the file (this is to
+allow the pseudo file entries to be edited without altering the data offsets).
+Data is deliberately stored out of line (i.e. unlike tar), to make the file more
+easily editable manually.
+
+<sparse\> is a special boolean parameter.  It controls whether the file is
+presented to user-space as a "sparse" file when the filesystem is mounted,
+or is extracted as a "sparse" file by Unsquashfs.  This flag is important
+because Mksquashfs will always convert a file to a "sparse" file in the
+filesystem if it has block size sequences of zeros.  These zeros will not be
+stored and replaced with a hole.  But Mksquashfs is careful to preserve
+the semantics of the files it stores, if is was originally non-sparse it
+will flag that, so it doesn't appear as sparse to user-space or get
+copied as sparse by Unsquashfs.
+
+An example pseudo file output for a filesystem consisting of a directory, two
+regular files, and a symbolic link might be
+
+```
+/ D 1625536033 1777 0 0
+test D 1625536969 755 1000 100
+test/hello_world R 1625535696 644 1000 100 12 0 0
+test/regfile R 1625536928 644 1000 100 37 12 0
+test/symlink S 1625535712 777 1000 100 hello_world
+#
+# START OF DATA - DO NOT MODIFY
+#
+Hello World
+This is the data contents of regfile
+```
+
+Here you should be able to see the most important aspects of the layout, the
+pseudo file entries appear at the start of the file, and the data is stored at
+the end.  The two sections are separated by 3 special marker lines, containing
+the words "START OF DATA - DO NOT MODIFY".
+
+The following is a small example of how someone might edit and rebuild a
+Squashfs image.
+
+```
+$ unsquashfs -pf pseudo test.sqsh
+$ sed -i "0,/# START OF DATA/s/\([^ ]* . [0-9]* [0-7]* \)[0-9]*/\11234/g" pseudo
+$ sed -i "0,/# START OF DATA/s/hello_world/hello/g" pseudo
+$ mksquashfs - test2.sqsh -pf pseudo
+```
+
+This will change the ownership to uid 1234, and change the name of "hello_word"
+to "hello".
+
+# unsquashfs and mksquashfs: SQUASHFS - A squashed read-only filesystem for Linux
+
+Welcome to Squashfs-tools 4.7.3.  Please read the CHANGES and README files for the added features and improvements.
+
+Squashfs is a highly compressed read-only filesystem for Linux.  It uses either gzip/xz/lzo/lz4/zstd compression to compress both files, inodes and directories.  Inodes in the system are very small and all blocks are packed to minimise data overhead. Block sizes greater than 4K are supported up to a maximum of 1Mbytes (default block size 128K).
+
+Squashfs is intended for general read-only filesystem use, for archival use (i.e. in cases where a .tar.gz file may be used), and in constrained block device/memory systems (e.g. embedded systems) where low overhead is
+needed.
+
+### SQUASHFS AND TOOLS OVERVIEW
+
+1. Data, inodes and directories can be compressed.
+
+2. Squashfs stores full uid/gids (32 bits), and file creation time.
+
+3. In theory files up to 2^64 bytes are supported.  In theory filesystems can be up to 2^64 bytes.
+
+4. Inode and directory data are highly compacted, and packed on byte boundaries.  Each compressed inode is on average 8 bytes in length (the exact length varies on file type, i.e. regular file, directory, symbolic link, and block/char device inodes have different sizes).
+
+5. Squashfs can use block sizes up to 1Mbyte (the default size is 128K).  Using 128K blocks achieves greater compression ratios than the normal 4K block size.
+
+6. File duplicates are detected and removed.
+
+7. Filesystems can be compressed with gzip, xz (lzma2), lzo, lz4 or zstd compression algorithms.
+
+8. Pseudo files are supported by Mksquashfs/Sqfstar which allow files which don't exist in the source filesystem to be created on-demand.
+
+9. Creation of Squashfs filesystems from TAR archives is supported using Sqfstar or the -tar option of Mksquashfs.
+
+10. External attributes are supported, and there are a full range of options to filter attributes on filesystem creation and extraction, and additional external attributes can be created which don't exist in the source filesystem.
+
+### SQUASHFS TOOLS AVAILABLE
+---------------------------
+
+The Squashfs-tools consists of 4 programs.
+
+#### MKSQUASHFS
+
+This tool creates Squashfs filesystems from a set of source files and directories.  The file USAGE-MKSQUASHFS describes how to use this program.  The (once installed) mksquashfs manpage contains more brief information and a lot of usage examples.
+
+#### UNSQUASHFS
+
+This tool allows you to extract and list the contents of Squashfs filesystems without mounting.  The file USAGE-UNSQUASHFS describes how to use this program.  The (once installed) unsquashfs manpage contains more brief information and a lot of usage examples.
+
+#### SQFSTAR
+
+This tool creates Squashfs filesystems from a TAR archive.  The file USAGE-SQFSTAR describes how to use this program.  The (once installed) sqfstar manpage contains more brief information and a lot of usage examples.
+
+#### SQFSCAT
+
+This program allows you to "cat" files to STDOUT from a Squashfs filesystem.  USAGE-SQFSCAT describes how to use this program.  The (once installed) sqfscat manpage contains more brief information and a lot of usage examples.
+
+### SUMMARY OF USAGE FILES
+
+- For MKSQUASHFS see USAGE-MKSQUASHFS.md
+- For UNSQUASHFS see USAGE-UNSQUASHFS.md
+- For SQFSTAR see USAGE-SQFSTAR.md
+- For SQFSCAT see USAGE-SQFSCAT.md
+
+# UBI Reader (firmware): UBI Reader
+
+UBI Reader is a Python module and collection of scripts capable of extracting
+the contents of UBI and UBIFS images, along with analyzing these images to
+determine the parameter settings to recreate them using the mtd-utils tools.
+
+#### Known Issues
+These are some known issues, that prevent an exact data dump from occurring.
+
+* This does not replay the journal, so uncommitted data will not be retrieved. Data can be in the journal with both clean and unclean shutdowns.
+
+* Depending on how the NAND was dumped, the data bits may not be error corrected.
+
+* Socket files will be ignored, you can change ubireader/settings.py to have it create dummy files in their place.
+
+### Testing Branch
+The testing branch includes a tools/ directory, that has scripts to help when trying to extract data from broken images. These also serve as examples of how to use parts of ubi_reader in custom scripts.
+
+An override system is also included, for manually setting certain parameters that may be reported wrong by the UBI/FS data.
+
+This branch will probably remain separate, as it is meant to be customized to aid in extracting data from problematic images. You can install it with 'python setup.py develop' to make it easier to modify ubi_reader as needed.
+
+### Installation:
+
+Latest Version
+
+    $ git clone https://github.com/onekey-sec/ubi_reader
+    $ cd ubi_reader
+    $ poetry install
+
+Or
+
+    $ pip install --user ubi_reader
+
+### Usage:
+For basic usage, the scripts need no options and if applicable will save output
+to ./ubifs-root/. More advanced usage can set start and end offset, specify
+an output directory, or for debugging can print out what it is doing to the
+terminal.
+
+Run program with -h or --help for explanation of options.
+
+### Extracting File Contents:
+    ubireader_extract_files [options] path/to/file
+
+The script accepts a file with UBI or UBIFS data in it, so should work with a NAND
+dump. It will search for the first occurrence of UBI or UBIFS data and attempt to
+extract the contents. If file includes special files, you will need to run as
+root or sudo for it to create these files. With out it, it'll skip them and show a
+warning that these files were not created.
+
+### List/Copy Files:
+    ubireader_list_files [options] path/to/file
+
+The script accepts a file with UBI or UBIFS data in it, so should work with a NAND
+dump. It will search for the first occurrence of UBI or UBIFS data and treat it as
+a UBIFS. To list files supply the path to list (-P, --path), e.g. "-P /" to list
+the filesystems root directory. To copy a file from the filesystem to a local directory
+supply the source path (-C, --copy) and the destination path (-D, --copy-dest),
+e.g. -C /etc/passwd -D . (extract /etc/passwd from the UBIFS image and copy it to
+local directory).
+
+### Extracting Images:
+    ubireader_extract_images [options] path/to/file
+
+This script will extract the whole UBI or UBIFS image from a NAND dump, or the UBIFS
+image from a UBI image. You can specify what type of image to extract by setting the
+(-u, --image-type) option to "UBI" or "UBIFS". Default is "UBIFS".
+
+### MTD-Utils Parameters:
+    ubireader_utils_info [options] path/to/file
+
+The script will analyze a UBI image and create a Linux shell script and UBI config
+file that can be used for building new UBI images to the same specifications. For
+just a printed list of the options and values, use the (-r, --show-only) option.
+
+### Display Information:
+    ubireader_display_info [options] path/to/file
+
+Depending on the image type found, this script displays some UBI information along with
+the header info from the layout block, including volume table records. If it is a UBIFS
+image, the Super Node, and both Master Nodes are displayed. Using the (-u, --ubifs-info)
+option, it will get the UBIFS info from inside a UBI file instead.
+
+### Display Block Information:
+    ubireader_display_blocks [options] "{'block.attr':?, ...}" path/to/file
+
+Search for and display block information. This can be used for debugging failed image
+and file extractions. The blocks are searched for using a double quoted Python Dict of
+search parameters, example. "{'peb_num':[0, 1] + range(100, 102), 'ec_hdr.ec': 1, 'is_valid': True}"
+This will find PEBs 0, 1, 100, 101, 102, with an erase count of 1 that is a valid block.
+Can use any of the parameters in ubireader.ubi.block.description.
+
+### Options:
+Some general option flags are
+* -l, --log: This prints to screen actions being taken while running.
+* -v, --verbose: This basically prints everything about anything happening.
+* -p, --peb-size int: Specify PEB size of the UBI image, instead of having it guess.
+* -e, --leb-size int: Specify LEB size of UBIFS image, instead of having it guess.
+* -s, --start-offset int: Tell script to look for UBI/UBIFS data at given address.
+* -n, --end-offset int: Tell script to ignore data after given address in data.
+* -g, --guess-offset: Specify offset to start guessing where UBI data is in file. Useful for NAND dumps with false positives before image.
+* -w, --warn-only-block-read-errors: Attempts to continue extracting files even with bad block reads. Some data will be missing or corrupted!
+* -i, --ignore-block-header-errors: Forces unused and error containing blocks to be included and also displayed with log/verbose.
+* -f, --u-boot-fix: Assume blocks with image_seq 0 are because of older U-boot implementations and include them. *This may cause issues with multiple UBI image files.
+* -o, --output-dir path: Specify where files should be written to, instead of ubi_reader/output
 
 # GoReSym (Go programs): Archived
 

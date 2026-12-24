@@ -357,6 +357,11 @@ PACKS = {
         ('jadx', 'skylot/jadx', 'skylot', APACHE, lambda: files('skylot/jadx', 'README.md', skip='$^')),
         ('capa', 'mandiant/capa', 'Mandiant', APACHE, lambda: files('mandiant/capa', 'doc/*.md', skip='release')),
         ('FLOSS', 'mandiant/flare-floss', 'Mandiant', APACHE, lambda: files('mandiant/flare-floss', 'doc/*.md', skip='test')),
+        ('Go internals', 'golang/go', 'The Go Authors', 'BSD 3-Clause, text below', lambda: files('golang/go', 'doc/godebug.md', 'src/cmd/compile/abi-internal.md', 'src/cmd/compile/internal/ssa/README.md', 'src/runtime/HACKING.md', skip='$^')),
+        ('Delve (Go debugger)', 'go-delve/delve', 'Derek Parker and contributors', 'MIT, text below', lambda: files('go-delve/delve', 'Documentation/cli/*.md', 'Documentation/usage/*.md', 'Documentation/api/*.md', 'Documentation/faq.md', skip=r'(?i)/readme')),
+        ('binwalk (firmware)', 'refirmlabs/binwalk', 'ReFirmLabs', 'MIT, text below', lambda: files('refirmlabs/binwalk', 'README.md', skip='$^')),
+        ('unsquashfs and mksquashfs', 'plougher/squashfs-tools', 'Phillip Lougher', 'GPL 2.0, text below', lambda: files('plougher/squashfs-tools', 'Documentation/4.7.3/USAGE*.md', 'Documentation/4.7.3/README.md')),
+        ('UBI Reader (firmware)', 'onekey-sec/ubi_reader', 'Jason Pruitt and contributors', 'GPL 3.0, https://www.gnu.org/licenses/gpl-3.0.txt', lambda: files('onekey-sec/ubi_reader', 'README.md', skip='$^')),
         ('GoReSym (Go programs)', 'mandiant/goresym', 'Mandiant', 'MIT, text below', lambda: files('mandiant/goresym', 'README.md', skip='$^')),
         ('Speakeasy', 'mandiant/speakeasy', 'FireEye, Inc.', 'MIT, text below', lambda: files('mandiant/speakeasy', 'doc/*.md')),
         ('unblob (firmware extraction)', 'onekey-sec/unblob', 'ONEKEY GmbH', 'MIT, text below', lambda: files('onekey-sec/unblob', 'docs/*.md', skip='privacy|support|index')),
@@ -407,6 +412,7 @@ PACKS = {
     ]),
 }
 TERMS = {
+    'golang/go': 'LICENSE', 'go-delve/delve': 'LICENSE', 'refirmlabs/binwalk': 'LICENSE', 'plougher/squashfs-tools': 'COPYING',
     'mandiant/goresym': 'LICENSE',
     'pwncollege/computing-101': 'LICENSE', 'vector35/binaryninja-api': 'LICENSE.txt', 'hugsy/gef': 'LICENSE',
     'mandiant/speakeasy': 'LICENSE.txt', 'onekey-sec/unblob': 'LICENSE', 'microsoft/windbg-samples': 'LICENSE',

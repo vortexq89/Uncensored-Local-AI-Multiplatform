@@ -4,7 +4,7 @@ Offline reference packs for local AI models, free for everyone. Each pack is one
 
 | Pack | Size | What is in it |
 |------|------|---------------|
-| [Reverse engineering](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/reverse-engineering.md) | 20.8 MB | Step-by-step courses (x86, x64, ARM, embedded, Windows), malware analysis walkthroughs, Android and iOS apps, firmware, fuzzing, and guides for Ghidra, Binary Ninja, radare2, Rizin, x64dbg, WinDbg, GDB, angr, Frida and more |
+| [Reverse engineering](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/reverse-engineering.md) | 21.2 MB | Step-by-step courses (x86, x64, ARM, embedded, Windows), malware analysis walkthroughs, Android and iOS apps, Go internals and debugging, firmware extraction (binwalk, unsquashfs, UBI), fuzzing, and guides for Ghidra, Binary Ninja, radare2, Rizin, x64dbg, WinDbg, GDB, angr, Frida and more |
 | [Security](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/security.md) | 17.9 MB | MITRE ATT&CK techniques, groups and tools, web and API security, secure coding, Sigma detection rules |
 | [Windows](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/windows.md) | 7.1 MB | Win32 programming and internals, Sysinternals |
 | [Linux](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/linux.md) | 14.2 MB | Linux kernel documentation |
