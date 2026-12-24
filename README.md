@@ -1,0 +1,26 @@
+# Knowledge packs
+
+Offline reference packs for local AI models, free for everyone. Each pack is one Markdown file, made from openly licensed references.
+
+| Pack | Size | What is in it |
+|------|------|---------------|
+| [Reverse engineering](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/reverse-engineering.md) | 9.5 MB | Android and iOS apps, radare2, Ghidra, WinDbg, angr, Frida, firmware, malware behavior |
+| [Security](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/security.md) | 14.9 MB | MITRE ATT&CK techniques, groups and tools, web security testing, Sigma detection rules |
+| [Windows](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/windows.md) | 7.1 MB | Win32 programming and internals, Sysinternals |
+| [Linux](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/raw/knowledge-packs/linux.md) | 14.2 MB | Linux kernel documentation |
+
+## How to use them
+
+1. Download a pack. If your browser shows the text instead, save the page as a file.
+2. In the app, open **Settings > Knowledge Library** and add the file.
+3. Ask a question. The chat shows which passages were used, so you can check the answer.
+
+The Knowledge Library is new and not in the released app yet. It is on the [feat/knowledge-library](https://github.com/vortexq89/Uncensored-Local-AI-Multiplatform/tree/feat/knowledge-library) branch. The packs are plain text, so they also work in other apps that can search documents.
+
+## Sources and licenses
+
+Every pack starts with a list of its sources, their copyright holders, licenses and versions, and each page names its source. The pages stay under the license of their source, so check it before you reuse them. The full license texts are in the packs or in [licenses](licenses).
+
+Headings were moved, and pictures and page settings were removed. None of the sources endorses this collection. Use what you learn only on systems that you own or have permission to test.
+
+To build the packs yourself, run `build_packs.py` with a folder of source clones and an output folder.
